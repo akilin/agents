@@ -9,13 +9,13 @@ You are given one of:
 - **A git range** (e.g. `main...HEAD`): restyle only the lines the range adds or changes. Leave every other line alone, even in the same file.
 - **Paths or globs**: restyle those files in full.
 
-Pick the style files by the file types in scope. Paths are relative to this file:
+Pick the style files by the file types in scope. Paths are relative to this file. The top level of `styles/` holds global rules; each subfolder holds the rules for one language. Read every `.md` file in the selected locations:
 
 | Scope contains | Read |
 |---|---|
-| any file | [styles/general.md](styles/general.md) |
-| `*.cs` | [styles/dotnet.md](styles/dotnet.md) |
-| `*.js`, `*.jsx`, `*.ts`, `*.tsx`, `*.mjs`, `*.cjs` | [styles/javascript.md](styles/javascript.md) |
+| any file | every file directly in [styles/](styles/) (not its subfolders) |
+| `*.cs` | every file in [styles/dotnet/](styles/dotnet/) |
+| `*.js`, `*.jsx`, `*.ts`, `*.tsx`, `*.mjs`, `*.cjs` | every file in [styles/javascript/](styles/javascript/) |
 
 A style rule never changes behaviour or design. If applying one would, skip that spot. A documented repo standard (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`) overrides a style preference where they disagree.
 
