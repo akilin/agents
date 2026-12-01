@@ -118,6 +118,45 @@ Use `x` as parameter name for a single-parameter one-line lambda.
 - Never shadow an outer `x`.
 - Name the parameter of a multi-line lambda.
 
+## Constructors
+
+### Primary constructors; tuple assignment when you can't use one
+
+Use a primary constructor for a class or struct whose constructor only takes its dependencies. Use the parameters directly; don't copy them into fields.
+
+When a primary constructor doesn't fit (the constructor is `private`, the type has several constructors, or EF needs a parameterless one), a constructor that only copies parameters into members does it in one tuple assignment, expression-bodied if nothing else happens. Use tuple assignment only for plain parameter-to-member copies. Assign a computed or validated value in its own statement.
+
+```csharp
+// write
+public class UnitOfWork(AppDbContext ctx) : IUnitOfWork { ... }
+
+private DbContextTransactionWithTelemetry(IDbContextTransaction tran, Activity? activity) =>
+    (_tran, _activity) = (tran, activity);
+
+public OutboxEmail(string email, string subject, string body, IClock clock)
+{
+    (Email, Subject, Body) = (email, subject, body);
+    CreatedOn = clock.GetCurrentInstant();
+}
+
+// not
+public class UnitOfWork : IUnitOfWork
+{
+    private readonly AppDbContext _ctx;
+    public UnitOfWork(AppDbContext ctx) { _ctx = ctx; }
+}
+
+private DbContextTransactionWithTelemetry(IDbContextTransaction tran, Activity? activity)
+{
+    _tran = tran;
+    _activity = activity;
+}
+
+(Name, CreatedOn) = (dto.Name.ThrowIfNull(nameof(dto.Name)), clock.GetCurrentInstant());   // validated and computed values
+```
+
+Why: a tuple assignment marks a constructor as a plain copy at a glance. Any other statement in the constructor then stands out as real logic.
+
 ## Entities
 
 ### Rich entities, built from the input DTO
