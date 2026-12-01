@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Style pass for coding agents: applies the repo's .editorconfig, then builds with every analyzer and IDE style rule on
+# Formatter for coding agents: applies the repo's .editorconfig, then builds with every analyzer and IDE style rule on
 # and prints what is left to fix by hand. Exit code 0 means nothing is left. Lives at the repo root, next to the solution.
 # Written by the setup-akilin-skills skill, which replaces it when re-run.
 
