@@ -2,6 +2,57 @@
 
 ## Control flow
 
+### Prefer positive conditions over negated ones
+
+Code is read far more often than it's written, and every negation adds a mental step for the reader. One `!` is cheap. In a condition that combines several terms, the reader has to invert each negated term and then work out what the whole expression means.
+
+So when a condition can be written either way, prefer the form that states what is true. Prefer naming boolean members positively. For a long combination of checks, see *Name long conditions with locals* below.
+
+```csharp
+// prefer
+if (str.HasValue) ...
+if (user.IsActive) ...
+
+// over
+if (!string.IsNullOrWhiteSpace(str)) ...
+if (!user.IsDisabled) ...
+```
+
+This is a preference, not a hard rule. Keep a negation when it's the most natural way to say something, such as a guard that throws when a check fails (`if (!user.CanEdit(doc)) throw ...;`). `is not null` and `is not X` read fine too, because the negation is a word placed right next to what it negates.
+
+### Name long conditions with locals
+
+When the reader would have to work out what a condition computes before they can see what it means, assign it to a local whose name states the meaning. The `if` then reads as a sentence, and the details are there for anyone who needs them.
+
+```csharp
+// prefer
+var canSignIn = !user.IsDisabled && !user.IsLocked && !user.MustResetPassword;
+if (canSignIn) ...
+
+// over
+if (!user.IsDisabled && !user.IsLocked && !user.MustResetPassword) ...
+```
+
+If the expression actually computes a few separate facts and then combines them, give each fact its own local and combine the locals in the condition.
+
+```csharp
+// prefer
+var isImage = file.ContentType is "image/png" or "image/jpeg" or "image/webp";
+var isLargerThanThumbnail = file.Width > ThumbnailSize || file.Height > ThumbnailSize;
+var needsNewThumbnail = file.ThumbnailId is null || file.ThumbnailVersion < CurrentThumbnailVersion;
+if (isImage && isLargerThanThumbnail && needsNewThumbnail) await GenerateThumbnail(file);
+
+// over
+if (file.ContentType is "image/png" or "image/jpeg" or "image/webp"
+    && (file.Width > ThumbnailSize || file.Height > ThumbnailSize)
+    && (file.ThumbnailId is null || file.ThumbnailVersion < CurrentThumbnailVersion))
+    await GenerateThumbnail(file);
+```
+
+Why: the name tells the reader what the condition means, so they don't have to derive it from the expression. Each local is also a place to put a breakpoint and inspect the value.
+
+If the condition is the method's whole result, use *One early return per case* below instead.
+
 ### Flat guard clauses
 
 Check preconditions first and exit early, so the method reads as a vertical checklist followed by the main path.
@@ -11,7 +62,7 @@ Check preconditions first and exit early, so the method reads as a vertical chec
 ```csharp
 // write
 if (dto is null) throw ...;
-if (name.IsNullOrWhiteSpice()) return null;
+if (name.IsNullOrWhiteSpace()) return null;
 
 // not
 if (dto is null)
@@ -37,34 +88,31 @@ var user = await repo.GetById(userId) ?? throw new NotFoundException();
 public int RequiredUserId => OptionalUserId ?? throw new UnreachableException("...");
 ```
 
-### Keep `else` when the two branches are peers
+### One early return per case, not one compound condition
 
-If two outcomes carry equal weight, write both branches as `if`/`else`, even when each one returns. Guards (a precondition followed by an early exit) never get an `else`.
+When the result depends on several alternative conditions, give each its own `if (...) return ...;` and let the code that falls through handle what's left. Don't fold them into one `&&`/`||` expression, especially one built from negations.
 
 ```csharp
-// write: two equal outcomes
-if (IsPublicFile(file))
+// write
+bool ShouldSendReminder(Invoice invoice)
 {
-    return s3.GeneratePublicDownloadUrl(file);
-}
-else
-{
-    return await s3.GeneratePreSignedGetUrl(file);
+    if (invoice.IsPaid) return false;
+    if (invoice.Customer.OptedOutOfReminders) return false;
+    return invoice.IsOverdue(clock);
 }
 
-// write: guard, then the main path
-if (user is null) return null;
-return new GetProfileDto(user);
-
-// not: a peer branch disguised as a guard
-if (IsPublicFile(file))
-{
-    return s3.GeneratePublicDownloadUrl(file);
-}
-return await s3.GeneratePreSignedGetUrl(file);
+// not
+bool ShouldSendReminder(Invoice invoice) =>
+    !invoice.IsPaid && !invoice.Customer.OptedOutOfReminders && invoice.IsOverdue(clock);
 ```
 
-Why: the shape tells the reader which case it is. An `if` alone means a precondition; `if`/`else` means two equal outcomes.
+Why:
+- Each line states one case positively. The compound form describes the leftover case as "not this and not that", so the reader has to invert it to learn when the check passes.
+- The reader can stop at the first line that matches. A single expression has to be parsed whole before it tells you anything.
+- The order of checks is visible: cheap checks first, the expensive call last, only reached when needed. In the compound form that depends on short-circuiting, which is easy to break by reordering terms.
+- Each case can be commented, debugged, diffed or deleted on its own.
+
+A short condition with no negations, like `if (a && b)`, stays as it is. Apply this once there are three or more terms, negations, mixed `&&`/`||`, or an `await` inside the condition.
 
 ### Keep `else` when the two branches are peers
 
@@ -94,7 +142,6 @@ return await s3.GeneratePreSignedGetUrl(file);
 ```
 
 Why: the shape tells the reader which case it is. An `if` alone means a precondition; `if`/`else` means two equal outcomes.
-
 
 ### Assign to `res`, then return it
 
@@ -217,9 +264,9 @@ public class User : BaseEntity<int>
     public static async Task<User> Create(CreateUserDto dto, IUserRepo userRepo) { ... }
 }
 
-public class GetProfileDto
+public class GetUserDto
 {
-    public GetProfileDto(User user) { Id = user.Id; Email = user.Email; ... }
+    public GetUserDto(User user) { Id = user.Id; Email = user.Email; ... }
 }
 
 // not
@@ -228,7 +275,7 @@ public class Animal : BaseEntity<int>
     public string Name { get; set; }             // anyone can set it, unvalidated
 }
 var animal = new Animal { Name = dto.Name };     // validation is in a service, or missing
-var res = mapper.Map<GetProfileDto>(user);
+var res = mapper.Map<GetUserDto>(user);
 var res = user.ToDto();
 ```
 
