@@ -89,3 +89,22 @@ return await GoogleJsonWebSignature.ValidateAsync(token, settings);
 Why: there's a place to put a breakpoint and inspect the value, and every method has the same shape.
 
 Exception: an expression-bodied member that only delegates (`=> repo.GetById(id);`).
+
+## Ternaries: one simple choice between two values
+
+Use a ternary only to pick one of two values with one simple check (a name, one comparison or one call), where each branch is a short expression and the whole thing fits on one line. Neither branch has side effects.
+
+```csharp
+// write
+SslMode = env.IsDevelopment() ? SslMode.Allow : SslMode.Require;
+```
+
+When it has to wrap, use three lines with `?` and `:` leading:
+
+```csharp
+var url = ownerId.HasValue
+    ? ApiUrlHelper.CreateAnimalForClient(ownerId.Value)
+    : ApiUrlHelper.AnimalsBaseUrl;
+```
+
+Why: a reader can take in one `?:` at a glance. Each extra level makes them track which branch they're in, and a long or nested ternary hides mistakes, such as a copy-pasted condition that checks the wrong field.
