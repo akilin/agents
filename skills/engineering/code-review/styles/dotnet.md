@@ -188,11 +188,9 @@ Use `x` as parameter name for a single-parameter one-line lambda.
 - Never shadow an outer `x`.
 - Name the parameter of a multi-line lambda.
 
-## Domain
+## Entities
 
-### Entities
-
-#### Rich entities, built from the input DTO
+### Rich entities, built from the input DTO
 
 Entities validate their own data. Services don't validate on their behalf.
 
@@ -236,7 +234,7 @@ var res = user.ToDto();
 
 Why: an entity can't exist in an invalid state, and the code that builds a type sits in that type, where a reader looks for it.
 
-#### Input DTOs are fully nullable; entities validate them with `ThrowIf…` chains
+### Input DTOs are fully nullable; entities validate them with `ThrowIf…` chains
 
 Make every property of an input DTO nullable, required ones included. The entity validates and normalizes each value in one chain, where the guard returns the value. 
 Use no DataAnnotations, no FluentValidation and no `[Required]`.
@@ -261,7 +259,7 @@ Why:
 - `nameof` gives each field its own error.
 
 
-#### EF-only constructor: `private`, last in the class, CS8618 pragma
+### EF-only constructor: `private`, last in the class, CS8618 pragma
 
 Every real constructor initializes all members. EF still needs a parameterless one: make it `private`, put it at the bottom of the class, and wrap it in a pragma that disables only CS8618, using this exact comment.
 
@@ -281,7 +279,7 @@ public string Email { get; private set; } = null!;   // to silence the warning i
 private User() { }
 ```
 
-#### Shared behaviour: default interface methods plus an `As<Role>` property
+### Shared behaviour: default interface methods plus an `As<Role>` property
 
 When several entities share a capability (e.g. has a profile picture), put that behaviour in default interface methods on a capability interface. Each implementing entity exposes the interface through an `As<Role>` property, so call sites never need a cast.
 
