@@ -1,0 +1,91 @@
+# Control flow
+
+## Flat guard clauses
+
+Check preconditions first and exit early, so the method reads as a vertical checklist followed by the main path.
+
+## A guard with a single statement goes on one line, with no braces
+
+```csharp
+// write
+if (dto is null) throw ...;
+if (name.IsNullOrWhiteSpace()) return null;
+
+// not
+if (dto is null)
+{
+    throw ...;
+}
+```
+
+## One early return per case, not one compound condition
+
+When the result depends on several alternative conditions, give each its own `if (...) return ...;` and let the code that falls through handle what's left. Don't fold them into one `&&`/`||` expression, especially one built from negations.
+
+```csharp
+// write
+bool ShouldSendReminder(Invoice invoice)
+{
+    if (invoice.IsPaid) return false;
+    if (invoice.Customer.OptedOutOfReminders) return false;
+    return invoice.IsOverdue(clock);
+}
+
+// not
+bool ShouldSendReminder(Invoice invoice) =>
+    !invoice.IsPaid && !invoice.Customer.OptedOutOfReminders && invoice.IsOverdue(clock);
+```
+
+Why:
+- Each line states one case positively. The compound form describes the leftover case as "not this and not that", so the reader has to invert it to learn when the check passes.
+- The reader can stop at the first line that matches. A single expression has to be parsed whole before it tells you anything.
+- The order of checks is visible: cheap checks first, the expensive call last, only reached when needed. In the compound form that depends on short-circuiting, which is easy to break by reordering terms.
+- Each case can be commented, debugged, diffed or deleted on its own.
+
+A short condition with no negations, like `if (a && b)`, stays as it is. Apply this once there are three or more terms, negations, mixed `&&`/`||`, or an `await` inside the condition.
+
+## Keep `else` when the two branches are peers
+
+If two outcomes carry equal weight, write both branches as `if`/`else`, even when each one returns. Guards (a precondition followed by an early exit) never get an `else`.
+
+```csharp
+// write: two equal outcomes
+if (IsPublicFile(file))
+{
+    return s3.GeneratePublicDownloadUrl(file);
+}
+else
+{
+    return await s3.GeneratePreSignedGetUrl(file);
+}
+
+// write: guard, then the main path
+if (user is null) return null;
+return new GetUserDto(user);
+
+// not: a peer branch disguised as a guard
+if (IsPublicFile(file))
+{
+    return s3.GeneratePublicDownloadUrl(file);
+}
+return await s3.GeneratePreSignedGetUrl(file);
+```
+
+Why: the shape tells the reader which case it is. An `if` alone means a precondition; `if`/`else` means two equal outcomes.
+
+## Assign to `res`, then return it
+
+Assign the value you return to a local, even when the `return` is on the next line.
+
+```csharp
+// write
+var res = await GoogleJsonWebSignature.ValidateAsync(token, settings);
+return res;
+
+// not
+return await GoogleJsonWebSignature.ValidateAsync(token, settings);
+```
+
+Why: there's a place to put a breakpoint and inspect the value, and every method has the same shape.
+
+Exception: an expression-bodied member that only delegates (`=> repo.GetById(id);`).
