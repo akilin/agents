@@ -62,6 +62,23 @@ Use braces for any lambda that spans more than one line. Exception: a predicate 
     .AddOtlpExporter());
 ```
 
+### Materialize a LINQ chain with `.ToList()`, not a spread
+
+End a LINQ chain with `.ToList()` or `.ToArray()` instead of wrapping it in a collection expression spread. Keep collection expressions for empty and literal collections (`[]`, `[a, b]`), for combining sources (`[.. defaults, .. extra]`) and for target types with no `To…()` method (`TheoryData<T>`).
+
+```csharp
+// write
+var memberIds = group.Members.Select(x => x.Id).ToList();
+public PagedData<TResult> Select<TResult>(Func<T, TResult> selector) => new(Data.Select(selector).ToList(), TotalPages);
+public static TheoryData<OrgType> OrgTypes => [.. Enum.GetValues<OrgType>().Except(OrgType.None)];
+
+// not
+List<int> memberIds = [.. group.Members.Select(x => x.Id)];
+public PagedData<TResult> Select<TResult>(Func<T, TResult> selector) => new([.. Data.Select(selector)], TotalPages);
+```
+
+Why: the chain reads left to right, source first and materialization last.
+
 ## Naming
 
 ### No `Async` suffix on your own methods
