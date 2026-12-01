@@ -178,6 +178,30 @@ if (user == null) ...
 if (options.Port < 1 || options.Port > 65535) ...
 ```
 
+### Lambda bodies: braces for multi-line lambdas
+
+Use braces for any lambda that spans more than one line. Exception: a predicate or a projection (`x => new Dto { ... }`) stays one expression even when it wraps. EF query lambdas have to be written that way anyway.
+
+```csharp
+// write
+.Where(member => member.OrgId == orgId
+    && member.Status == MemberStatus.Active)
+.Select(animal => new GetAnimalListDto
+{
+    Id = animal.Id,
+    Name = animal.Name,
+})
+.WithTracing(tracing =>
+{
+    tracing.AddSource(Telemetry.ActivitySource.Name)
+        .AddOtlpExporter();
+});
+
+// not
+.WithTracing(tracing => tracing
+    .AddSource(Telemetry.ActivitySource.Name)
+    .AddOtlpExporter());
+```
 
 ## Naming
 
@@ -352,6 +376,47 @@ user.AsProfilePicOwner.ReplaceProfilePic(file);
 public static class ProfilePicExtensions { ... }  // an entity can't override it
 ```
 
+## Configuration
+
+### Options class plus validator, validated on start
+
+Bind each section to a `sealed` options class that has a `SectionName` const and `required init` properties. Validate it with an `IValidateOptions<T>` that does one check per line. Register it with `ValidateOnStart`. Inject `IOptions<T>`.
+
+```csharp
+// write
+internal sealed class SmtpOptions
+{
+    public const string SectionName = "smtp";
+    public required string Host { get; init; }
+    public required int Port { get; init; }
+}
+
+internal sealed class SmtpOptionsValidator : IValidateOptions<SmtpOptions>
+{
+    private const string S = SmtpOptions.SectionName;
+
+    public ValidateOptionsResult Validate(string? name, SmtpOptions options)
+    {
+        var result = new ValidateOptionsResultBuilder();
+        if (options.Host.IsNullOrWhiteSpace()) result.AddError("is required", $"{S}:host");
+        if (options.Port is < 1 or > 65535) result.AddError("must be 1-65535", $"{S}:port");
+        return result.Build();
+    }
+}
+
+services.AddOptionsWithValidateOnStart<SmtpOptions>().BindConfiguration(SmtpOptions.SectionName);
+
+// not
+cfg.CreateSectionReader("smtp").GetRequiredNonEmptyString("host");
+services.AddSingleton(cfg.GetSection("smtp").Get<SmtpSettings>().ThrowIfNull(...));
+```
+
+Why:
+- It still fails at startup.
+- It reports every missing key at once, not just the first.
+- Integration tests can override values through the normal configuration pipeline.
+
+No DataAnnotations on options.
 
 
 
