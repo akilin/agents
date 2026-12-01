@@ -1,5 +1,137 @@
 # .NET style preferences
 
+## Control flow
+
+### Flat guard clauses
+
+Check preconditions first and exit early, so the method reads as a vertical checklist followed by the main path.
+
+**1. A guard with a single statement goes on one line, with no braces.**
+
+```csharp
+// write
+if (dto is null) throw ...;
+if (name.IsNullOrWhiteSpice()) return null;
+
+// not
+if (dto is null)
+{
+    throw ...;
+}
+```
+
+**2. After a fetch, check for null with a separate `if` guard, not `?? throw`.**
+
+```csharp
+// write
+var user = await repo.GetById(userId);
+if (user is null) throw new NotFoundException();
+
+// not
+var user = await repo.GetById(userId) ?? throw new NotFoundException();
+```
+
+`?? throw` is fine in initializers and expression-bodied properties, where an `if` cannot go:
+
+```csharp
+public int RequiredUserId => OptionalUserId ?? throw new UnreachableException("...");
+```
+
+### Keep `else` when the two branches are peers
+
+If two outcomes carry equal weight, write both branches as `if`/`else`, even when each one returns. Guards (a precondition followed by an early exit) never get an `else`.
+
+```csharp
+// write: two equal outcomes
+if (IsPublicFile(file))
+{
+    return s3.GeneratePublicDownloadUrl(file);
+}
+else
+{
+    return await s3.GeneratePreSignedGetUrl(file);
+}
+
+// write: guard, then the main path
+if (user is null) return null;
+return new GetProfileDto(user);
+
+// not: a peer branch disguised as a guard
+if (IsPublicFile(file))
+{
+    return s3.GeneratePublicDownloadUrl(file);
+}
+return await s3.GeneratePreSignedGetUrl(file);
+```
+
+Why: the shape tells the reader which case it is. An `if` alone means a precondition; `if`/`else` means two equal outcomes.
+
+### Keep `else` when the two branches are peers
+
+If two outcomes carry equal weight, write both branches as `if`/`else`, even when each one returns. Guards (a precondition followed by an early exit) never get an `else`.
+
+```csharp
+// write: two equal outcomes
+if (IsPublicFile(file))
+{
+    return s3.GeneratePublicDownloadUrl(file);
+}
+else
+{
+    return await s3.GeneratePreSignedGetUrl(file);
+}
+
+// write: guard, then the main path
+if (user is null) return null;
+return new GetUserDto(user);
+
+// not: a peer branch disguised as a guard
+if (IsPublicFile(file))
+{
+    return s3.GeneratePublicDownloadUrl(file);
+}
+return await s3.GeneratePreSignedGetUrl(file);
+```
+
+Why: the shape tells the reader which case it is. An `if` alone means a precondition; `if`/`else` means two equal outcomes.
+
+
+### Assign to `res`, then return it
+
+Assign the value you return to a local, even when the `return` is on the next line.
+
+```csharp
+// write
+var res = await GoogleJsonWebSignature.ValidateAsync(token, settings);
+return res;
+
+// not
+return await GoogleJsonWebSignature.ValidateAsync(token, settings);
+```
+
+Why: there's a place to put a breakpoint and inspect the value, and every method has the same shape.
+
+Exception: an expression-bodied member that only delegates (`=> repo.GetById(id);`).
+
+## Expressions and layout
+
+### Pattern matching over operators
+
+Use `is null`, `is not null`, `is A or B`, relational patterns and `Count is 0`. The only exception is inside EF query expressions, where the compiler doesn't allow patterns.
+
+```csharp
+// write
+if (user is null) ...
+if (options.Port is < 1 or > 65535) ...
+if (emails.Count is 0) ...
+var isSecure = sslMode is SslMode.Require or SslMode.VerifyCA or SslMode.VerifyFull;
+
+// not
+if (user == null) ...
+if (options.Port < 1 || options.Port > 65535) ...
+```
+
+
 ## Naming
 
 ### No `Async` suffix on your own methods
@@ -39,7 +171,7 @@ Short names are fine for the roles that show up in nearly every file.
 Examples:
 | Short name | Stands for |
 |---|---|
-| `svc`, `repo` (also as suffixes: `userRepo`, `fileSvc`) | services, repositories |
+| `svc`, `repo` (also as suffixes, when multiple in scope: `userRepo`, `fileSvc`) | services, repositories |
 | `uow` | `IUnitOfWork` |
 | `ctx` | `DbContext` / `HttpContext` (if both are in scope - use dbCtx/httpCtx)|
 | `cfg` | configuration |
@@ -55,3 +187,184 @@ Use `x` as parameter name for a single-parameter one-line lambda.
 `x` comes with two rules:
 - Never shadow an outer `x`.
 - Name the parameter of a multi-line lambda.
+
+## Domain
+
+### Entities
+
+#### Rich entities, built from the input DTO
+
+Entities validate their own data. Services don't validate on their behalf.
+
+- Entity properties use `private set`. Change state through methods on the entity, which validate the new values.
+- The entity's constructor takes the input DTO, validates it and sets the properties.
+- If creating the entity needs I/O (e.g. a uniqueness check), use a static async factory method on the entity instead of a constructor. It takes the services it needs as parameters.
+- Output DTOs are built in the output DTO's constructor, which takes the entity. If building it needs lookups, use a static async factory method on the DTO.
+- Don't use mapping libraries (AutoMapper, Mapster) or `ToDto()` extension methods.
+
+```csharp
+// write
+public class Animal : BaseEntity<int>
+{
+    public string Name { get; private set; }
+
+    public Animal(CreateAnimalDto dto)
+    {
+        Name = dto.Name.ThrowIfEmpty(nameof(dto.Name)).ThrowIfStringTooLong(nameof(dto.Name));
+    }
+}
+
+public class User : BaseEntity<int>
+{
+    public static async Task<User> Create(CreateUserDto dto, IUserRepo userRepo) { ... }
+}
+
+public class GetProfileDto
+{
+    public GetProfileDto(User user) { Id = user.Id; Email = user.Email; ... }
+}
+
+// not
+public class Animal : BaseEntity<int>
+{
+    public string Name { get; set; }             // anyone can set it, unvalidated
+}
+var animal = new Animal { Name = dto.Name };     // validation is in a service, or missing
+var res = mapper.Map<GetProfileDto>(user);
+var res = user.ToDto();
+```
+
+Why: an entity can't exist in an invalid state, and the code that builds a type sits in that type, where a reader looks for it.
+
+#### Input DTOs are fully nullable; entities validate them with `ThrowIf…` chains
+
+Make every property of an input DTO nullable, required ones included. The entity validates and normalizes each value in one chain, where the guard returns the value. 
+Use no DataAnnotations, no FluentValidation and no `[Required]`.
+
+```csharp
+// write
+public sealed record CreateRoleDto(string? Name, Permission? Permissions, List<int?>? Numbers );
+
+Name = dto.Name.ThrowIfNullOrWhiteSpace(nameof(dto.Name)).Trim().ThrowIfNameTooLong(nameof(dto.Name));
+Permissions = dto.Permissions.ThrowIfNull(nameof(dto.Permissions)).ThrowIfInvalidEnumValue(nameof(dto.Permissions));
+Numbers = dto.Numbers.EmptyIfNull().RemoveNulls();
+
+
+// not
+public sealed record CreateRoleDto([Required, MaxLength(64)] string Name, ...);
+public class CreateRoleValidator : AbstractValidator<CreateRoleDto> { ... }
+```
+
+Why:
+- The nullable types honestly describe untrusted input.
+- There is one validation path, and it can't be skipped.
+- `nameof` gives each field its own error.
+
+
+#### EF-only constructor: `private`, last in the class, CS8618 pragma
+
+Every real constructor initializes all members. EF still needs a parameterless one: make it `private`, put it at the bottom of the class, and wrap it in a pragma that disables only CS8618, using this exact comment.
+
+```csharp
+// write
+#pragma warning disable CS8618 // EF Core materialization only: every other constructor initializes all members
+    private User() { }
+#pragma warning restore CS8618
+
+// not
+#nullable disable
+    [Obsolete(Constants.DoNotUseMeMessage)] protected User() { }
+#nullable enable
+
+public string Email { get; private set; } = null!;   // to silence the warning instead
+// ef ctor
+private User() { }
+```
+
+#### Shared behaviour: default interface methods plus an `As<Role>` property
+
+When several entities share a capability (e.g. has a profile picture), put that behaviour in default interface methods on a capability interface. Each implementing entity exposes the interface through an `As<Role>` property, so call sites never need a cast.
+
+```csharp
+// write
+public interface IHaveProfilePic
+{
+    Guid? ProfilePicId { get; set; }
+    IHaveProfilePic AsProfilePicOwner { get; }
+
+    Task ReplaceProfilePic(S3File file) { ... }
+}
+
+public class User : IHaveProfilePic
+{
+    public IHaveProfilePic AsProfilePicOwner => this;
+}
+
+user.AsProfilePicOwner.ReplaceProfilePic(file);
+
+// not
+((IHaveProfilePic)user).OnProfilePicUploadCompleted(file); // `AsProfilePicOwner` states intent; a cast reads as a workaround.
+public static class ProfilePicExtensions { ... }  // an entity can't override it
+```
+
+
+
+
+## Observability
+
+### Logging: the static Serilog `Log`
+
+Log through the static `Log`, not an injected `ILogger<T>`.
+Exception: when logging needs testing, as it is part of core functionality for that piece of code. E.g. error handling middleware that must log errors.
+
+Use message templates with camelCase property names, never string interpolation.
+
+```csharp
+// write
+Log.Information("Attempting login for {email}", dto.Email);
+
+// not
+logger.LogInformation($"Attempting login for {dto.Email}");
+Log.Information("Attempting login for {Email}", dto.Email);
+```
+
+## Misc
+
+### Named arguments for unclear arguments
+
+Name every argument that is a `bool`, `null` or a bare literal, and every argument in a long list of same-typed parameters. A long list goes one argument per line.
+
+```csharp
+// write
+new LoginDto(email, password, rememberMe: true);
+builder.AddJsonFile(path, optional: true, reloadOnChange: false);
+new OutboxEmail(
+    id: reader.GetInt64(0),
+    email: reader.GetString(1),
+    subject: reader.GetString(2));
+
+// not
+new LoginDto(email, password, true);
+builder.AddJsonFile(path, true, false);
+```
+
+### `CancellationToken` usage
+
+Domain services, repositories and endpoint handlers don't take a `CancellationToken`.
+Most of them retun in milliseconds, so wins are minimal. While they pollute the whole call chain.
+Exception: long running processes/requests that take long time to complete and are safe to interrupt mid-execution.
+
+Hosted services, background workers and infra loops pass their `stoppingToken` down.
+
+```csharp
+// write
+Task<User?> GetById(int id);
+await ProcessPendingUploads(stoppingToken);   // inside a BackgroundService
+
+// not
+Task<User?> GetById(int id, CancellationToken ct = default);
+```
+
+### Line breaks: start the continuation with the operator
+
+When a condition or method chain wraps, start each continuation line with its operator (`&&`, `||`, `??`, `.Call()`). An expression body's `=>` stays at the end of the signature line. There's no line-length limit, so break for readability, not at a column. Put EF query chains one call per line.
