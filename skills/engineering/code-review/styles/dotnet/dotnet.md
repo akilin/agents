@@ -37,6 +37,30 @@ var user = await repo.GetById(userId) ?? throw new NotFoundException();
 public int RequiredUserId => OptionalUserId ?? throw new UnreachableException("...");
 ```
 
+### Validated parameter: reassign it, don't add a second local
+
+When you validate or normalize a parameter, assign the result back to the parameter instead of declaring a new local for it.
+
+```csharp
+// write
+public async Task<User> Login(string email, string password)
+{
+    email = email.Trim().ThrowIfInvalidEmail(nameof(email));
+    var user = await userRepo.GetByEmail(email);
+    ...
+}
+
+// not
+public async Task<User> Login(string email, string password)
+{
+    var normalizedEmail = email.Trim().ThrowIfInvalidEmail(nameof(email));
+    var user = await userRepo.GetByEmail(normalizedEmail);
+    ...
+}
+```
+
+Why: only one variable is left in scope, so later code can't use the raw value by mistake.
+
 ### Lambda bodies: braces for multi-line lambdas
 
 Use braces for any lambda that spans more than one line. Exception: a predicate or a projection (`x => new Dto { ... }`) stays one expression even when it wraps. EF query lambdas have to be written that way anyway.
@@ -348,4 +372,4 @@ Task<User?> GetById(int id, CancellationToken ct = default);
 
 ### Line breaks: start the continuation with the operator
 
-When a condition or method chain wraps, start each continuation line with its operator (`&&`, `||`, `??`, `.Call()`). An expression body's `=>` stays at the end of the signature line. There's no line-length limit, so break for readability, not at a column. Put EF query chains one call per line.
+When a condition or method chain wraps, start each continuation line with its operator (`&&`, `||`, `??`, `.Call()`). An expression body's `=>` stays at the end of the signature line.

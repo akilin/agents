@@ -20,7 +20,7 @@ if (dto is null)
 
 ## One early return per case, not one compound condition
 
-When the result depends on several alternative conditions, give each its own `if (...) return ...;` and let the code that falls through handle what's left. Don't fold them into one `&&`/`||` expression, especially one built from negations.
+When the result depends on several alternative conditions, give each its own `if (...) return ...;` and let the code that falls through handle what's left: compute the result, or throw. Don't fold them into one `&&`/`||` expression, especially one built from negations.
 
 ```csharp
 // write
@@ -36,10 +36,29 @@ bool ShouldSendReminder(Invoice invoice) =>
     !invoice.IsPaid && !invoice.Customer.OptedOutOfReminders && invoice.IsOverdue(clock);
 ```
 
+The same applies when the leftover case is a failure:
+
+```csharp
+// write
+private async Task EnsureWriteAccessToGroup(int groupId)
+{
+    if (_identity.IsTenant) return;
+    if (await _groupRepo.UserHasWriteAccessToGroup(_identity.UserId, groupId)) return;
+    throw new NotFoundException(ErrorCodes.Groups.NoWriteAccessToTheGroup);
+}
+
+// not
+private async Task EnsureWriteAccessToGroup(int groupId)
+{
+    if (!_identity.IsTenant && !await _groupRepo.UserHasWriteAccessToGroup(_identity.UserId, groupId))
+        throw new NotFoundException(ErrorCodes.Groups.NoWriteAccessToTheGroup);
+}
+```
+
 Why:
 - Each line states one case positively. The compound form describes the leftover case as "not this and not that", so the reader has to invert it to learn when the check passes.
 - The reader can stop at the first line that matches. A single expression has to be parsed whole before it tells you anything.
-- The order of checks is visible: cheap checks first, the expensive call last, only reached when needed. In the compound form that depends on short-circuiting, which is easy to break by reordering terms.
+- The order of checks is visible: cheap checks first, the expensive call last, only reached when needed (tenants never reach the database query). In the compound form that depends on short-circuiting, which is easy to break by reordering terms.
 - Each case can be commented, debugged, diffed or deleted on its own.
 
 A short condition with no negations, like `if (a && b)`, stays as it is. Apply this once there are three or more terms, negations, mixed `&&`/`||`, or an `await` inside the condition.
