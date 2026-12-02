@@ -89,7 +89,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 | `implement` | Run `/implement` to implement a piece of work from a spec or set of tickets. |
 | `implement-spec` | Run `/implement-spec` to implement the output of `/to-spec` and `/to-tickets`. |
 | `tdd` | Test-driven development for features and bug fixes: a red → green loop with the failing test first, at seams agreed with you. Refactoring is left to review. |
-| `code-review` | Reviews changes since a commit, branch or tag against the repo's coding standards, a baseline of Fowler code smells and the originating spec. Before reviewing and again after the fixes, a separate style pass applies the built-in style preferences and, in repos with `format.sh`, the `.editorconfig`, so style never comes up in review. |
+| `code-review` | Reviews changes since a commit, branch or tag against the repo's coding standards, built-in design practices (e.g. verifying dependencies at startup in ASP.NET), a baseline of Fowler code smells and the originating spec. Before reviewing and again after the fixes, a separate style pass applies the built-in style preferences and, in repos with `format.sh`, the `.editorconfig`, so style never comes up in review. |
 | `retro` | Run `/retro` to hold a retrospective on a coding session. |
 
 **Instructions** (install path: `akilin/agents/instructions/engineering/<name>.instructions.md`)
