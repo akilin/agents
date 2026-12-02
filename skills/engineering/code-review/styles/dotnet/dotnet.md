@@ -111,14 +111,14 @@ GetAnimalDTO, LinkTTL, GeneratePreSignedGetURL, MicrosoftOIDCTokenValidator, AWS
 
 Why: word boundaries stay visible in compound names, and it matches the .NET convention.
 
-### Short names only from a fixed list
+### Short names when the meaning stays clear
 
-Short names are fine for the roles that show up in nearly every file.
+Shorten a name when a reader can expand it without stopping to think. Spell it out when they can't.
 
-Examples:
+Examples of common names:
 | Short name | Stands for |
 |---|---|
-| `svc`, `repo` (also as suffixes, when multiple in scope: `userRepo`, `fileSvc`) | services, repositories |
+| `svc`, `repo` (when multiple in scope - add prefix: `userRepo`, `fileSvc`) | services, repositories |
 | `uow` | `IUnitOfWork` |
 | `ctx` | `DbContext` / `HttpContext` (if both are in scope - use dbCtx/httpCtx)|
 | `cfg` | configuration |
@@ -126,7 +126,7 @@ Examples:
 | `ct` | `CancellationToken` |
 | `sut` | system under test (tests only) |
 
-Why: the listed names appear so often that they read as words. One-off abbreviations make the reader decode them.
+Examples that are not common, but meaning is still clear: pwdResReq, pwdHasher, tran (`IDbContextTransaction`).
 
 ### Naming of parameters in lambda
 Use `x` as parameter name for a single-parameter one-line lambda.
