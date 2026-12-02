@@ -2,9 +2,11 @@
 
 Readability is more important than brevity.
 
-## Name by meaning, even when the name gets long
+## Use descriptive names, even when they get long
 
-A name states exactly what something does or holds. Prefer a long, precise name over a short name plus a comment. Turn conditions and magic values into named locals or consts.
+A name says what something does or holds, so the reader doesn't have to open the method or trace the value to find out. It names the purpose, not every detail: errors and edge cases stay out of it.
+
+Pick the precise name even when it's long, over a short, vague name explained by a comment. Give magic values a named const or local.
 
 ```csharp
 // write
@@ -13,8 +15,8 @@ await CleanupFilesThatWereDeletedLongTimeAgo(ct);
 await ProcessPendingUploads(ct);
 
 var isFirstRealLogin = existingUser is null;
+if(isFirstRealLogin && ...)
 const int SpecialOwnerIdValueThatMeansAnimalsWithoutOwners = -1;
-var resendTimeLimit = Duration.FromHours(1);
 
 // not
 await Cleanup(ct);   // removes stale uploads and old deleted files, then processes pending ones
@@ -22,10 +24,10 @@ if (existingUser is null && ...) ...
 if (ownerId == -1) ...
 ```
 
-Verbs carry fixed meanings:
-- `Ensure…` throws when something isn't allowed.
-- `ThrowIf…` is a guard that returns its value.
-- `GetRequired…` throws when the thing is missing
+Some prefixes carry fixed meanings:
+- `ThrowIf…` throws if the check fails, and returns the value so checks can chain.
+- `Ensure…` checks a rule and throws if it's broken.
+- `GetRequired…` fetches something and throws if it's missing.
 - `Is` / `Has` / `Can` start booleans.
 
 ## Prefer positive conditions over negated ones
