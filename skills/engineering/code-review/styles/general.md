@@ -23,15 +23,13 @@ if (ownerId == -1) ...
 
 Some prefixes carry fixed meanings:
 - `ThrowIf…` throws if the check fails, and returns the value so checks can chain.
-- `Ensure…` checks a rule and throws if it's broken.
+- `Ensure…` checks a rule and throws if it's broken; it returns nothing.
 - `GetRequired…` fetches something and throws if it's missing.
 - `Is` / `Has` / `Can` start booleans.
 
 ## Prefer positive conditions over negated ones
 
-Every negation adds a mental step. One `!` is cheap; in a condition with several terms, the reader has to invert each negated term and then work out the whole.
-
-When a condition can be written either way, state what is true. Name boolean members positively. For long combinations, see *Name long conditions with locals*.
+Every negation adds a mental step, and in a condition with several terms they compound. When a condition can be written either way, state what is true, and name boolean members positively.
 
 ```csharp
 // prefer
@@ -43,11 +41,11 @@ if (!string.IsNullOrWhiteSpace(name)) ...
 if (!user.IsDisabled) ...
 ```
 
-A preference, not a hard rule. Keep a negation when it's the most natural phrasing, such as a guard that throws (`if (!user.CanEdit(doc)) throw ...;`). `is not null` and `is not X` read fine: the negation is a word right next to what it negates.
+Keep a negation when it's the most natural phrasing, such as a guard that throws (`if (!user.CanEdit(doc)) throw ...;`). `is not null` and `is not X` read fine: the negation is a word right next to what it negates.
 
 ## Name long conditions with locals
 
-When the reader would have to work out what a condition computes before seeing what it means, assign it to a local named for the meaning. The `if` then reads as a sentence.
+When the reader would have to work out what a condition computes before seeing what it means, assign it to a local named for the meaning. The `if` then reads as a sentence, and each local is a place for a breakpoint.
 
 ```csharp
 // prefer
@@ -71,7 +69,5 @@ if ((image.Width > MaxSize || image.Height > MaxSize)
     && (image.ThumbnailId is null || image.ThumbnailVersion < CurrentThumbnailVersion))
     RegenerateThumbnail(image);
 ```
-
-Why: the name says what the condition means, so the reader doesn't derive it. Each local is also a place for a breakpoint.
 
 If the condition is the method's whole result, use *One early return per case* in `control-flow.md` instead.

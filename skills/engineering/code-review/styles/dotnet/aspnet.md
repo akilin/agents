@@ -37,6 +37,5 @@ services.AddSingleton(cfg.GetSection("smtp").Get<SmtpOptions>()!);
 ```
 
 Why:
-- It still fails at startup.
-- It reports every missing key at once, not just the first.
+- It fails at startup and it reports every bad key at once, not just the first.
 - Integration tests can override values through the normal configuration pipeline.

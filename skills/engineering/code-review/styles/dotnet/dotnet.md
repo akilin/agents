@@ -113,7 +113,8 @@ Why: nearly everything is async, so the suffix is noise.
 ```csharp
 // write
 UserDto, CacheTtl, GetUrl, OidcClient
-IO, UI, Id
+IO, UI
+Id   // an abbreviation, not an acronym
 
 // not
 UserDTO, CacheTTL, GetURL, OIDCClient
@@ -214,7 +215,7 @@ Why: an entity can't exist in an invalid state, and the code that builds a type 
 
 ### Input DTOs are fully nullable; entities validate them with `ThrowIf…` chains
 
-Make every input DTO property nullable, required ones included. The entity validates and normalizes each value in one chain, where each guard returns the value. No DataAnnotations, FluentValidation or `[Required]`.
+Make every input DTO property nullable, required ones included. The entity validates and normalizes each value in one chain. No DataAnnotations, FluentValidation or `[Required]`.
 
 ```csharp
 // write
@@ -233,24 +234,6 @@ Why:
 - Nullable types honestly describe untrusted input.
 - There is one validation path, and it can't be skipped.
 - `nameof` gives each field its own error.
-
-### EF-only constructor: `private`, last in the class, CS8618 pragma
-
-Every real constructor initializes all members. EF still needs a parameterless one: make it `private`, put it at the bottom of the class, and wrap it in a pragma that disables only CS8618, with this exact comment.
-
-```csharp
-// write
-#pragma warning disable CS8618 // EF Core materialization only: every other constructor initializes all members
-    private User() { }
-#pragma warning restore CS8618
-
-// not
-#nullable disable
-    [Obsolete] protected User() { }
-#nullable enable
-
-public string Email { get; private set; } = null!;   // silences the warning instead
-```
 
 ### Shared behaviour: default interface methods plus an `As<Role>` property
 

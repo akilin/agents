@@ -33,6 +33,24 @@ public class Order
 
 Why: the id and navigation describe one relationship, so you read it, nullability included, in one place.
 
+### EF-only constructor: `private`, last in the class, CS8618 pragma
+
+Every real constructor initializes all members. EF still needs a parameterless one: make it `private`, put it at the bottom of the class, and wrap it in a pragma that disables only CS8618, with this exact comment.
+
+```csharp
+// write
+#pragma warning disable CS8618 // EF Core materialization only: every other constructor initializes all members
+    private User() { }
+#pragma warning restore CS8618
+
+// not
+#nullable disable
+    [Obsolete] protected User() { }
+#nullable enable
+
+public string Email { get; private set; } = null!;   // silences the warning instead
+```
+
 ## Configuration
 
 ### Entity type configurations: name the builder after the entity
@@ -101,7 +119,7 @@ result as (...)
 select c.id, c.name from result r join customers c ...
 ```
 
-Why: each step can be read, and run, on its own, and its name says what it returns. snake_case matches the surrounding table and column names.
+Why: each step can be read and run on its own. snake_case matches the surrounding table and column names.
 
 ### Values go in parameters; interpolate only constants
 

@@ -2,9 +2,7 @@
 
 ## Flat guard clauses
 
-Check preconditions first and exit early, so the method reads as a vertical checklist followed by the main path.
-
-## A guard with a single statement goes on one line, with no braces
+Check preconditions first and exit early, so the method reads as a checklist followed by the main path. A single-statement guard goes on one line, with no braces.
 
 ```csharp
 // write
@@ -19,7 +17,9 @@ if (dto is null)
 
 ## One early return per case, not one compound condition
 
-When the result depends on several alternative conditions, give each its own `if (...) return ...;` and let the fall-through handle what's left: compute the result, or throw. Don't fold them into one `&&`/`||` expression, especially one built from negations.
+When the result depends on several alternative conditions, give each its own `if (...) return ...;` and let the fall-through handle what's left: compute the result, or throw. Don't fold them into one `&&`/`||` expression.
+
+Apply this when the condition has three or more terms, a negation, mixed `&&`/`||`, or an `await`. A short positive condition like `if (a && b)` stays as it is.
 
 ```csharp
 // write
@@ -54,8 +54,6 @@ Why:
 - The reader can stop at the first matching line instead of parsing the whole expression.
 - Check order is visible: cheap checks first, the expensive call last (admins never reach the query). The compound form relies on short-circuiting, which reordering terms easily breaks.
 - Each case can be commented, debugged, diffed or deleted on its own.
-
-A short condition with no negations, like `if (a && b)`, stays as it is. Apply this at three or more terms, negations, mixed `&&`/`||`, or an `await` inside the condition.
 
 ## Keep `else` when the two branches are peers
 
@@ -107,14 +105,14 @@ Exception: an expression-bodied member that only delegates (`=> repo.GetById(id)
 
 ## Ternaries: one simple choice between two values
 
-Use a ternary only to pick one of two values with one simple check (a name, one comparison or one call), where each branch is short, has no side effects, and the whole fits on one line.
+Use a ternary only to pick one of two values with one simple check (a name, one comparison or one call), where each branch is short and has no side effects. Never nest them.
 
 ```csharp
 // write
 var sslMode = isDevelopment ? SslMode.Allow : SslMode.Require;
 ```
 
-When it has to wrap, use three lines with `?` and `:` leading:
+If it doesn't fit on one line, use three lines with `?` and `:` leading:
 
 ```csharp
 var redirectUrl = user.HasCompletedOnboarding
