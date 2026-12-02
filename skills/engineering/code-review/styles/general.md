@@ -4,22 +4,19 @@ Readability is more important than brevity.
 
 ## Use descriptive names, even when they get long
 
-A name says what something does or holds, so the reader doesn't have to open the method or trace the value to find out. It names the purpose, not every detail: errors and edge cases stay out of it.
+A name says what something does or holds, so the reader doesn't have to open the method or trace the value. It names the purpose, not every detail: errors and edge cases stay out of it.
 
-Pick the precise name even when it's long, over a short, vague name explained by a comment. Give magic values a named const or local.
+Prefer a precise long name over a short, vague one explained by a comment. Give magic values a named const or local.
 
 ```csharp
 // write
-await CleanupFileUploadsThatNeverHappened(ct);
-await CleanupFilesThatWereDeletedLongTimeAgo(ct);
-await ProcessPendingUploads(ct);
-
-var isFirstRealLogin = existingUser is null;
-if(isFirstRealLogin && ...)
-const int SpecialOwnerIdValueThatMeansAnimalsWithoutOwners = -1;
+await DeleteUploadsThatNeverCompleted();
+var isFirstLogin = existingUser is null;
+if (isFirstLogin && ...) ...
+const int OwnerIdOfUnownedItems = -1;
 
 // not
-await Cleanup(ct);   // removes stale uploads and old deleted files, then processes pending ones
+await Cleanup();   // deletes uploads that never completed
 if (existingUser is null && ...) ...
 if (ownerId == -1) ...
 ```
@@ -32,51 +29,49 @@ Some prefixes carry fixed meanings:
 
 ## Prefer positive conditions over negated ones
 
-Code is read far more often than it's written, and every negation adds a mental step for the reader. One `!` is cheap. In a condition that combines several terms, the reader has to invert each negated term and then work out what the whole expression means.
+Every negation adds a mental step. One `!` is cheap; in a condition with several terms, the reader has to invert each negated term and then work out the whole.
 
-So when a condition can be written either way, prefer the form that states what is true. Prefer naming boolean members positively. For a long combination of checks, see *Name long conditions with locals* below.
+When a condition can be written either way, state what is true. Name boolean members positively. For long combinations, see *Name long conditions with locals*.
 
 ```csharp
 // prefer
-if (str.HasValue) ...
+if (name.HasValue) ...
 if (user.IsActive) ...
 
 // over
-if (!string.IsNullOrWhiteSpace(str)) ...
+if (!string.IsNullOrWhiteSpace(name)) ...
 if (!user.IsDisabled) ...
 ```
 
-This is a preference, not a hard rule. Keep a negation when it's the most natural way to say something, such as a guard that throws when a check fails (`if (!user.CanEdit(doc)) throw ...;`). `is not null` and `is not X` read fine too, because the negation is a word placed right next to what it negates.
+A preference, not a hard rule. Keep a negation when it's the most natural phrasing, such as a guard that throws (`if (!user.CanEdit(doc)) throw ...;`). `is not null` and `is not X` read fine: the negation is a word right next to what it negates.
 
 ## Name long conditions with locals
 
-When the reader would have to work out what a condition computes before they can see what it means, assign it to a local whose name states the meaning. The `if` then reads as a sentence, and the details are there for anyone who needs them.
+When the reader would have to work out what a condition computes before seeing what it means, assign it to a local named for the meaning. The `if` then reads as a sentence.
 
 ```csharp
 // prefer
-var canSignIn = !user.IsDisabled && !user.IsLocked && !user.MustResetPassword;
-if (canSignIn) ...
+var isTrialOver = user.TrialStartedAt + TrialLength < now;
+if (isTrialOver) ...
 
 // over
-if (!user.IsDisabled && !user.IsLocked && !user.MustResetPassword) ...
+if (user.TrialStartedAt + TrialLength < now) ...
 ```
 
-If the expression actually computes a few separate facts and then combines them, give each fact its own local and combine the locals in the condition.
+If the expression combines several separate facts, give each fact its own local and combine the locals.
 
 ```csharp
 // prefer
-var isImage = file.ContentType is "image/png" or "image/jpeg" or "image/webp";
-var isLargerThanThumbnail = file.Width > ThumbnailSize || file.Height > ThumbnailSize;
-var needsNewThumbnail = file.ThumbnailId is null || file.ThumbnailVersion < CurrentThumbnailVersion;
-if (isImage && isLargerThanThumbnail && needsNewThumbnail) await GenerateThumbnail(file);
+var isOversized = image.Width > MaxSize || image.Height > MaxSize;
+var isThumbnailStale = image.ThumbnailId is null || image.ThumbnailVersion < CurrentThumbnailVersion;
+if (isOversized && isThumbnailStale) RegenerateThumbnail(image);
 
 // over
-if (file.ContentType is "image/png" or "image/jpeg" or "image/webp"
-    && (file.Width > ThumbnailSize || file.Height > ThumbnailSize)
-    && (file.ThumbnailId is null || file.ThumbnailVersion < CurrentThumbnailVersion))
-    await GenerateThumbnail(file);
+if ((image.Width > MaxSize || image.Height > MaxSize)
+    && (image.ThumbnailId is null || image.ThumbnailVersion < CurrentThumbnailVersion))
+    RegenerateThumbnail(image);
 ```
 
-Why: the name tells the reader what the condition means, so they don't have to derive it from the expression. Each local is also a place to put a breakpoint and inspect the value.
+Why: the name says what the condition means, so the reader doesn't derive it. Each local is also a place for a breakpoint.
 
 If the condition is the method's whole result, use *One early return per case* in `control-flow.md` instead.

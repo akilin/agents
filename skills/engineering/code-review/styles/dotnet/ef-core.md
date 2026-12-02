@@ -4,49 +4,46 @@
 
 ### Foreign key id directly above its navigation property
 
-Declare each foreign key id on the line directly above its navigation property, and separate each pair from the surrounding properties with a blank line. Don't collect navigation properties at the bottom of the class.
+Declare each foreign key id on the line directly above its navigation property, and separate each pair from surrounding properties with a blank line. Don't collect navigations at the bottom of the class.
 
 ```csharp
 // write
-public class Appointment : BaseEntity<int>
+public class Order
 {
-    public Instant StartsAt { get; private set; }
     public string? Notes { get; private set; }
 
-    public int ClientId { get; private set; }
-    public Client Client { get; private set; }
+    public int CustomerId { get; private set; }
+    public Customer Customer { get; private set; }
 
-    public int? AnimalId { get; private set; }
-    public Animal? Animal { get; private set; }
+    public int? CouponId { get; private set; }
+    public Coupon? Coupon { get; private set; }
 }
 
 // not
-public class Appointment : BaseEntity<int>
+public class Order
 {
-    public Instant StartsAt { get; private set; }
     public string? Notes { get; private set; }
-    public int ClientId { get; private set; }
-    public int? AnimalId { get; private set; }
+    public int CustomerId { get; private set; }
+    public int? CouponId { get; private set; }
 
-    public Client Client { get; private set; }
-    public Animal? Animal { get; private set; }
+    public Customer Customer { get; private set; }
+    public Coupon? Coupon { get; private set; }
 }
 ```
 
-Why: the id and the navigation describe one relationship, so you read it, nullability included, in one place.
+Why: the id and navigation describe one relationship, so you read it, nullability included, in one place.
 
 ## Configuration
 
 ### Entity type configurations: name the builder after the entity
 
-In `IEntityTypeConfiguration<T>.Configure`, name the `EntityTypeBuilder<T>` parameter after the entity type, in camelCase.
+In `IEntityTypeConfiguration<T>.Configure`, name the `EntityTypeBuilder<T>` parameter after the entity, in camelCase.
 
 ```csharp
 // write
 public void Configure(EntityTypeBuilder<User> user)
 {
     user.HasIndex(x => x.Email).IsUnique();
-    user.Property(x => x.Name).HasMaxLength(200);
 }
 
 // not
@@ -56,7 +53,7 @@ public void Configure(EntityTypeBuilder<User> builder)
 }
 ```
 
-Why: every call then reads as a sentence about the entity (`user.HasIndex`).
+Why: every call reads as a sentence about the entity (`user.HasIndex`).
 
 ## Queries
 
@@ -66,76 +63,64 @@ Indent each `ThenInclude` one level under the `Include` it continues. Keep every
 
 ```csharp
 // write
-.Include(x => x.Appointment)
-    .ThenInclude(x => x.Client!)
-    .ThenInclude(x => x.User)
-.Include(x => x.Animal)
+.Include(x => x.Order)
+    .ThenInclude(x => x.Customer)
+.Include(x => x.Product)
 
 // not
-.Include(x => x.Appointment)
-.ThenInclude(x => x.Client!)
-.ThenInclude(x => x.User)
-.Include(x => x.Animal)
+.Include(x => x.Order)
+.ThenInclude(x => x.Customer)
+.Include(x => x.Product)
 ```
 
-Why: the indentation shows the include tree, so you can see which navigation each `ThenInclude` hangs off.
+Why: the indentation shows the include tree.
 
 ## Raw SQL
 
 ### Complex SQL: a chain of CTEs, each named in snake_case after the rows it holds
 
-Break a complex query into a `WITH` chain. Each CTE does one step, and its name says which rows it holds: `groups_where_user_is_member`, `group_members_to_which_user_has_access`. The final `SELECT` then only combines named sets, and reads as a sentence.
+Break a complex query into a `WITH` chain. Each CTE does one step, and its name says which rows it holds. The final `SELECT` only combines named sets.
 
 ```sql
 -- write
-with recursive groups_where_user_is_manager as (
-    select tenant_id, group_id as id from group_managers
-    where tenant_id = @tenantId and user_id = @userId
+with orders_from_last_30_days as (
+    select customer_id, total from orders
+    where created_at > now() - interval '30 days'
 ),
-groups_where_user_has_write_access as (
-    select tenant_id, id from groups_where_user_is_manager
-    union
-    select g.tenant_id, g.id
-    from groups g
-    join groups_where_user_has_write_access parent
-        on parent.tenant_id = g.tenant_id and parent.id = g.parent_group_id
-),
-group_members_to_which_user_has_access as (
-    select gm.tenant_id, gm.user_id from groups_where_user_has_write_access g
-    join group_members gm on gm.tenant_id = g.tenant_id and gm.group_id = g.id
+customers_over_spending_limit as (
+    select customer_id from orders_from_last_30_days
+    group by customer_id having sum(total) > @spendingLimit
 )
-select u.id, u.first_name, u.last_name
-from group_members_to_which_user_has_access x
-join users u on u.tenant_id = x.tenant_id and u.id = x.user_id
+select customers.id, customers.name
+from customers_over_spending_limit
+join customers on customers.id = customers_over_spending_limit.customer_id
 
 -- not
-with recursive managedGroups as (...),
+with recentOrders as (...),
 result as (...)
-select u.id, u.first_name, u.last_name from result r join users u ...
+select c.id, c.name from result r join customers c ...
 ```
 
-Why: each step can be read, and run, on its own, and the name says what it returns without reading its body. snake_case matches the table and column names around it.
+Why: each step can be read, and run, on its own, and its name says what it returns. snake_case matches the surrounding table and column names.
 
 ### Values go in parameters; interpolate only constants
 
-Bind every runtime value as a parameter, using `new NpgsqlParameter<T>(name, value)`. String interpolation is only for compile-time constants: enum values cast to `int`, `const` strings, and table or constraint names exposed by entity configurations.
+Bind every runtime value as a parameter, using `new NpgsqlParameter<T>(name, value)`. Interpolate only compile-time constants: enum values cast to `int`, `const` strings, and table or constraint names exposed by entity configurations.
 
 For an optional filter, interpolate the fragment conditionally and add its parameter under the same condition. For `LIKE`, put the wildcards in the parameter value, not in the SQL.
 
 ```csharp
 // write
 var sql = $"""
-    select id, first_name, last_name from users
-    where tenant_id = @tenantId
-    {(hasQuery ? "and last_name like @query" : "")}
-    and created_by_event = {(int)UserEvent.Invited}
+    select id, name from users
+    where status = {(int)UserStatus.Active}
+    {(hasNameFilter ? "and name like @nameFilter" : "")}
     """;
-await using var cmd = ds.CreateCommand(sql);
-cmd.Parameters.Add(new NpgsqlParameter<int>("tenantId", tenantId));
-if (hasQuery) cmd.Parameters.Add(new NpgsqlParameter<string>("query", $"%{query}%"));
+await using var cmd = dataSource.CreateCommand(sql);
+if (hasNameFilter) cmd.Parameters.Add(new NpgsqlParameter<string>("nameFilter", $"%{nameFilter}%"));
 
 // not
-var sql = $"select ... where tenant_id = {tenantId} and last_name like '%{query}%'";
+var sql = $"select ... where name like '%{nameFilter}%'";
 ```
 
 Why: parameters rule out injection and let Postgres reuse the plan. The generic `NpgsqlParameter<T>` takes the database type from `T` and avoids boxing.

@@ -4,7 +4,7 @@
 
 ### Options class plus validator, validated on start
 
-Bind each section to a `sealed` options class that has a `SectionName` const and `required init` properties. Validate it with an `IValidateOptions<T>` that does one check per line. Register it with `ValidateOnStart`. Inject `IOptions<T>`.
+Bind each section to a `sealed` options class with a `SectionName` const and `required init` properties. Validate it with an `IValidateOptions<T>` that does one check per line. Register it with `ValidateOnStart`. Inject `IOptions<T>`. No DataAnnotations on options.
 
 ```csharp
 // write
@@ -17,27 +17,26 @@ internal sealed class SmtpOptions
 
 internal sealed class SmtpOptionsValidator : IValidateOptions<SmtpOptions>
 {
-    private const string S = SmtpOptions.SectionName;
+    private const string Section = SmtpOptions.SectionName;
 
     public ValidateOptionsResult Validate(string? name, SmtpOptions options)
     {
-        var result = new ValidateOptionsResultBuilder();
-        if (options.Host.IsNullOrWhiteSpace()) result.AddError("is required", $"{S}:host");
-        if (options.Port is < 1 or > 65535) result.AddError("must be 1-65535", $"{S}:port");
-        return result.Build();
+        var builder = new ValidateOptionsResultBuilder();
+        if (options.Host.IsNullOrWhiteSpace()) builder.AddError("is required", $"{Section}:host");
+        if (options.Port is < 1 or > 65535) builder.AddError("must be 1-65535", $"{Section}:port");
+        var res = builder.Build();
+        return res;
     }
 }
 
 services.AddOptionsWithValidateOnStart<SmtpOptions>().BindConfiguration(SmtpOptions.SectionName);
 
 // not
-cfg.CreateSectionReader("smtp").GetRequiredNonEmptyString("host");
-services.AddSingleton(cfg.GetSection("smtp").Get<SmtpSettings>().ThrowIfNull(...));
+var host = cfg["smtp:host"] ?? throw ...;
+services.AddSingleton(cfg.GetSection("smtp").Get<SmtpOptions>()!);
 ```
 
 Why:
 - It still fails at startup.
 - It reports every missing key at once, not just the first.
 - Integration tests can override values through the normal configuration pipeline.
-
-No DataAnnotations on options.
