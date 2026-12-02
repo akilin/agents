@@ -176,108 +176,6 @@ private Point(int x, int y) { X = x; Y = y; }
 
 Why: a tuple assignment marks a plain copy at a glance, so any other statement stands out as real logic.
 
-## Entities
-
-### Rich entities, built from the input DTO
-
-Entities validate their own data. Services don't validate on their behalf.
-
-- Properties use `private set`. State changes go through entity methods, which validate the new values.
-- The constructor takes the input DTO, validates it and sets the properties.
-- If creation needs I/O (e.g. a uniqueness check), use a static async factory method on the entity that takes the services it needs.
-- An output DTO's constructor takes the entity. If building it needs lookups, use a static async factory method on the DTO.
-- No mapping libraries (AutoMapper, Mapster) or `ToDto()` extension methods.
-
-```csharp
-// write
-public class Product
-{
-    public string Name { get; private set; }
-
-    public Product(CreateProductDto dto)
-    {
-        Name = dto.Name.ThrowIfEmpty(nameof(dto.Name));
-    }
-}
-
-public static async Task<User> Create(CreateUserDto dto, IUserRepo repo) { ... }   // on User: needs I/O
-
-public UserDto(User user) => (Id, Name) = (user.Id, user.Name);
-
-// not
-public string Name { get; set; }                 // anyone can set it, unvalidated
-var product = new Product { Name = dto.Name };   // validation is in a service, or missing
-var res = mapper.Map<UserDto>(user);
-var res = user.ToDto();
-```
-
-Why: an entity can't exist in an invalid state, and the code that builds a type sits in that type, where a reader looks for it.
-
-### Input DTOs are fully nullable; entities validate them with `ThrowIf…` chains
-
-Make every input DTO property nullable, required ones included. The entity validates and normalizes each value in one chain. No DataAnnotations, FluentValidation or `[Required]`.
-
-```csharp
-// write
-public record CreateRoleDto(string? Name, Permission? Permission, List<int?>? Ids);
-
-Name = dto.Name.ThrowIfNullOrWhiteSpace(nameof(dto.Name)).Trim().ThrowIfTooLong(nameof(dto.Name));
-Permission = dto.Permission.ThrowIfNull(nameof(dto.Permission)).ThrowIfInvalidEnum(nameof(dto.Permission));
-Ids = dto.Ids.EmptyIfNull().RemoveNulls();
-
-// not
-public record CreateRoleDto([Required, MaxLength(64)] string Name, ...);
-public class CreateRoleValidator : AbstractValidator<CreateRoleDto> { ... }
-```
-
-Why:
-- Nullable types honestly describe untrusted input.
-- There is one validation path, and it can't be skipped.
-- `nameof` gives each field its own error.
-
-### Shared behaviour: default interface methods plus an `As<Role>` property
-
-When several entities share a capability, put the behaviour in default interface methods on a capability interface. Each entity exposes the interface through an `As<Role>` property, so call sites never cast.
-
-```csharp
-// write
-public interface IHaveAvatar
-{
-    Guid? AvatarId { get; set; }
-    IHaveAvatar AsAvatarOwner { get; }
-
-    void ReplaceAvatar(Image image) { ... }
-}
-
-public class User : IHaveAvatar
-{
-    public IHaveAvatar AsAvatarOwner => this;
-}
-
-user.AsAvatarOwner.ReplaceAvatar(image);
-
-// not
-((IHaveAvatar)user).ReplaceAvatar(image);      // a cast reads as a workaround
-public static class AvatarExtensions { ... }  // an entity can't override it
-```
-
-## Observability
-
-### Logging: the static Serilog `Log`
-
-Log through the static `Log`, not an injected `ILogger<T>`. Exception: when the logging itself must be tested because it's core to that code, e.g. error-handling middleware.
-
-Use message templates with camelCase property names, never string interpolation.
-
-```csharp
-// write
-Log.Information("Login for {email}", email);
-
-// not
-logger.LogInformation($"Login for {email}");
-Log.Information("Login for {Email}", email);
-```
-
 ## Misc
 
 ### Named arguments for unclear arguments
@@ -294,21 +192,6 @@ await emailSvc.Send(
 
 // not
 cfg.AddJsonFile(path, true, false);
-```
-
-### `CancellationToken` usage
-
-Domain services, repositories and endpoint handlers don't take a `CancellationToken`: most return in milliseconds, so the win is small and the token pollutes the whole call chain. Exception: long-running operations that are safe to interrupt mid-execution.
-
-Hosted services, background workers and infra loops pass their `stoppingToken` down.
-
-```csharp
-// write
-Task<User?> GetById(int id);
-await ProcessQueue(stoppingToken);   // inside a BackgroundService
-
-// not
-Task<User?> GetById(int id, CancellationToken ct = default);
 ```
 
 ### Line breaks: start the continuation with the operator
