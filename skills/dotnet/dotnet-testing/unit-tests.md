@@ -24,7 +24,7 @@ Use loose mocks by default.
 - Don't mock what you don't own. Wrap the third-party SDK in your own small adapter interface and mock that. Test the adapter itself with a few integration tests.
 
 ### Repositories and unit of work
-- Stub reads to drive branching logic, e.g. `IsEmailTakenAsync` returns `true`.
+- Stub reads to drive branching logic, e.g. `IsEmailTaken` returns `true`.
 - Never verify calls to repositories or the unit of work. Persistence is covered by integration tests.
 
 ### Safeguards for loose mocks
@@ -33,7 +33,7 @@ Loose mocks return defaults (`null`, `0`, `false`, completed tasks) for calls th
 - Failure-path tests assert the specific exception type plus a message or parameter name. Never a bare `Throw<Exception>()`.
 
 ## Setting up inputs and happy path
-- Define a local `HappyPathDTO` property in the test class, to avoid duplicating setup code.
+- Define a local `HappyPathDto` property in the test class, to avoid duplicating setup code.
 - Happy path doubles are configured in the constructor; a test re-stubs only what its name is about.
 - **The first test in each test class is the happy path** using the defaults unchanged. It proves the defaults are valid, so every other test's override is the only thing that differs. Skip it only when the happy path has nothing observable at unit level.
 - Prefer exact argument values or `It.Is<T>(x => …)` on the fields that matter. Use `It.IsAny<T>()` only for arguments irrelevant to the test (typically `CancellationToken`).
@@ -42,7 +42,7 @@ Loose mocks return defaults (`null`, `0`, `false`, completed tasks) for calls th
 ## Test Class Structure
 
 ### Arrange
-- **A test overrides only what its name is about.** The Arrange section should read as "what's different about this scenario". e.g. `var dto = HappyPathDTO with { Email = "invalid-format" };`
+- **A test overrides only what its name is about.** The Arrange section should read as "what's different about this scenario". e.g. `var dto = HappyPathDto with { Email = "invalid-format" };`
 
 ### Builders (for domain objects)
 Entities with invariants or private setters can't use `with` — use a builder:
@@ -74,33 +74,33 @@ public abstract class UserServiceTestBase
     protected readonly Mock<IEmailSender> EmailSenderMock = new(); // unmanaged boundary: verify when it's the requirement
     protected readonly PasswordHasher Hasher = new();              // in-process: real instance
 
-    protected UserService Service => new(UserRepoMock.Object, UnitOfWorkMock.Object, EmailSenderMock.Object, Hasher);
+    protected UserService Sut => new(UserRepoMock.Object, UnitOfWorkMock.Object, EmailSenderMock.Object, Hasher);
 }
 
 // Services/UserServiceTests/CreateUserTests.cs
 public class CreateUserTests : UserServiceTestBase
 {
-    CreateUserDTO HappyPathDTO => new(Email: "alice@example.com", Password: "Correct-Horse-42");
+    CreateUserDto HappyPathDto => new(Email: "alice@example.com", Password: "Correct-Horse-42");
 
     public CreateUserTests()
     {
-        UserRepoMock.Setup(r => r.IsEmailTakenAsync(HappyPathDTO.Email)).ReturnsAsync(false);
+        UserRepoMock.Setup(x => x.IsEmailTaken(HappyPathDto.Email)).ReturnsAsync(false);
     }
 
     [Fact]
     public async Task CreateUser_WithValidInput_ReturnsCreatedUser()
     {
-        var result = await Service.CreateUserAsync(HappyPathDTO);
+        var result = await Sut.CreateUser(HappyPathDto);
 
-        result.Email.Should().Be(HappyPathDTO.Email);
+        result.Email.Should().Be(HappyPathDto.Email);
     }
 
     [Fact]
     public async Task CreateUser_WithValidInput_SendsWelcomeEmail()
     {
-        await Service.CreateUserAsync(HappyPathDTO);
+        await Sut.CreateUser(HappyPathDto);
 
-        EmailSenderMock.Verify(s => s.SendWelcomeEmailAsync(HappyPathDTO.Email), Times.Once);
+        EmailSenderMock.Verify(x => x.SendWelcomeEmail(HappyPathDto.Email), Times.Once);
     }
 
     [Theory]
@@ -108,9 +108,9 @@ public class CreateUserTests : UserServiceTestBase
     [InlineData("alice.example.com")]
     public async Task CreateUser_WithInvalidEmail_ThrowsArgumentException(string email)
     {
-        var dto = HappyPathDTO with { Email = email };
+        var dto = HappyPathDto with { Email = email };
 
-        var act = () => Service.CreateUserAsync(dto);
+        var act = () => Sut.CreateUser(dto);
 
         await act.Should()
             .ThrowAsync<ArgumentException>()
@@ -120,9 +120,9 @@ public class CreateUserTests : UserServiceTestBase
     [Fact]
     public async Task CreateUser_WhenEmailTaken_ThrowsEmailTaken()
     {
-        UserRepoMock.Setup(r => r.IsEmailTakenAsync(HappyPathDTO.Email)).ReturnsAsync(true);
+        UserRepoMock.Setup(x => x.IsEmailTaken(HappyPathDto.Email)).ReturnsAsync(true);
 
-        var act = () => Service.CreateUserAsync(HappyPathDTO);
+        var act = () => Sut.CreateUser(HappyPathDto);
 
         await act.Should()
             .ThrowAsync<EmailTakenException>()
@@ -132,12 +132,12 @@ public class CreateUserTests : UserServiceTestBase
     [Fact]
     public async Task CreateUser_WhenEmailTaken_DoesNotSendWelcomeEmail()
     {
-        UserRepoMock.Setup(r => r.IsEmailTakenAsync(HappyPathDTO.Email)).ReturnsAsync(true);
+        UserRepoMock.Setup(x => x.IsEmailTaken(HappyPathDto.Email)).ReturnsAsync(true);
 
-        var act = () => Service.CreateUserAsync(HappyPathDTO);
+        var act = () => Sut.CreateUser(HappyPathDto);
 
         await act.Should().ThrowAsync<EmailTakenException>();
-        EmailSenderMock.Verify(s => s.SendWelcomeEmailAsync(It.IsAny<string>()), Times.Never);
+        EmailSenderMock.Verify(x => x.SendWelcomeEmail(It.IsAny<string>()), Times.Never);
     }
 }
 ```
