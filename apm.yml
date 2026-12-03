@@ -3,4 +3,4 @@ version: 0.0.0
 targets: [claude]
 dependencies:
   apm:
-    - ./skills/general/grill-me
+    - ./skills/general/grilling

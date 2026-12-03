@@ -14,7 +14,7 @@ version: 0.0.0
 targets: [claude, copilot]   # agents to deploy to; drop the one you don't use
 dependencies:
   apm:
-    # General skills: /grill-me, /handoff, /ask-questions
+    # General skills: /grilling, /handoff, /ask-questions
     - akilin/agents/packs/general
     # Engineering workflow skills: specs, tickets, TDD, review and more, plus code comment and TDD rules
     - akilin/agents/packs/engineering
@@ -58,7 +58,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 
 | Name | Type | What it does | Install path |
 |---|---|---|---|
-| `grill-me` | skill | Run `/grill-me <plan>` to be interviewed one question at a time until the plan or design holds up. | `akilin/agents/skills/general/grill-me` |
+| `grilling` | skill | Run `/grilling <plan>` to be interviewed in rounds of questions, each with a recommended answer, until the plan or design holds up. The agent also reaches for it when you ask to be grilled. | `akilin/agents/skills/general/grilling` |
 | `handoff` | skill | Run `/handoff` to compact the current conversation into a handoff document for another agent to pick up. | `akilin/agents/skills/general/handoff` |
 | `ask-questions` | skill | Run `/ask-questions` to be asked about everything in the session waiting on you, in rounds of questions with recommended answers, until each has an answer. | `akilin/agents/skills/general/ask-questions` |
 
@@ -78,7 +78,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 | Name | What it does |
 |---|---|
 | `setup-akilin-skills` | Run `/setup-akilin-skills` to configure the repo's issue tracker and domain doc layout for this pack, and to add a token-efficient `test.sh` test runner and a `format.sh` formatter to .NET repos. |
-| `grill-with-docs` | Run `/grill-with-docs` to be interviewed about a plan or design, writing ADRs and glossary entries as you go. |
+| `grill-with-docs` | Run `/grill-with-docs` to be interviewed about a plan or design, writing ADRs and glossary entries as you go. Runs `grilling` and `domain-modeling` together, so it needs the general pack too. |
 | `domain-modeling` | Builds and sharpens the domain model: codebase terminology, `GLOSSARY.md` and ADRs. |
 | `codebase-design` | Shared vocabulary for designing deep modules: interfaces, seams, testability. |
 | `create-design-system` | Run `/create-design-system <screenshots>` to derive design tokens and component primitives from screenshots, shown as a style guide page. |

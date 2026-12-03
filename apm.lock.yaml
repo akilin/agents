@@ -1,33 +1,34 @@
 lockfile_version: '1'
-apm_version: 0.34.0
+apm_version: 0.35.0
 dependencies:
-- repo_url: _local/grill-me
-  name: grill-me
+- repo_url: _local/grilling
+  name: grilling
   version: unknown
   package_type: claude_skill
   deployed_files:
-  - .claude/skills/grill-me
-  - .claude/skills/grill-me/SKILL.md
+  - .claude/skills/grilling
+  - .claude/skills/grilling/SKILL.md
   deployed_file_hashes:
-    .claude/skills/grill-me/SKILL.md: sha256:2cb116d06e7201c1b2024662a0e28706c490cd01c8b176b96c2f812607d989db
+    .claude/skills/grilling/SKILL.md: sha256:f22ebc5ad91eba187f3f0ba5d82b2067d2bc576d73ac835c0f7035d77165cdcb
   source: local
-  local_path: ./skills/general/grill-me
+  local_path: ./skills/general/grilling
+  content_hash: sha256:0f17fdaa8ee8018481583bd3d8957a0f359286e073716ddf986e31875fe528af
 deployments:
 - kind: project-relative
   target: claude
-  value: .claude/skills/grill-me
+  value: .claude/skills/grilling
   runtime: null
   scope: project
   owners:
-  - ./skills/general/grill-me
-  active_owner: ./skills/general/grill-me
+  - ./skills/general/grilling
+  active_owner: ./skills/general/grilling
   content_hash: null
 - kind: project-relative
   target: claude
-  value: .claude/skills/grill-me/SKILL.md
+  value: .claude/skills/grilling/SKILL.md
   runtime: null
   scope: project
   owners:
-  - ./skills/general/grill-me
-  active_owner: ./skills/general/grill-me
-  content_hash: sha256:2cb116d06e7201c1b2024662a0e28706c490cd01c8b176b96c2f812607d989db
+  - ./skills/general/grilling
+  active_owner: ./skills/general/grilling
+  content_hash: sha256:f22ebc5ad91eba187f3f0ba5d82b2067d2bc576d73ac835c0f7035d77165cdcb

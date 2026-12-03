@@ -1,5 +1,5 @@
 ---
-name: grill-me
+name: grilling
 description: Grill the user relentlessly about a plan, design, decision, or idea. Use when the user asks to be grilled, e.g. "grill me", "grill me on this", "grill this idea".
 ---
 
