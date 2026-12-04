@@ -80,3 +80,19 @@ if ((image.Width > MaxSize || image.Height > MaxSize)
 ```
 
 If the condition is the method's whole result, use *One early return per case* in `control-flow.md` instead.
+
+## Group digits in long number literals
+
+In languages with a digit separator (C#, Java, Kotlin, JavaScript/TypeScript, Python, Rust, Go, Swift), group number literals of five or more digits in threes, so the reader sees the magnitude without counting zeros.
+
+```csharp
+// write
+const int MaxUploadBytes = 10_000_000;
+var timeout = TimeSpan.FromMilliseconds(30_000);
+
+// not
+const int MaxUploadBytes = 10000000;
+var timeout = TimeSpan.FromMilliseconds(30000);
+```
+
+Leave numbers that are identifiers or codes rather than amounts as written: years, ports, error codes and IDs (`2024`, `65535`, `0x80004005`).
