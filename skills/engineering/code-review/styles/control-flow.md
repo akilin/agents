@@ -101,7 +101,9 @@ return await client.Get(id);
 
 Why: there's a place for a breakpoint, and every method has the same shape.
 
-Exception: an expression-bodied member that only delegates (`=> repo.GetById(id);`).
+Exceptions:
+- An expression-bodied member that only delegates (`=> repo.GetById(id);`).
+- A method returning `IEnumerable<T>` or `IAsyncEnumerable<T>`: use `yield return` instead of building a `res` collection.
 
 ## Ternaries: one simple choice between two values
 
