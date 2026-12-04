@@ -79,12 +79,18 @@ users.Where(x => x.IsActive
 
 ### Materialize a LINQ chain with `.ToList()`, not a spread
 
-End a LINQ chain with `.ToList()` or `.ToArray()`, not a collection-expression spread. Keep collection expressions for empty and literal collections (`[]`, `[a, b]`), combining sources (`[.. defaults, .. extra]`) and target types with no `To…()` method (`TheoryData<T>`).
+End a LINQ chain with `.ToList()` or `.ToArray()`, not a collection-expression spread. Keep collection expressions for empty and literal collections (`[]`, `[a, b]`), combining sources (`[.. defaults, .. extra]`) and target types with no `To…()` method (`TheoryData<T>`). With no chain, only a copy or conversion of one source, either form is fine.
 
 ```csharp
 // write
 var userIds = users.Select(x => x.Id).ToList();
 public static TheoryData<Color> Colors => [.. Enum.GetValues<Color>()];
+
+// either is fine: no chain
+List<User> snapshot = [.. users];
+var snapshot = users.ToList();
+int[] ids = [.. idSet];
+Process([.. ids]);
 
 // not
 List<int> userIds = [.. users.Select(x => x.Id)];
