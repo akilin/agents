@@ -40,6 +40,7 @@ When the shape of that interface is itself in question (how deep the module is, 
 - **Red before green.** Write the failing test first, confirm it fails for the expected reason, then write the simplest code that makes it pass. Don't anticipate future tests or add speculative features.
 - **Confirm the test fails for the expected behavioral reason.** If it fails due to a non-behavioral problem (typo, import error, compile error, incorrect setup), fix the test and rerun until the failure is meaningful. Do not proceed to Green until the failing test is valid.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
+- **Run only the tests you need.** In Red, run just the new test. In Green, run its whole test file to catch nearby regressions. Save the full suite for the end.
 
 ## Definition of done
 
@@ -47,5 +48,6 @@ Done means all of these are true:
 
 - Every behavior you implemented went through the loop in this order: you wrote the test, watched it fail for the expected behavioral reason, wrote the simplest code that makes it pass, then watched it pass.
 - No implementation code exists beyond what a failing test required.
+- Once all slices were complete, you ran the full test suite and it passed.
 
 A test written after its implementation does not count, even if it passes, because it never showed it could fail. If you find that you wrote code before its test, the slice is not done. Revert or stash that code, run the test and watch it fail for the expected reason, then restore the code and watch the test pass.
