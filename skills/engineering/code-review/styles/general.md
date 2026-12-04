@@ -6,7 +6,16 @@ Readability is more important than brevity.
 
 A name says what something does or holds, so the reader doesn't have to open the method or trace the value. It names the purpose, not every detail: errors and edge cases stay out of it.
 
-Prefer a precise long name over a short, vague one explained by a comment. Give magic values a named const or local.
+Prefer a precise long name over a short, vague one explained by a comment. Give magic values a named const or local, unless a name would add nothing to what the surrounding code already shows:
+
+```csharp
+// fine as is: a polling loop, the delay needs no name
+while (!ct.IsCancellationRequested)
+{
+    await DoWork();
+    await 5.Seconds(ct);
+}
+```
 
 ```csharp
 // write
