@@ -95,4 +95,4 @@ const int MaxUploadBytes = 10000000;
 var timeout = TimeSpan.FromMilliseconds(30000);
 ```
 
-Leave numbers that are identifiers or codes rather than amounts as written: years, ports, error codes and IDs (`2024`, `65535`, `0x80004005`).
+Leave numbers that are identifiers or codes rather than amounts as written: years, ports, error codes and IDs (`2024`, `65535`).
