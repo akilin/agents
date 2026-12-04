@@ -24,8 +24,7 @@ internal sealed class SmtpOptionsValidator : IValidateOptions<SmtpOptions>
         var builder = new ValidateOptionsResultBuilder();
         if (options.Host.IsNullOrWhiteSpace()) builder.AddError("is required", $"{Section}:host");
         if (options.Port is < 1 or > 65535) builder.AddError("must be 1-65535", $"{Section}:port");
-        var res = builder.Build();
-        return res;
+        return builder.Build();
     }
 }
 
