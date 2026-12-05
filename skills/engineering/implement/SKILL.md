@@ -10,4 +10,9 @@ If the user passes a ticket reference, fetch it from the issue tracker and state
 
 Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
-Once done, call the Skill tool with "code-review" to review the work.
+Once done, commit your work and finish with these steps. `<base>` is the commit `HEAD` was at before you started.
+
+1. Call the Skill tool with `apply-preferences`, scope `<base>...HEAD`.
+2. Call the Skill tool with `code-review`, fixed point `<base>`.
+3. Note the `HEAD` SHA. Fix all issues raised by the code review, and commit.
+4. Call the Skill tool with `apply-preferences` again, scope `<noted SHA>...HEAD`, so that it covers only the fixes.

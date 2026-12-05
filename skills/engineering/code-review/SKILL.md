@@ -10,6 +10,8 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
+This skill only reports. It changes no code.
+
 The issue tracker should have been provided to you. If not, tell the user to run `/setup-akilin-skills`.
 
 ## Process
@@ -22,13 +24,7 @@ Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so th
 
 Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
 
-### 2. Run the style pass
-
-Style is applied before review, so the reviewers never see it. Spawn a fresh general-purpose sub-agent in the foreground with `model: sonnet` and this prompt: "Read `<absolute path to this skill>/style-pass.md` and follow it. Scope: the range `<fixed-point>...HEAD`."
-
-Don't read `style-pass.md` or `styles/` yourself; the sub-agent owns them. If its outcome is anything but `done`, stop the review, relay its report and wait for the user.
-
-### 3. Identify the spec source
+### 2. Identify the spec source
 
 Look for the originating spec, in this order:
 
@@ -37,17 +33,9 @@ Look for the originating spec, in this order:
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
 4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
-### 4. Identify the standards sources
+### 3. Identify the standards sources
 
-Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list. Leave out this skill's own `style-pass.md` and `styles/`: the style pass owns them.
-
-Add this skill's built-in **practices**, picked by the file types in the diff (paths relative to this file):
-
-| Diff contains | Add |
-|---|---|
-| `*.cs` | every file in [practices/dotnet/](practices/dotnet/) |
-
-Practices are design preferences. Unlike styles, following one can change behaviour, so they are reviewed, never applied automatically. A documented repo standard overrides a practice where they disagree.
+Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list. Leave out the files of installed agent skills, such as those under `.claude/skills/` or `.github/skills/`: they are not this repo's standards.
 
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 
@@ -69,15 +57,15 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
-### 5. Spawn both sub-agents in parallel
+### 4. Spawn both sub-agents in parallel
 
 Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
 
 **Standards sub-agent prompt** should include:
 
 - The full diff command and commit list.
-- The list of standards-source files and practice files (absolute paths) you found in step 4, **plus the smell baseline from step 4** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard or practice: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides them. Skip anything tooling enforces. Don't flag purely stylistic differences between new and surrounding code; a separate pass owns style. Keep each finding to a line or two, and report every finding."
+- The list of standards-source files (absolute paths) you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides them. Skip anything tooling enforces. Don't flag purely stylistic differences between new and surrounding code; style is out of scope for this review. Keep each finding to a line or two, and report every finding."
 
 **Spec sub-agent prompt** should include:
 
@@ -87,13 +75,11 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
-### 6. Aggregate
+### 5. Aggregate
 
 Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
-
-Once the findings are fixed and committed, run the style pass again over the same range, the same way as step 2.
 
 ## Why two axes
 

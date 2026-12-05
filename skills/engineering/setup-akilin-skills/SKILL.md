@@ -11,7 +11,7 @@ Scaffold the per-repo configuration that the engineering skills assume:
 - **Issue tracker**: where issues live (GitHub by default; local markdown is also supported out of the box)
 - **Domain docs**: where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
 - **Test runner** (.NET repos only): a root `test.sh` that agents run instead of `dotnet test`, for a short command and short output
-- **Format script** (.NET repos only): a root `format.sh` that `code-review`'s style pass runs to apply the repo's `.editorconfig` before reviewing, so style rules stay out of the implementing agent's loop
+- **Format script** (.NET repos only): a root `format.sh` that the `apply-preferences` style pass runs to apply the repo's `.editorconfig` before reviewing, so style rules stay out of the implementing agent's loop
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
@@ -70,7 +70,7 @@ If a root `test.sh` already exists:
 
 **Section D: Format script.** Skip this section without mentioning it when the repo has no `.csproj` files.
 
-> Explainer: `format.sh` runs `dotnet format`, then builds with every analyzer and IDE style rule on and prints only what is left to fix by hand. `code-review`'s style pass runs it before and after applying the style preferences, so the agents writing the code never see the style rules.
+> Explainer: `format.sh` runs `dotnet format`, then builds with every analyzer and IDE style rule on and prints only what is left to fix by hand. The `apply-preferences` style pass runs it before and after applying the style preferences, so the agents writing the code never see the style rules.
 
 The script needs exactly one `*.sln` or `*.slnx` at the repo root. If there is none, or more than one, say so, don't write the script, and move on.
 
@@ -141,9 +141,9 @@ For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch us
 
 1. Copy [format.sh](./format.sh) from this skill folder to the repo root. Change nothing in it.
 2. Make it executable and give shell scripts LF line endings, as in steps 3 and 4 for `test.sh`.
-3. Run `./format.sh` once to check the baseline. The script formats the whole solution, so the repo must already pass it: otherwise the first review would pull a repo-wide cleanup into its branch. When it changes files or exits non-zero, revert its changes, report the counts, and recommend a cleanup in a commit of its own, listed in `.git-blame-ignore-revs`, before the first review. Don't do the cleanup unasked.
+3. Run `./format.sh` once to check the baseline. The script formats the whole solution, so the repo must already pass it: otherwise the first `apply-preferences` run would pull a repo-wide cleanup into its branch. When it changes files or exits non-zero, revert its changes, report the counts, and recommend a cleanup in a commit of its own, listed in `.git-blame-ignore-revs`, before the first run. Don't do the cleanup unasked.
 
-Don't mention `format.sh` in the `## Agent skills` block. Only `code-review`'s style pass runs it, and keeping it out of always-loaded instructions is the point.
+Don't mention `format.sh` in the `## Agent skills` block. Only the `apply-preferences` style pass runs it, and keeping it out of always-loaded instructions is the point.
 
 ### 5. Done
 

@@ -12,7 +12,7 @@ Prefer a precise long name over a short, vague one explained by a comment. Give 
 // fine as is: a polling loop, the delay needs no name
 while (!ct.IsCancellationRequested)
 {
-    await DoWork();
+    await ProcessPendingMessages();
     await 5.Seconds(ct);
 }
 ```

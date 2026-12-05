@@ -69,7 +69,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 > [!NOTE]
 > Run `/setup-akilin-skills` once per repo before using the other skills in this pack. It configures the issue tracker (GitHub or local files) and the domain doc layout they rely on.
 >
-> In .NET repos that use the Microsoft.Testing.Platform runner, it also writes a `test.sh` at the repo root and tells agents to run tests through it instead of `dotnet test`: a short command, no output on success and trimmed output on failure. In .NET repos with one solution file at the root, it also writes a `format.sh` that `code-review`'s style pass runs before and after applying the style preferences: it applies the repo's `.editorconfig` and reports what's left to fix by hand, so style rules stay out of the implementing agent's loop.
+> In .NET repos that use the Microsoft.Testing.Platform runner, it also writes a `test.sh` at the repo root and tells agents to run tests through it instead of `dotnet test`: a short command, no output on success and trimmed output on failure. In .NET repos with one solution file at the root, it also writes a `format.sh` that the `apply-preferences` style pass runs before and after applying the style preferences: it applies the repo's `.editorconfig` and reports what's left to fix by hand, so style rules stay out of the implementing agent's loop.
 >
 > Re-run the skill to refresh these scripts after an update.
 
@@ -86,10 +86,11 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 | `research` | Investigates a question against primary sources and saves the findings as Markdown in the repo. |
 | `to-spec` | Run `/to-spec` to turn the current conversation into a spec on the issue tracker. |
 | `to-tickets` | Run `/to-tickets` to break a plan or spec into tracer-bullet tickets with blocking edges. |
-| `implement` | Run `/implement` to implement a piece of work from a spec or set of tickets. |
-| `implement-spec` | Run `/implement-spec` to implement the output of `/to-spec` and `/to-tickets`. |
+| `implement` | Run `/implement` to implement a piece of work from a spec or set of tickets. When done, it runs `apply-preferences`, then `code-review`, fixes the findings, and runs `apply-preferences` again over the fixes. |
+| `implement-spec` | Run `/implement-spec` to implement the output of `/to-spec` and `/to-tickets`. When all tickets are done, it runs `apply-preferences`, then `code-review`, fixes the findings, and runs `apply-preferences` again over the fixes. |
 | `tdd` | Test-driven development for features and bug fixes: a red → green loop with the failing test first, at seams agreed with you. Refactoring is left to review. |
-| `code-review` | Reviews changes since a commit, branch or tag against the repo's coding standards, built-in design practices (e.g. validated options and verifying dependencies at startup in ASP.NET; rich entities, `UnreachableException` for states only a bug can cause and the static Serilog `Log` in C#; parameterized raw SQL in EF Core), a baseline of Fowler code smells and the originating spec. Before reviewing and again after the fixes, a separate style pass applies the built-in style preferences and, in repos with `format.sh`, the `.editorconfig`, so style never comes up in review. |
+| `apply-preferences` | Applies my personal preferences to changed code and commits the result. First it applies design practices (e.g. validated options and verifying dependencies at startup in ASP.NET; rich entities, `UnreachableException` for states only a bug can cause and the static Serilog `Log` in C#; parameterized raw SQL in EF Core) and checks that the tests still pass. Then it applies the style preferences and, in repos with `format.sh`, the `.editorconfig`. `implement` and `implement-spec` run it before `code-review`, so preferences never come up in review, and again over the review fixes. |
+| `code-review` | Reviews changes since a commit, branch or tag against the repo's coding standards, a baseline of Fowler code smells and the originating spec. It only reports findings and changes no code. |
 | `retro` | Run `/retro` to hold a retrospective on a coding session. |
 
 **Instructions** (install path: `akilin/agents/instructions/engineering/<name>.instructions.md`)
