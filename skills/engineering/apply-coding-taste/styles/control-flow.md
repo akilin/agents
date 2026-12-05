@@ -103,7 +103,7 @@ Why: there's a place for a breakpoint, and every method has the same shape.
 
 Exceptions:
 - An expression-bodied member that only delegates (`=> repo.GetById(id);`).
-- A method returning `IEnumerable<T>` or `IAsyncEnumerable<T>`: use `yield return` instead of building a `res` collection.
+- A method returning `IEnumerable<T>` or `IAsyncEnumerable<T>`: use `yield return` instead of building a `res` collection just to satisfy this rule.
 
 ## Ternaries: one simple choice between two values
 
