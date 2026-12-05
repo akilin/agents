@@ -1,6 +1,17 @@
 lockfile_version: '1'
 apm_version: 0.35.0
 dependencies:
+- repo_url: _local/communication-style.instructions.md
+  name: communication-style.instructions.md
+  version: 1.0.0
+  package_type: apm_package
+  deployed_files:
+  - .claude/rules/communication-style.md
+  deployed_file_hashes:
+    .claude/rules/communication-style.md: sha256:b5dd2ecb61302c3a0a481f744ac09ab2bb2a1541ec7ee5785cdacba4d3814608
+  source: local
+  local_path: ./instructions/engineering/communication-style.instructions.md
+  content_hash: sha256:96bca1648705608352686bb18937c6f103bd5a5d92f71b9484cdb652c246b7e4
 - repo_url: _local/grilling
   name: grilling
   version: unknown
@@ -14,6 +25,15 @@ dependencies:
   local_path: ./skills/general/grilling
   content_hash: sha256:0f17fdaa8ee8018481583bd3d8957a0f359286e073716ddf986e31875fe528af
 deployments:
+- kind: project-relative
+  target: claude
+  value: .claude/rules/communication-style.md
+  runtime: null
+  scope: project
+  owners:
+  - ./instructions/engineering/communication-style.instructions.md
+  active_owner: ./instructions/engineering/communication-style.instructions.md
+  content_hash: sha256:b5dd2ecb61302c3a0a481f744ac09ab2bb2a1541ec7ee5785cdacba4d3814608
 - kind: project-relative
   target: claude
   value: .claude/skills/grilling

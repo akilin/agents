@@ -4,3 +4,4 @@ targets: [claude]
 dependencies:
   apm:
     - ./skills/general/grilling
+    - ./instructions/engineering/communication-style.instructions.md
