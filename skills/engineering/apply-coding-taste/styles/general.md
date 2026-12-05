@@ -1,6 +1,8 @@
 # General style preferences
 
 Readability is more important than brevity.
+Explicit code is better than compact code when the compact version requires a mental pause to parse.
+Fewer lines is not the goal; easier comprehension is.
 
 ## Use descriptive names, even when they get long
 
