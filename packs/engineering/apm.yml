@@ -6,7 +6,7 @@ dependencies:
     - ../../instructions/engineering/code-comments.instructions.md
     - ../../instructions/engineering/tdd.instructions.md
     - ../../instructions/engineering/communication-style.instructions.md
-    - ../../skills/engineering/apply-preferences
+    - ../../skills/engineering/apply-coding-taste
     - ../../skills/engineering/code-review
     - ../../skills/engineering/codebase-design
     - ../../skills/engineering/create-design-system

@@ -12,7 +12,7 @@ Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
 Once done, commit your work and finish with these steps. `<base>` is the commit `HEAD` was at before you started.
 
-1. Call the Skill tool with `apply-preferences`, scope `<base>...HEAD`.
+1. Call the Skill tool with `apply-coding-taste`, scope `<base>...HEAD`.
 2. Call the Skill tool with `code-review`, fixed point `<base>`.
 3. Note the `HEAD` SHA. Fix all issues raised by the code review, and commit.
-4. Call the Skill tool with `apply-preferences` again, scope `<noted SHA>...HEAD`, so that it covers only the fixes.
+4. Call the Skill tool with `apply-coding-taste` again, scope `<noted SHA>...HEAD`, so that it covers only the fixes.

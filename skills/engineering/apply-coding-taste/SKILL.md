@@ -1,6 +1,6 @@
 ---
-name: apply-preferences
-description: "Apply my personal coding preferences to changed code and commit the result: design practices first, then style rules. Use before a code review, so preferences never come up in review, and again over the review fixes. Also use when the user asks to apply practices, styles or preferences to a range or to files."
+name: apply-coding-taste
+description: "Apply my coding preferences (design practices, then style) to a git range or files, and commit. Only run it when implement or implement-spec calls it, or when the user asks for it by name."
 ---
 
 Apply the built-in preferences to code that already works, in two passes:
