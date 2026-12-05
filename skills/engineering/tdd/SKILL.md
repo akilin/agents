@@ -34,10 +34,9 @@ When the shape of the interface itself is in question (how deep the module is, w
 ## Rules of the loop
 
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
-- **Red before green, and the red must be meaningful** Write the failing test first, confirm it fails for the expected reason, then write the simplest code that makes it pass.
-If the test fails for a non-behavioral reason (typo, import or compile error, bad setup), fix the test and rerun until it fails for the expected reason. Only then write code.
-- **Don't anticipate future tests or add speculative features.** Only write the code needed to make the current test pass.
+- **Red before green.** Write the failing test first, confirm it fails for the expected reason, then write the simplest code that makes it pass.
 - **Confirm the test fails for the expected behavioral reason.** If it fails due to a non-behavioral problem (typo, import error, compile error, incorrect setup), fix the test and rerun until the failure is meaningful. Do not proceed to Green until the failing test is valid.
+- **Don't anticipate future tests or add speculative features.** Only write the code needed to make the current test pass.
 - **Run only the tests you need.** In Red, run just the new test. In Green, run its whole test file to catch nearby regressions. Save the full suite for the end.
 
 ## Definition of done
