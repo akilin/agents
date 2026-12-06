@@ -10,7 +10,9 @@ Turn a bug report into a failing test a developer can run, debug and fix. Confir
 
 Don't fix the bug or change production code, even when the cause looks obvious.
 
-The steps are the same for any stack. Read a stack file only when you start working in that layer: [react.md](react.md) for a React frontend, [aspnet.md](aspnet.md) for an ASP.NET backend. For other stacks, follow the project's existing tests and tooling.
+The steps are the same for any stack. Read a stack file only when you start working in that layer: [browser.md](browser.md) for a bug seen in the browser, [react.md](react.md) for a React frontend, [aspnet.md](aspnet.md) for an ASP.NET backend. For other stacks, follow the project's existing tests and tooling.
+
+**Missing tools.** If you need a tool that isn't available, stop. This covers the tools this skill names (`playwright-cli`, `curl`, `psql`, `sqlcmd`, `mysql`) and the ones the project needs to start the app or run tests. Tell the user what's missing and ask them to fix the environment, usually in the devcontainer setup. Don't install it yourself, and don't work around it with a different tool.
 
 **Keep secrets out.** Reports, logs and captured requests often hold tokens, cookies and personal data. Write `<REDACTED>` in their place in chat and in the test, pass credentials through environment variables, and quote only the lines that matter. If the redacted output isn't enough to tell what's wrong, say so and ask the user.
 
@@ -24,7 +26,7 @@ If there's no symptom you can observe ("the site feels weird"), ask for one befo
 
 Start the app the way the project says to (`README.md`, `AGENTS.md`/`CLAUDE.md`, `docker-compose.yml`, `package.json` scripts, `launchSettings.json`). If there's no clear way, ask once.
 
-Follow the steps where the user saw the bug: the browser, an HTTP call, a command. Capture the exact symptom: error text, console output, failed requests, the wrong value. A different error nearby is not their bug. Note it and keep looking.
+Follow the steps where the user saw the bug: the browser (read [browser.md](browser.md)), an HTTP call, a command. Capture the exact symptom: error text, console output, failed requests, the wrong value. A different error nearby is not their bug. Note it and keep looking.
 
 If it doesn't happen locally, it's often the data. Rebuild the conditions from clues in the report (role, data shape, locale, time zone, feature flags) and from differences between local and deployed config. Never connect to a deployed environment without explicit permission. If it still doesn't happen, stop, say what you tried, and ask for something specific: a redacted HAR file, a log excerpt with timestamp and request ID, record IDs, the user's role, a screen recording.
 
@@ -32,7 +34,7 @@ If it doesn't happen locally, it's often the data. Rebuild the conditions from c
 
 Work out the side first. A wrong server response (error status, wrong or missing data) means the backend: save the request to replay it. Correct responses with a broken UI mean the frontend.
 
-Write a test at the current level, run it and watch it fail with the user's symptom. Then write one a level lower. If it fails with the same symptom, delete the higher test and go on. If not, keep the higher test and stop. A test that fails for a different reason, or only with setup the real code never runs, proves nothing. The stack files list the usual levels and the signs you've gone too low.
+Step 2 already confirmed the bug at the top level. Write a test one level lower and watch it fail with the user's symptom. Keep going down: when a lower test fails with the same symptom, delete the higher one. When it doesn't, keep the higher one and stop. For a browser bug, the browser session is the top level, so you don't write a Playwright e2e test unless no lower level reproduces the bug. A test that fails for a different reason, or only with setup the real code never runs, proves nothing. The stack files list the usual levels and the signs you've gone too low.
 
 Read as much code as you need to find the next level, but don't build a theory of the root cause.
 
@@ -52,18 +54,21 @@ If you need temporary logs, tag each one with a unique prefix like `[REPRO-a4f2]
 
 ## 5. Clean up
 
-Remove the tagged logs, scratch scripts and replaced higher-level tests, and revert local config changes. Leave the test uncommitted and not skipped: a skip marker hides the failure. `git status` should show only the test and its fixtures.
+Remove the tagged logs, scratch scripts and replaced higher-level tests, and revert local config changes. Leave the test uncommitted and not skipped: a skip marker hides the failure. `git status` should show only the test, its fixtures and, for a browser bug, the setup script.
+
+For a browser bug, write and check the setup script described in [browser.md](browser.md), using what the bug needs from step 3. Leave its browser session and dashboard running in the one-click state, with the data it needs.
 
 ## 6. Report
 
 Report in chat:
 
 - **Run it**: one command that you ran, with its redacted output. It fails with the user's symptom, runs unattended and takes seconds.
+- **Click it** (browser bugs): the dashboard link, the one action that triggers the bug and what the user should see. Then the command that rebuilds the state later (`./repro-<short-name>.sh`), and which data it creates in the database directly, and why.
 - **How you got there**: e.g. "browser → `POST /orders` returns 500 → `OrderPricing.Calculate` throws when the discount list is empty".
 - **What the bug needs**: what was left after cutting down.
 - **Assumptions**, including any expected behaviour you picked.
 - **Not checked**, and other problems you noticed.
-- **Left behind**: anything you couldn't revert, such as rows in a local database.
+- **Left behind**: anything you couldn't revert, such as rows in a local database, and how to stop the browser session and dashboard.
 - **Partial reproduction**: the failure rate and repeat command, if it applies.
 
 End with: "To fix it, run `/tdd` and use this test as the first failing test."
