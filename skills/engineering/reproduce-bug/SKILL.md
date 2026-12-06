@@ -10,7 +10,8 @@ Turn a bug report into a failing test a developer can run, debug and fix. Confir
 
 Rules:
 - If a tool you need is missing, stop and ask the user to fix the environment, usually the devcontainer. Don't install it or use a substitute.
-- Don't connect to a deployed environment without permission.
+- Never connect to a deployed environment without explicit permission.
+- Use database clients (`psql`, `sqlcmd`, `mysql`) only on a local database: `localhost`, `127.0.0.1` or a devcontainer service. Never point them at anything else, not even to read.
 
 ## 1. Read the report
 
@@ -20,7 +21,7 @@ Find the symptom, the steps, the context (browser, role, data, locale) and the e
 
 Start the app the way the project documents it. Follow the steps where the user saw the bug and capture the exact symptom. A different error is not their bug.
 
-For a browser bug, use Playwright CLI (`playwright-cli --help`). The devcontainer installs it with `npm install -g @playwright/cli@latest` and `playwright-cli install-browser`. Open the browser the report names: `--browser=chromium`, `firefox` or `webkit` (Safari). Default to `chromium`. For a phone, add `--device="iPhone 15"`. Follow the steps up to the action that triggers the bug. This is the one-click state. Take the action, then check the page, `console` and `requests`.
+For a browser bug, use Playwright CLI (`playwright-cli --help`). Open the browser the report names: `--browser=chromium`, `firefox` or `webkit` (Safari). Default to `chromium`. For a phone, add `--device="iPhone 15"`. Follow the steps up to the action that triggers the bug. This is the one-click state. Take the action, then check the page, `console` and `requests`.
 
 If it doesn't happen, rebuild the user's conditions (role, data, locale, feature flags). If it still doesn't, say what you tried and ask for something specific: a HAR file, logs with a request ID, record IDs.
 
@@ -28,19 +29,20 @@ If it doesn't happen, rebuild the user's conditions (role, data, locale, feature
 
 Find the side. A wrong server response means an API bug: save the request. Correct responses with a broken UI mean a UI bug: save the responses for the tests.
 
-Write a test one level lower and check that it fails with the same symptom. If it does, delete the higher test and go on. If not, keep the higher one and stop. The browser session counts as the top level: write a Playwright e2e test only if nothing lower reproduces the bug. If the project has no Playwright, ask before you add it.
+Write a test one level lower and check that it fails with the same symptom. If it does, delete the higher test and go on. If not, keep the higher one and stop.
 
 At each level, make the test as small as you can: remove every step, field and piece of data it doesn't need to fail. What's left is what the bug needs.
 
-Levels for a UI bug:
-1. **Component test**, with the network mocked the way the project does and the saved responses.
-2. **Unit test** for a function, hook or piece of state logic.
+Levels for a UI bug, below the browser session:
+1. **E2E test**, only if nothing lower reproduces the bug. If the project has no e2e tests, ask before you add them.
+2. **Component test**, with the network mocked the way the project does and the saved responses.
+3. **Unit test** for a function, hook or piece of state logic.
 
 You've gone too low if the bug needs routing, real layout, focus or timing, or several components, and the test fails only when you fake them.
 
 Levels for an API bug:
 1. **Integration test** through the project's test host, with a real database.
-2. **Unit test** for logic that needs neither the database nor HTTP.
+2. **Unit test** for logic that doesn't touch anything outside the process (database, HTTP, mail, message queues, file storage, etc).
 
 ## 4. Write the test
 
@@ -59,9 +61,7 @@ Write `repro-<name>.sh` at the repo root. It rebuilds the one-click state:
 4. Print the login, the action and the symptom. If the symptom shows only in the console, say to run `playwright-cli -s=repro-<name> console`.
 5. Run `playwright-cli show --port=<port> --host=127.0.0.1`. Without `--host`, VS Code can't forward the port.
 
-Read credentials from environment variables.
-
-Write to the database only for state the API can't create. Use its CLI (`psql`, `sqlcmd`, `mysql`) and its environment variables (`PG*`, `SQLCMD*`). The values are in the project's dev config. The script refuses to write to a host that isn't local.
+Write to the database only for state the API can't create. Use its CLI (`psql`, `sqlcmd`, `mysql`) and its environment variables (`PG*`, `SQLCMD*`). The values are in the project's dev config. 
 
 Run the script, take the action and confirm the symptom. Then run it again in the background, so the session you hand over is fresh and one click from the bug.
 
