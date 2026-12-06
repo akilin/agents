@@ -20,6 +20,8 @@ dependencies:
     - akilin/agents/packs/engineering
     # .NET conventions: 4 .NET instructions and a testing skill, plus the code comment and TDD rules
     - akilin/agents/packs/dotnet
+    # Frontend: Microsoft's Playwright CLI skill
+    - akilin/agents/packs/frontend
 ```
 
 Then run `apm install`. Anything in the [catalog](#catalog) can also be installed on its own by its path.
@@ -88,7 +90,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 | `to-tickets` | Run `/to-tickets` to break a plan or spec into tracer-bullet tickets with blocking edges. |
 | `implement` | Run `/implement` to implement a piece of work from a spec or set of tickets. When done, it runs `apply-coding-taste`, then `code-review`, fixes the findings, and runs `apply-coding-taste` again over the fixes. |
 | `implement-spec` | Run `/implement-spec` to implement the output of `/to-spec` and `/to-tickets`. When all tickets are done, it runs `apply-coding-taste`, then `code-review`, fixes the findings, and runs `apply-coding-taste` again over the fixes. |
-| `reproduce-bug` | Run `/reproduce-bug <report>` to turn a bug report in any format into a minimal failing test. A UI bug starts with a Playwright CLI script that reproduces it in the browser (`repro-<name>.sh`). An API bug starts with an integration test. From there it drills down to the lowest level that still fails. It doesn't fix the bug or install tools. Written for React and ASP.NET apps. UI bugs need [Playwright CLI](https://playwright.dev/agent-cli/introduction). |
+| `reproduce-bug` | Run `/reproduce-bug <report>` to turn a bug report in any format into a minimal failing test. A UI bug starts with a Playwright CLI script that reproduces it in the browser (`repro-<name>.sh`). An API bug starts with an integration test. From there it drills down to the lowest level that still fails. It doesn't fix the bug or install tools. Written for React and ASP.NET apps. UI bugs need [Playwright CLI](https://playwright.dev/agent-cli/introduction), and use the `playwright-cli` skill from the [frontend pack](#frontend-pack) if it is installed. |
 | `tdd` | Test-driven development for features and bug fixes: a red → green loop with the failing test first, at seams agreed with you. Refactoring is left to review. |
 | `apply-coding-taste` | Applies my personal preferences to changed code and commits the result. First it applies design practices (e.g. validated options and verifying dependencies at startup in ASP.NET; rich entities, `UnreachableException` for states only a bug can cause and the static Serilog `Log` in C#; parameterized raw SQL in EF Core) and checks that the tests still pass. Then it applies the style preferences and, in repos with `format.sh`, the `.editorconfig`. `implement` and `implement-spec` run it before `code-review`, so preferences never come up in review, and again over the review fixes. |
 | `code-review` | Reviews changes since a commit, branch or tag against the repo's coding standards, a baseline of Fowler code smells and the originating spec. It only reports findings and changes no code. |
@@ -125,6 +127,19 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 | `dotnet-efcore` | `**/*.cs` | Entity configuration via `IEntityTypeConfiguration<T>` classes instead of attributes. Explicit `Cascade`/`SetNull` over a `ClientNoAction` default. |
 
 The pack also installs the [`code-comments` and `tdd`](#engineering-pack) instructions from the engineering pack.
+
+### frontend pack
+
+`akilin/agents/packs/frontend` installs the item below.
+
+> [!NOTE]
+> The pack installs the Playwright CLI skill, not the CLI itself. Install the CLI with `npm install -g @playwright/cli@latest` (needs Node.js 20 or newer).
+>
+> The skill comes straight from Microsoft's repo and follows its `main` branch. Run `apm update` to get the latest version, and update the CLI at the same time so the two match. If the CLI warns that the skill does not match, do this instead of running `playwright-cli install --skills`, which writes to the folder APM manages.
+
+| Name | Type | What it does | Install path |
+|---|---|---|---|
+| `playwright-cli` | skill | Automates browser interactions, tests web pages and works with Playwright tests. Maintained by Microsoft in [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli). | `microsoft/playwright-cli/skills/playwright-cli` |
 
 ### Standalone skills
 

@@ -12,7 +12,7 @@ Work only against the local app and a local database. If a tool is missing, ask 
 
 ## 1. Reproduce it at the entry point
 
-**UI bug**: write a Playwright CLI script, `repro-<name>.sh`, that creates the data it needs, logs in and follows the reported steps until the bug shows. Pass `--browser=chromium` unless the report names another browser, because the default needs branded Chrome. Use selectors, not snapshot refs, because refs change between runs. Playwright can't drive a native React Native app: use its web build if it has one, otherwise start with a component test.
+**UI bug**: write a Playwright CLI script, `repro-<name>.sh`, that creates the data it needs, logs in and follows the reported steps until the bug shows. Use the `playwright-cli` skill (if present) for the commands. Start the browser with `playwright-cli open --browser=chromium`, because plain `open` needs branded Chrome. If the report names another browser, use that one instead. Use selectors, not snapshot refs, because refs change between runs. Playwright can't drive a native React Native app: use its web build if it has one, otherwise start with a component test.
 
 **API bug**: skip the browser. Start with an integration test that sends the reported request through `WebApplicationFactory`.
 
