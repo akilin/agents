@@ -51,11 +51,20 @@ var user = await repo.GetByEmail(normalizedEmail);
 
 Why: only one variable is in scope, so later code can't use the raw value by mistake.
 
-### Lambda bodies: braces for multi-line lambdas
+### Lambda bodies: when to split and when to use braces
 
-Use braces for any lambda spanning more than one line. Exception: a predicate or a projection (`user => new Dto { ... }`) stays one expression even when it wraps; EF query lambdas have to anyway.
+Split a lambda by how much it contains, not by line length. One simple expression stays on one line.
 
-Split a lambda that configures something through two or more chained calls, even if it fits on one line. Predicates, projections and other lambdas that only compute a value can stay on one line.
+Use braces for:
+- two or more statements, or control flow
+- configuration through two or more chained calls, even if it fits on one line
+- any other call chain that wraps, except in EF query lambdas, which can't have braces
+
+Wrap without braces:
+- a predicate with three or more conditions: one condition per line
+- a projection that sets three or more members: one member per line
+
+Short chains that compute a value or assert something stay on one line: `x => x.Name.Trim().ToLower()`, `x => x.Should().BeFalse()`.
 
 ```csharp
 // write
@@ -66,6 +75,7 @@ users.Where(x => x.IsActive
 {
     Id = x.Id,
     Name = x.Name,
+    Email = x.Email,
 })
 .WithTracing(tracing =>
 {
@@ -150,7 +160,7 @@ Less common but still clear: `pwdHasher`, `tran` (`IDbContextTransaction`).
 
 ### Lambda parameter names
 
-Use `x` for the parameter of a single-parameter one-line lambda. Never shadow an outer `x`. Name the parameter of a multi-line lambda.
+Use `x` for the parameter of a single-parameter one-line lambda. Never shadow an outer `x`. Keep `x` when a predicate or projection wraps. Name the parameter of a lambda with braces, options callbacks included (`options =>`).
 
 ## Constructors
 
