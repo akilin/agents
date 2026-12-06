@@ -15,6 +15,7 @@ dependencies:
     - ../../skills/engineering/implement-spec
     - ../../skills/engineering/implement
     - ../../skills/engineering/prototype
+    - ../../skills/engineering/reproduce-bug
     - ../../skills/engineering/research
     - ../../skills/engineering/retro
     - ../../skills/engineering/setup-akilin-skills
