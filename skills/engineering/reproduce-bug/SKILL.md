@@ -31,7 +31,7 @@ Find the side. A wrong server response means the backend. Correct responses with
 
 Write a test one level lower and check that it fails with the same symptom. If it does, delete the higher test and go on. If not, keep the higher one and stop. The browser session counts as the top level: write a Playwright e2e test only if nothing lower reproduces the bug.
 
-At each level, remove steps, fields and data one at a time while the test still fails. What's left is what the bug needs.
+At each level, make the test as small as you can: remove every step, field and piece of data it doesn't need to fail. What's left is what the bug needs.
 
 ## 4. Write the test
 
