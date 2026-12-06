@@ -50,7 +50,12 @@ Find the side. A wrong server response means an API bug: save the request. Corre
 
 Write a test one level lower and check that it fails with the same symptom. If it does, delete the higher test and go on. If not, keep the higher one and stop.
 
-At each level, make the test as small as you can: remove every step, field and piece of data it doesn't need to fail. What's left is what the bug needs.
+At each level, reduce the test to the minimal failing case:
+- Remove setup code, config and mocks that the bug doesn't need.
+- Make the input the smallest example that still fails.
+- Remove every step, field and piece of data the test doesn't need to fail.
+
+What's left is what the bug needs. A minimal test makes the root cause obvious. It also stops the developer from fixing a symptom instead of the cause.
 
 Levels for a UI bug, below the browser session:
 1. **E2E test**, only if nothing lower reproduces the bug. If the project has no e2e tests, ask before you add them.
