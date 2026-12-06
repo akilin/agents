@@ -55,6 +55,8 @@ Why: only one variable is in scope, so later code can't use the raw value by mis
 
 Use braces for any lambda spanning more than one line. Exception: a predicate or a projection (`user => new Dto { ... }`) stays one expression even when it wraps; EF query lambdas have to anyway.
 
+Split a lambda that configures something through two or more chained calls, even if it fits on one line. Predicates, projections and other lambdas that only compute a value can stay on one line.
+
 ```csharp
 // write
 users.Where(x => x.IsActive
@@ -70,8 +72,10 @@ users.Where(x => x.IsActive
     tracing.AddSource(Telemetry.SourceName)
         .AddOtlpExporter();
 });
+var normalizedNames = users.Select(x => x.Name.Trim().ToLower()).ToList();
 
 // not
+.WithTracing(x => x.AddSource(Telemetry.SourceName).AddOtlpExporter());
 .WithTracing(tracing => tracing
     .AddSource(Telemetry.SourceName)
     .AddOtlpExporter());
