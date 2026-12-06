@@ -1,18 +1,10 @@
-# React frontend
+# React
 
-## Levels
+Levels below the browser:
 
-Below the browser, from highest to lowest:
+1. **Component test** with the project's runner and React Testing Library. Mock the network the way the project does, with the saved responses.
+2. **Unit test** for a function, hook, reducer or selector.
 
-1. **Component test** with the project's runner (Vitest or Jest) and React Testing Library. Mock the network the way the project does, e.g. MSW, with the responses you saved in the browser.
-2. **Unit test** when the wrong value comes from a plain function, hook, reducer or selector.
+You've gone too low if the bug needs routing, real layout, focus or timing, or several components, and the test fails only when you fake them.
 
-If neither reproduces the bug, write a **Playwright e2e test** against the running app, using the project's config, fixtures and login helpers. If the backend state is hard to set up, serve the saved responses with `page.route`, but only if the project's e2e tests already mock the API that way. If the project has no Playwright, don't add it unasked: ask.
-
-## Signs you've gone too low
-
-The bug depends on routing or page changes, real browser behaviour (layout, focus, scrolling, event timing), several components together, or the timing of real responses, and the lower test only fails if you fake it.
-
-## Running tests
-
-Use the `package.json` scripts and run only the one test.
+If nothing lower works, write a Playwright e2e test with the project's setup. If the project has no Playwright, ask before you add it.
