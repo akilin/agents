@@ -8,11 +8,11 @@ disable-model-invocation: true
 
 Turn a bug report into a failing test a developer can run, debug and fix. Confirm the bug where the report says it happens, then move down one level at a time (e.g. browser → API test → unit test) to the lowest level where it still happens. Don't fix the bug.
 
-For a browser bug, also give the developer a way to see the bug as the user sees it. The test shows where the code is wrong. It doesn't show what the user saw. So hand over an open browser one click from the bug, and a script that rebuilds it (step 5).
+For a browser bug, also give the developer a way to see the bug as the user sees it. The test shows where the code is wrong. It doesn't show what the user saw. So hand over an open browser one click away from the bug, and a script that rebuilds it (step 5).
 
 Rules:
 - If a tool you need is missing, stop and ask the user to fix the environment, usually the devcontainer. Don't install it or use a substitute.
-- Never connect to a deployed environment without explicit permission.
+- Never connect to a remote environment without explicit permission.
 - Use database clients (`psql`, `sqlcmd`, `mysql`) only on a local database: `localhost`, `127.0.0.1` or a devcontainer service. Never point them at anything else, not even to read.
 - HAR files, logs and screenshots from the user can contain tokens, cookies and personal data. Don't copy them into tests, saved responses or scripts. Remove the secrets or replace them with fake values.
 
@@ -26,7 +26,7 @@ Note the commit you reproduce on (`git rev-parse --short HEAD`). If the report n
 
 Check if the app is already running. If not, start it the way the project documents it. Follow the steps where the user saw the bug and capture the exact symptom. A different error is not their bug.
 
-For a browser bug, use Playwright CLI (`playwright-cli --help`). Always pass `--browser`: without it, the CLI uses branded Google Chrome, which is often not installed. Use `--browser=chromium` (Chrome for Testing) by default, `firefox`, or `webkit` (Safari). Use `chrome` or `msedge` only if the report names that browser and it's installed. For a phone, add `--device="iPhone 15"`. Follow the steps up to the action that triggers the bug. Stop there: this is the one-click state. The right user is logged in, the right data exists, the right page is open, and only the action is left. Think of it as a test that a person finishes. The one-click state is the arrange part, the action is the act part, and what the user sees is the assert part. Write down each step it took. Step 5 needs them. Take the action, then check the page, `console` and `requests`.
+For a browser bug, use Playwright CLI (`playwright-cli --help`). Always pass `--browser`: without it, the CLI uses branded Google Chrome, which is often not installed. Use `--browser=chromium` (Chrome for Testing) by default, `firefox`, or `webkit` (Safari). Use `chrome` or `msedge` only if the report names that browser and it's installed. For a phone, add `--device="iPhone 15"`. Follow the steps up to the action that triggers the bug. Stop there: this is the one-click state. The right user is logged in, the right data exists, the right page is open, and only the action is left. Think of it as a test that a person finishes. The one-click state is the arrange part, the action is the act part (person clicks the button etc), and what the user sees is the assert part. Write down each step it took. Step 5 needs them. Take the action, then check the page, `console` and `requests`.
 
 For another entry point (background job, message handler, CLI, migration, library call), trigger it the way the report describes and capture the symptom: the output, the logged error or the wrong data.
 
