@@ -14,6 +14,8 @@ Pick the practice files by the file types in scope. Paths are relative to this f
 | Scope contains | Read |
 |---|---|
 | `*.cs` | every file in [practices/dotnet/](practices/dotnet/) |
+| `*.js`, `*.jsx`, `*.ts`, `*.tsx`, `*.mjs`, `*.cjs` | every file in [practices/javascript/](practices/javascript/) |
+| `*.jsx`, `*.tsx`, `*.html`, `*.css`, `*.scss` | every file in [practices/frontend/](practices/frontend/) |
 
 If no row matches, report `done` with no commits.
 
