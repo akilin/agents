@@ -29,7 +29,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
 - .NET test signals: test projects (`.csproj` files that hold tests, not helper libraries such as `TestUtils` or `Fixtures`), whether `global.json` sets `test.runner` to `Microsoft.Testing.Platform`, and whether a `test.sh` already exists at the repo root
 - .NET style signals: the `*.sln` / `*.slnx` files at the repo root, whether a root `.editorconfig` exists, and whether a `format.sh` already exists at the repo root
-- Monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. These are present only in a genuinely large multi-package repo; their absence means single-context, which is almost every repo.
+- [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
 
 ### 2. Present findings and ask
 
@@ -53,7 +53,7 @@ A GitHub tracker needs a reachable repo. When the user picks GitHub and no `git 
 
 **Section B: Domain docs.** Default to **single-context** (one `GLOSSARY.md` + `docs/adr/` at the repo root). This fits almost every repo; write it without asking.
 
-Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found monorepo signals. Then confirm which layout they want.
+Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found several bounded contexts. Then confirm which layout they want.
 
 **Section C: Test runner.** Skip this section without mentioning it when the repo has no .NET test projects.
 
@@ -147,4 +147,4 @@ Don't mention `format.sh` in the `## Agent skills` block. Only the `apply-coding
 
 ### 5. Done
 
-Tell the user the setup is complete and which engineering skills will now read from these files. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers, restart from scratch, or refresh `test.sh` or `format.sh` after this skill was updated.
+Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers, restart from scratch, or refresh `test.sh` or `format.sh` after this skill was updated.

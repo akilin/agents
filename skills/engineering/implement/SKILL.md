@@ -6,13 +6,14 @@ disable-model-invocation: true
 
 Implement the work described by the user in the spec or tickets.
 
-If the user passes a ticket reference, fetch it from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
+If the user passes a ticket reference, fetch it (and its spec, if any) from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
 
 Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
-Once done, commit your work and finish with these steps. `<base>` is the commit `HEAD` was at before you started.
+When the work is done (`<start>` is the last commit before your work):
 
-1. Call the Skill tool with `apply-coding-taste`, scope `<base>...HEAD`.
-2. Call the Skill tool with `code-review`, fixed point `<base>`.
-3. Note the `HEAD` SHA. Fix all issues raised by the code review, and commit.
-4. Call the Skill tool with `apply-coding-taste` again, scope `<noted SHA>...HEAD`, so that it covers only the fixes.
+1. Run the full test suite. Once it passes, commit.
+2. Call the Skill tool with `apply-coding-taste`, scope `<start>...HEAD`.
+3. Call the Skill tool with `code-review`, fixed point `<start>`.
+4. Fix all issues it raises, and commit.
+5. Call the Skill tool with `apply-coding-taste` again, scope `<last commit before the fixes>...HEAD`.
