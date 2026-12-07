@@ -1,6 +1,0 @@
-name: frontend
-version: 1.0.0
-description: Frontend skills, including Microsoft's Playwright CLI skill for browser automation.
-dependencies:
-  apm:
-    - microsoft/playwright-cli/skills/playwright-cli
