@@ -16,7 +16,7 @@ dependencies:
   apm:
     # General skills: /grilling, /handoff, /ask-questions
     - akilin/agents/packs/general
-    # Engineering workflow skills: specs, tickets, TDD, review and more, plus code comment, TDD, redesign and communication style rules
+    # Engineering workflow skills: specs, tickets, TDD, review and more, plus code comment, TDD, redesign, diff size and communication style rules
     - akilin/agents/packs/engineering
     # .NET conventions: 4 .NET instructions and a testing skill, plus the code comment and TDD rules
     - akilin/agents/packs/dotnet
@@ -102,6 +102,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 | `code-comments` | `**` (every file) | When to write a code comment: almost never, and only for a "why" the code cannot express. No doc comments outside a published library's public API. |
 | `tdd` | `**` (every file) | TDD by default for features and bug fixes: a failing test first, a regression test for a bug. Lists the exceptions, such as prototypes, refactors and changes with no logic to test. |
 | `redesign-from-first-principles` | `**` (every file) | When a new requirement does not fit the design, rework the design as if the requirement had been there from the start, instead of bolting it on. Small additions that already fit stay small, and the rule does not widen the task's scope. Adapted from [pstack](#credits). |
+| `minimize-the-diff` | `**` (every file) | Make the smallest change that solves the problem: prefer deletion, no speculative abstractions, no unrelated edits. Not by skipping tests, patching symptoms or hurting readability. Adapted from [pstack](#credits)'s Laziness Protocol. |
 | `communication-style` | `**` (every file) | Responses in Simplified Technical English (ASD-STE100): active voice, one idea per sentence, common words. "-ing" verbs only for progress notes such as "Checking that it compiles", not to join clauses. Still says what is uncertain or not verified. |
 
 ### dotnet pack
