@@ -17,6 +17,10 @@ When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and
 
 A good test verifies behavior through a public interface and reads like a specification: "user with valid cart can checkout". The code behind it can change entirely; the test shouldn't.
 
+## Test Behavior, Not Implementation
+
+A test is a claim about what users of the code can observe through its interface: return values, errors, state they can read back, and effects on outside systems. Private helpers, internal call order, and intermediate data are implementation.
+
 ## Seams: where tests go
 
 A **seam** is the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
