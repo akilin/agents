@@ -79,6 +79,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 |---|---|
 | `setup-akilin-skills` | Run `/setup-akilin-skills` to configure the repo's issue tracker and domain doc layout for this pack, and to add a token-efficient `test.sh` test runner and a `format.sh` formatter to .NET repos. |
 | `grill-with-docs` | Run `/grill-with-docs` to be interviewed about a plan or design, writing ADRs and glossary entries as you go. Runs `grilling` and `domain-modeling` together, so it needs the general pack too. |
+| `wayfinder` | Run `/wayfinder <idea>` to plan work too big for one session as a map of decision tickets on the issue tracker, then `/wayfinder <map>` to resolve them, usually one per session, until the way is clear. It plans and does not build. Uses `grilling`, so it needs the general pack too. |
 | `domain-modeling` | Builds and sharpens the domain model: codebase terminology, `GLOSSARY.md` and ADRs. |
 | `codebase-design` | Shared vocabulary for designing deep modules: interfaces, seams, testability. |
 | `create-design-system` | Run `/create-design-system <screenshots>` to derive design tokens and component primitives from screenshots, shown as a style guide page. |
