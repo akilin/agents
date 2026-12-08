@@ -60,7 +60,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 |---|---|---|---|
 | `grilling` | skill | Run `/grilling <plan>` to be interviewed in rounds of questions, each with a recommended answer, until the plan or design holds up. The agent also reaches for it when you ask to be grilled. | `akilin/agents/skills/general/grilling` |
 | `handoff` | skill | Run `/handoff` to compact the current conversation into a handoff document for another agent to pick up. | `akilin/agents/skills/general/handoff` |
-| `ask-questions` | skill | Run `/ask-questions` to be asked about everything in the session waiting on you, in rounds of questions with recommended answers, until each has an answer. | `akilin/agents/skills/general/ask-questions` |
+| `ask-questions` | skill | Run `/ask-questions` when you come back to a session, to catch decisions, questions and approvals you missed. Asks in rounds, each question with its context and a recommended answer, until each has an answer. | `akilin/agents/skills/general/ask-questions` |
 
 ### engineering pack
 
