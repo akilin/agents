@@ -1,10 +1,11 @@
 name: engineering
 version: 1.0.0
-description: Software engineering workflow skills, from design and specs to implementation and review, plus code comment, TDD and communication style rules.
+description: Software engineering workflow skills, from design and specs to implementation and review, plus code comment, TDD, redesign and communication style rules.
 dependencies:
   apm:
     - ../../instructions/engineering/code-comments.instructions.md
     - ../../instructions/engineering/tdd.instructions.md
+    - ../../instructions/engineering/redesign-from-first-principles.instructions.md
     - ../../instructions/engineering/communication-style.instructions.md
     - ../../skills/engineering/apply-coding-taste
     - ../../skills/engineering/code-review

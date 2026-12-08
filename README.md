@@ -16,7 +16,7 @@ dependencies:
   apm:
     # General skills: /grilling, /handoff, /ask-questions
     - akilin/agents/packs/general
-    # Engineering workflow skills: specs, tickets, TDD, review and more, plus code comment, TDD and communication style rules
+    # Engineering workflow skills: specs, tickets, TDD, review and more, plus code comment, TDD, redesign and communication style rules
     - akilin/agents/packs/engineering
     # .NET conventions: 4 .NET instructions and a testing skill, plus the code comment and TDD rules
     - akilin/agents/packs/dotnet
@@ -101,6 +101,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 |---|---|---|
 | `code-comments` | `**` (every file) | When to write a code comment: almost never, and only for a "why" the code cannot express. No doc comments outside a published library's public API. |
 | `tdd` | `**` (every file) | TDD by default for features and bug fixes: a failing test first, a regression test for a bug. Lists the exceptions, such as prototypes, refactors and changes with no logic to test. |
+| `redesign-from-first-principles` | `**` (every file) | Build a new requirement into the design as if it had been there from the start, instead of bolting it on. Carries the change through every reference, and delivers the redesign incrementally. Adapted from [pstack](#credits). |
 | `communication-style` | `**` (every file) | Responses in Simplified Technical English (ASD-STE100): active voice, one idea per sentence, common words. "-ing" verbs only for progress notes such as "Checking that it compiles", not to join clauses. Still says what is uncertain or not verified. |
 
 ### dotnet pack
@@ -139,6 +140,8 @@ These are not part of any pack. Install them by path.
 
 Most if not all of the skills in the `general` and `engineering` packs are adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT). Go explore that repo; it's well worth it. Matt's skills are small, sharp and easy to edit. Each targets a real way agents go wrong (misread requirements, no feedback loop, a slowly rotting codebase) without burying you in process, and you stay in control throughout.
 
+Some of the instructions/skills are adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT). It's another one well worth exploring, especially its principles: short rules, one idea each. They push agents to go deep first and write less, but better, code.
+
 ## License
 
-[MIT](LICENCE). Skills adapted from elsewhere keep their original license; see [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
+[MIT](LICENCE). Skills and instructions adapted from elsewhere keep their original license; see [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
