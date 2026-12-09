@@ -91,6 +91,43 @@ var normalizedNames = users.Select(x => x.Name.Trim().ToLower()).ToList();
     .AddOtlpExporter());
 ```
 
+### Method chains: one line, or one call per line
+
+Count the method calls in the chain. Property access does not count.
+
+Keep the chain on one line when it has:
+- one or two calls
+- any number of calls that validate and normalize one input value: `ThrowIf…` guards with steps such as `Trim()`
+
+Put each call after the first on its own line when the chain:
+- has three or more calls and is not a validation chain
+- registers services on `IServiceCollection` (services, options, health checks, authentication) or configures an options builder (`DbContextOptionsBuilder`), from two calls
+
+A chain that would go past the line length limit also splits this way, whatever its kind, validation chains and two-call chains included. The limit is `max_line_length` in the repo's `.editorconfig`. When that is `off` or not set, use 120.
+
+The first call stays on the receiver's line. Start each later call on a new line, one level deeper.
+
+```csharp
+// write
+var userIds = users.Select(x => x.Id).ToList();
+Name = dto.Name.ThrowIfNullOrWhiteSpace(nameof(dto.Name)).Trim().ThrowIfTooLong(nameof(dto.Name));
+var activeNames = users.Where(x => x.IsActive)
+    .Select(x => x.Name)
+    .ToList();
+services.AddHealthChecks()
+    .AddNpgSql(connectionString);
+options.UseNpgsql(connectionString)
+    .UseSnakeCaseNamingConvention();
+
+// not
+var activeNames = users.Where(x => x.IsActive).Select(x => x.Name).ToList();
+var activeNames = users
+    .Where(x => x.IsActive)
+    .Select(x => x.Name)
+    .ToList();
+services.AddHealthChecks().AddNpgSql(connectionString);
+```
+
 ### Materialize a LINQ chain with `.ToList()`, not a spread
 
 End a LINQ chain with `.ToList()` or `.ToArray()`, not a collection-expression spread. Keep collection expressions for empty and literal collections (`[]`, `[a, b]`), combining sources (`[.. defaults, .. extra]`) and target types with no `To…()` method (`TheoryData<T>`). With no chain, only a copy or conversion of one source, either form is fine.
