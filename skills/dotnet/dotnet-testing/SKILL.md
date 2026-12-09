@@ -8,9 +8,14 @@ description: Writes and reviews .NET unit and integration tests. Test level sele
 Before writing or reviewing unit tests, read [unit-tests.md](unit-tests.md).
 
 ## Core Rules
+
 - Never weaken, skip, or delete a test, or change its expected values, to make failing test pass without the user's confirmation.
 - Never disable parallelization or add retries to hide flakiness.
 - Coverage is not a goal. Don't add tests just to raise it.
+
+## Test Behavior, Not Implementation
+
+A test is a claim about what users of the code can observe through its interface: return values, errors, state they can read back, and effects on outside systems. Private helpers, internal call order, and intermediate data are implementation.
 
 ## Test Cases
 
