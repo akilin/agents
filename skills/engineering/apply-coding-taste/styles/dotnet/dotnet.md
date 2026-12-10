@@ -31,11 +31,46 @@ if (user is null) throw new NotFoundException();
 var user = await repo.GetById(id) ?? throw new NotFoundException();
 ```
 
-`?? throw` is fine in initializers and expression-bodied members, where an `if` can't go:
+This applies to every null check on a value the code just got, not only a call to a repository: an `out` variable, a dictionary or cache lookup, a parsed value.
+
+`?? throw` is fine only where an `if` can't go: in an initializer, and in an expression-bodied member whose whole body is `value ?? throw …`:
 
 ```csharp
 public int RequiredUserId => UserId ?? throw new UnreachableException("...");
 ```
+
+This exception does not cover a `?? throw` that is only one part of the body, such as an argument of a call (`=> Send(user.Email ?? throw …)`). In that case, change the member to a block body and write the null check as an `if` guard.
+
+### Expression-bodied members: readability decides, not length
+
+Use an expression body when the whole body is one expression that is easy to read. A body of many lines is fine when it reads from top to bottom, one step per line: a query chain, a `switch` expression, an object initializer, a wrapped condition.
+
+Use a block body when the expression is hard to read as one piece. The usual sign is nesting: the reader must keep one part in mind to understand another, such as a conditional inside a branch of another conditional. In the block body, each case gets its own statement.
+
+```csharp
+// write: four lines, but each line is one step
+public Task<List<string>> GetActiveEmails(int orgId)
+    => ctx.Users
+        .Where(x => x.OrgId == orgId && x.IsActive)
+        .Select(x => x.Email)
+        .ToListAsync();
+
+// write: each case is one statement
+private Session GetRequiredSession(string key)
+{
+    if (!sessions.TryGetValue(key, out Session? session)) throw new NotFoundException();
+    if (session is null) throw new UnreachableException($"Session for key '{key}' is null");
+    return session;
+}
+
+// not: the reader must keep the ternary in mind to read the `?? throw` inside its branch
+private Session GetRequiredSession(string key)
+    => sessions.TryGetValue(key, out Session? session)
+        ? session ?? throw new UnreachableException($"Session for key '{key}' is null")
+        : throw new NotFoundException();
+```
+
+Why: an expression body is there to make a member easier to read, not only shorter. A long expression with one shape reads easily. A short one with nested branches does not.
 
 ### Validated parameter: reassign it, don't add a second local
 

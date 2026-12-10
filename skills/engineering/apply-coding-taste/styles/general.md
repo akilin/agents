@@ -54,7 +54,7 @@ if (!string.IsNullOrWhiteSpace(name)) ...
 if (!user.IsDisabled) ...
 ```
 
-Keep a negation when it's the most natural phrasing, such as a guard that throws (`if (!user.CanEdit(doc)) throw ...;`). `is not null` and `is not X` read fine: the negation is a word right next to what it negates.
+Keep a negation when it's the most natural phrasing, such as a guard that throws (`if (!user.CanEdit(doc)) throw ...;`) or a guard on a `Try…` call (`if (!cache.TryGetValue(key, out var entry)) return null;`). `is not null` and `is not X` read fine: the negation is a word right next to what it negates.
 
 ## Name long conditions with locals
 

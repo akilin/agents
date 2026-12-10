@@ -12,7 +12,8 @@ When code reaches a state that only a bug in our own code could cause, throw `Un
 - Self-contradicting data, e.g. the db reports a unique violation but no row matches.
 - A `switch` arm that can't be hit.
 
-The message names the impossible state and the values involved. Use `?? throw new UnreachableException(...)` to get a non-null value from a nullable that can't be null.
+The message names the impossible state and the values involved.
+
 
 Not for bad input or expected failures: those get validation errors or domain exceptions.
 

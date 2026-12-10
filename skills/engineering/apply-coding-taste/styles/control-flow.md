@@ -181,7 +181,7 @@ Use `yield return` in a method that returns `IEnumerable<T>` or `IAsyncEnumerabl
 
 ## Ternaries: one simple choice between two values
 
-Use a ternary only to pick one of two values, where each branch is short and has no side effects. Never nest them.
+Use a ternary only to pick one of two values. Each branch is a name, a literal, a member access, or one call or `new` expression, with no side effects. A branch never holds a `throw`, a `??` or another ternary. When one outcome is a failure or needs its own check, use `if` guards instead.
 
 The condition is one term (a name, one comparison, one `is` pattern or one call), or a type pattern plus checks on the variable it binds. Put any other `&&`/`||` condition in a named local first.
 
@@ -202,8 +202,17 @@ var timeout = value is string text && int.TryParse(text, out var seconds)
 var isShippingFree = order.Total > FreeShippingLimit && order.IsDomestic;
 var fee = isShippingFree ? 0 : ShippingFee;
 
+// write: the failure is a guard, not a branch
+if (user is null) throw new NotFoundException();
+return user.DisplayName ?? user.Email;
+
 // not
 var fee = order.Total > FreeShippingLimit && order.IsDomestic ? 0 : ShippingFee;
+
+// not: one branch throws, the other holds a `??`
+return user is null
+    ? throw new NotFoundException()
+    : user.DisplayName ?? user.Email;
 ```
 
 Why: one `?:` reads at a glance. Each extra level makes the reader track which branch they're in, and a long or nested ternary hides mistakes, such as a copy-pasted condition checking the wrong field.
