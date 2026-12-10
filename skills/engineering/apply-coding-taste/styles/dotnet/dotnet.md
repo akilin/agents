@@ -77,16 +77,16 @@ users.Where(x => x.IsActive
     Name = x.Name,
     Email = x.Email,
 })
-.WithTracing(tracing =>
+.WithTracing(x =>
 {
-    tracing.AddSource(Telemetry.SourceName)
+    x.AddSource(Telemetry.SourceName)
         .AddOtlpExporter();
 });
 var normalizedNames = users.Select(x => x.Name.Trim().ToLower()).ToList();
 
 // not
 .WithTracing(x => x.AddSource(Telemetry.SourceName).AddOtlpExporter());
-.WithTracing(tracing => tracing
+.WithTracing(x => x
     .AddSource(Telemetry.SourceName)
     .AddOtlpExporter());
 ```
@@ -197,7 +197,36 @@ Less common but still clear: `pwdHasher`, `tran` (`IDbContextTransaction`).
 
 ### Lambda parameter names
 
-Use `x` for the parameter of a single-parameter one-line lambda. Never shadow an outer `x`. Keep `x` when a predicate or projection wraps. Name the parameter of a lambda with braces, options callbacks included (`options =>`).
+Use `x` for the parameter of a single-parameter lambda:
+- on one line
+- in a predicate or projection that wraps
+- in a configuration callback, with or without braces: a lambda that only calls methods or sets properties on its parameter (`AddOpenTelemetry`, `Configure<T>`, `AddDbContext`, `WithTracing`)
+
+Use `ex` for an exception parameter, whatever the lambda's shape.
+
+Name the parameter of any other lambda with braces, and each parameter of a lambda with two or more.
+
+Never shadow an outer `x`. In a nested callback, name the inner parameter after what it configures.
+
+```csharp
+// write
+services.AddAuthorization(x =>
+{
+    x.FallbackPolicy = x.DefaultPolicy;
+    x.AddPolicy(Policies.Admin, policy => policy.RequireRole(Roles.Admin));
+});
+policy.Handle<HttpRequestException>(ex => ex.StatusCode is HttpStatusCode.ServiceUnavailable);
+
+// not
+services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = options.DefaultPolicy;
+    options.AddPolicy(Policies.Admin, x => x.RequireRole(Roles.Admin));
+});
+policy.Handle<HttpRequestException>(x => x.StatusCode is HttpStatusCode.ServiceUnavailable);
+```
+
+Why: in a configuration callback, the method names carry the meaning, and a repeated long name only adds noise. `ex` is the name every C# reader expects for an exception, as in `catch (Exception ex)`.
 
 ## Constructors
 
