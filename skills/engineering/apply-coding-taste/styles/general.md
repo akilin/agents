@@ -8,6 +8,8 @@ Fewer lines is not the goal; easier comprehension is.
 
 A name says what something does or holds, so the reader doesn't have to open the method or trace the value. It names the purpose, not every detail: errors and edge cases stay out of it.
 
+A long name must tell the reader something that the code around it does not already say. Lambda parameters are the main exception: the call that takes the lambda gives their meaning, so keep them short.
+
 Prefer a precise long name over a short, vague one explained by a comment. Give magic values a named const or local, unless a name would add nothing to what the surrounding code already shows:
 
 ```csharp

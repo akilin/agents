@@ -199,19 +199,23 @@ Less common but still clear: `pwdHasher`, `tran` (`IDbContextTransaction`).
 
 ### Lambda parameter names
 
-Use `x` for the parameter of a single-parameter lambda:
-- on one line
-- in a predicate or projection that wraps
-- in a configuration callback, with or without braces: a lambda that only calls methods or sets properties on its parameter (`AddOpenTelemetry`, `Configure<T>`, `AddDbContext`, `WithTracing`)
+The method that takes the lambda already says what its parameter is. `AddOpenTelemetry(x => …)` tells the reader that `x` is the OpenTelemetry builder. So keep lambda parameter names short. This rule overrides *Use descriptive names, even when they get long* in `general.md`.
 
-Use `ex` for an exception parameter, whatever the lambda's shape.
+1. Use `x` for the parameter of a single-parameter lambda. This applies on one line or many, with or without braces.
+2. Use `ex` for an exception parameter.
+3. When `x` is taken, use a short name that still tells what the parameter is. `x` is taken by an outer lambda (never shadow it) or by another parameter of the same lambda. Use the short names from the table above, plus `o` for options and `b` for a builder.
+4. When two parameters of the same kind are in scope, add a short prefix: `emailCfg` and `rmqCfg`, not `cfg` and `cfg2`.
+5. Give each parameter of a lambda with two or more parameters a short name for its role: `(ctx, next)`, `(key, value)`, `(a, b)` in a comparer.
 
-Name the parameter of any other lambda with braces, and each parameter of a lambda with two or more.
-
-Never shadow an outer `x`. In a nested callback, name the inner parameter after what it configures.
+Never spell out a name that the call already makes clear. In `services.ConfigureRabbitMq(x => …)`, `x`, `cfg` and `o` are all fine. `rabbitMqConfiguration` is not.
 
 ```csharp
 // write
+builder.Services.AddOpenTelemetry(x =>
+{
+    x.ConfigureResource(r => r.AddService(serviceName));
+    x.WithTracing(t => t.AddAspNetCoreInstrumentation());
+});
 services.AddAuthorization(x =>
 {
     x.FallbackPolicy = x.DefaultPolicy;
@@ -220,6 +224,11 @@ services.AddAuthorization(x =>
 policy.Handle<HttpRequestException>(ex => ex.StatusCode is HttpStatusCode.ServiceUnavailable);
 
 // not
+builder.Services.AddOpenTelemetry(openTelemetryOptions =>
+{
+    openTelemetryOptions.ConfigureResource(resourceBuilder => resourceBuilder.AddService(serviceName));
+    openTelemetryOptions.WithTracing(tracerProviderBuilder => tracerProviderBuilder.AddAspNetCoreInstrumentation());
+});
 services.AddAuthorization(options =>
 {
     options.FallbackPolicy = options.DefaultPolicy;
@@ -228,7 +237,7 @@ services.AddAuthorization(options =>
 policy.Handle<HttpRequestException>(x => x.StatusCode is HttpStatusCode.ServiceUnavailable);
 ```
 
-Why: in a configuration callback, the method names carry the meaning, and a repeated long name only adds noise. `ex` is the name every C# reader expects for an exception, as in `catch (Exception ex)`.
+Why: a lambda parameter lives only a few lines, and the call around it gives its meaning. A repeated long name only adds noise. `ex` is the name every C# reader expects for an exception, as in `catch (Exception ex)`.
 
 ## Constructors
 
