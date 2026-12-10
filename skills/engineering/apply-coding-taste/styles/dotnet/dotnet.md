@@ -282,4 +282,21 @@ cfg.AddJsonFile(path, true, false);
 
 ### Line breaks: start the continuation with the operator
 
-When a condition or method chain wraps, start each continuation line with its operator (`&&`, `||`, `??`, `.Call()`). An expression body's `=>` stays at the end of the signature line.
+When a condition or method chain wraps, start each continuation line with its operator (`&&`, `||`, `??`, `.Call()`).
+
+This includes the `=>` of an expression-bodied member: when the body doesn't fit on the signature line, start the body line with `=>`, one level deeper. A lambda's `=>` stays after its parameter (`x =>`), because the parameter is short and the arrow belongs to it.
+
+```csharp
+// write
+public static Activity? StartActivity(string name, ActivityKind kind = ActivityKind.Internal)
+    => ActivitySource.StartActivity(name, kind);
+bool Foo() => isOk || isOpen;
+
+// not
+public static Activity? StartActivity(string name, ActivityKind kind = ActivityKind.Internal) =>
+    ActivitySource.StartActivity(name, kind);
+bool Foo() => isOk ||
+    isOpen;   // the left edge shows `isOpen;`, which can read as the whole body, if the method has a long signature and user misses the first part
+```
+
+Why: the start of each line shows its role. A leading `=>` shows where the body begins, as a leading `&&` or `.` shows that the line continues. An operator at the end of a line is easy to miss, and then part of the condition goes unread (`isOk ||` above).
