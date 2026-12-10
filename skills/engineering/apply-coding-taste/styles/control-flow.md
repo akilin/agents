@@ -2,11 +2,22 @@
 
 ## Flat guard clauses
 
-Check preconditions first and exit early, so the method reads as a checklist followed by the main path. A single-statement guard goes on one line, with no braces.
+Check preconditions first and exit early, so the method reads as a checklist followed by the main path.
+
+A single-statement `if` that fits on one line has no braces. If it wraps, put the statement in braces and leave a blank line after them.
 
 ```csharp
 // write
 if (dto is null) throw ...;
+
+if (e.InnerException is PostgresException pgEx
+    && pgEx.SqlState is PostgresErrorCodes.UniqueViolation
+    && pgEx.ConstraintName is EmailConstraint)
+{
+    throw new DuplicateEmailException(email);
+}
+
+throw;
 
 // not
 if (dto is null)
@@ -14,6 +25,8 @@ if (dto is null)
     throw ...;
 }
 ```
+
+Why: braces show where a wrapped condition ends. `dotnet format` also requires them under `csharp_prefer_braces = when_multiline`.
 
 ## One early return per case, not one compound condition
 
@@ -96,6 +109,7 @@ if (order.IsPaid)
     await Ship(order);
     return;
 }
+
 await SendPaymentReminder(order);
 ```
 
@@ -153,19 +167,29 @@ Use `yield return` in a method that returns `IEnumerable<T>` or `IAsyncEnumerabl
 
 ## Ternaries: one simple choice between two values
 
-Use a ternary only to pick one of two values with one simple check (a name, one comparison or one call), where each branch is short and has no side effects. Never nest them.
+Use a ternary only to pick one of two values, where each branch is short and has no side effects. Never nest them.
+
+The condition is one term (a name, one comparison, one `is` pattern or one call), or a type pattern plus checks on the variable it binds. Put any other `&&`/`||` condition in a named local first.
+
+If it doesn't fit on one line, use three lines with `?` and `:` leading.
 
 ```csharp
 // write
 var sslMode = isDevelopment ? SslMode.Allow : SslMode.Require;
-```
 
-If it doesn't fit on one line, use three lines with `?` and `:` leading:
-
-```csharp
 var redirectUrl = user.HasCompletedOnboarding
     ? BuildDashboardUrl(user.Id)
     : BuildOnboardingUrl(user.Id);
+
+var timeout = value is string text && int.TryParse(text, out var seconds)
+    ? TimeSpan.FromSeconds(seconds)
+    : DefaultTimeout;
+
+var qualifiesForFreeShipping = order.Total > FreeShippingLimit && order.IsDomestic;
+var fee = qualifiesForFreeShipping ? 0 : ShippingFee;
+
+// not
+var fee = order.Total > FreeShippingLimit && order.IsDomestic ? 0 : ShippingFee;
 ```
 
 Why: one `?:` reads at a glance. Each extra level makes the reader track which branch they're in, and a long or nested ternary hides mistakes, such as a copy-pasted condition checking the wrong field.

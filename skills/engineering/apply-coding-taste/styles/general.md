@@ -80,7 +80,9 @@ if (isOversized && isThumbnailStale) RegenerateThumbnail(image);
 // over
 if ((image.Width > MaxSize || image.Height > MaxSize)
     && (image.ThumbnailId is null || image.ThumbnailVersion < CurrentThumbnailVersion))
+{
     RegenerateThumbnail(image);
+}
 ```
 
 If the condition is the method's whole result, use *One early return per case* in `control-flow.md` instead.
