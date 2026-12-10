@@ -96,29 +96,43 @@ var normalizedNames = users.Select(x => x.Name.Trim().ToLower()).ToList();
     .AddOtlpExporter());
 ```
 
-### Method chains: one line, or one call per line
+### Method chains: one line, or one step per line
 
-Count the method calls in the chain. Property access does not count.
+Count the method calls in the chain. Property access and a leading `new` expression do not count.
 
 Keep the chain on one line when it has:
 - one or two calls
 - any number of calls that validate and normalize one input value: `ThrowIf…` guards with steps such as `Trim()`
 
-Put each call after the first on its own line when the chain:
+Split the chain when it:
 - has three or more calls and is not a validation chain
-- registers services on `IServiceCollection` (services, options, health checks, authentication) or configures an options builder (`DbContextOptionsBuilder`), from two calls
+- registers services on `IServiceCollection` (services, options, health checks, authentication), from two calls
+- configures a builder, from two calls: an options builder (`DbContextOptionsBuilder`) or an object the chain creates with `new` (`new LoggerConfiguration()`)
 
-A chain that would go past the line length limit also splits this way, whatever its kind, validation chains and two-call chains included. The limit is `max_line_length` in the repo's `.editorconfig`. When that is `off` or not set, use 120.
+A chain that would go past the line length limit also splits, whatever its kind, validation chains and two-call chains included. The limit is `max_line_length` in the repo's `.editorconfig`. When that is `off` or not set, use 120.
 
-The first call stays on the receiver's line. Start each later call on a new line, one level deeper.
+A split chain has one step per line. What goes on the first line depends on how the chain starts:
+- A query: a LINQ or EF chain on a collection or a query source (`users`, `ctx.OutboxEmails`). The source is the first step, so it stands alone on the first line.
+- A `new` expression. The new object is the first step, so it stands alone on the first line.
+- Any other chain (`services.…`, `options.…`, a lambda parameter, `act.Should()`): the first call stays on the receiver's line.
+
+Start each later call on a new line, one level deeper. A property that leads to a call stays on that call's line: `.ReadFrom.Configuration(cfg)`.
 
 ```csharp
 // write
 var userIds = users.Select(x => x.Id).ToList();
 Name = dto.Name.ThrowIfNullOrWhiteSpace(nameof(dto.Name)).Trim().ThrowIfTooLong(nameof(dto.Name));
-var activeNames = users.Where(x => x.IsActive)
+var activeNames = users
+    .Where(x => x.IsActive)
     .Select(x => x.Name)
     .ToList();
+var lastEmail = await ctx.OutboxEmails
+    .OrderByDescending(x => x.CreatedOn)
+    .FirstOrDefaultAsync(x => x.Email == email);   // two calls, split only because one line is too long
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(cfg)
+    .Enrich.WithProperty("app", appName)
+    .CreateLogger();
 services.AddHealthChecks()
     .AddNpgSql(connectionString);
 options.UseNpgsql(connectionString)
@@ -126,12 +140,18 @@ options.UseNpgsql(connectionString)
 
 // not
 var activeNames = users.Where(x => x.IsActive).Select(x => x.Name).ToList();
-var activeNames = users
-    .Where(x => x.IsActive)
+var activeNames = users.Where(x => x.IsActive)   // the source and the first step share a line
     .Select(x => x.Name)
     .ToList();
+var lastEmail = await ctx.OutboxEmails.OrderByDescending(x => x.CreatedOn)
+    .FirstOrDefaultAsync(x => x.Email == email);
+Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(cfg)
+    .Enrich.WithProperty("app", appName)
+    .CreateLogger();
 services.AddHealthChecks().AddNpgSql(connectionString);
 ```
+
+Why: each line of a split chain is one step, so the left edge reads as a list: take the outbox emails, order them, pick the first match. A source or a `new` expression that shares its line with the first call hides that call.
 
 ### Materialize a LINQ chain with `.ToList()`, not a spread
 
