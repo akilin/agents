@@ -368,7 +368,9 @@ Why: a tuple assignment marks a plain copy at a glance, so any other statement s
 
 ### Named arguments for unclear arguments
 
-Name every argument that is a `bool`, `null` or a bare literal, and every argument in a long list of same-typed parameters. A long list goes one argument per line.
+Name an argument only when the call does not show what the argument means. This is usually a `bool`, `null` or a bare literal, or one argument in a long list of same-typed parameters. A long list goes one argument per line.
+
+Do not name an argument when the method name makes its meaning obvious, or when the method is common and well known. This applies to literals too.
 
 ```csharp
 // write
@@ -377,10 +379,18 @@ await emailSvc.Send(
     to: user.Email,
     subject: welcomeSubject,
     body: welcomeBody);
+Random.Shared.Next(1, 50);
+str.IndexOf("asd");
+new string(' ', 5);
 
 // not
 cfg.AddJsonFile(path, true, false);
+Random.Shared.Next(minValue: 1, maxValue: 50);
+str.IndexOf(value: "asd");
+new string(c: ' ', count: 5);
 ```
+
+Why: a name helps only when it tells the reader something that the call does not already say. On a well-known method it is noise.
 
 ### Line breaks: start the continuation with the operator
 
