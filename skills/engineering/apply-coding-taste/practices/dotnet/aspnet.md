@@ -4,7 +4,7 @@
 
 ### Options class plus validator, validated on start
 
-Bind each section to a `sealed` options class with a `SectionName` const and `required init` properties. Validate it with an `IValidateOptions<T>` that does one check per line. Register it with `ValidateOnStart`. Inject `IOptions<T>`. No DataAnnotations on options.
+Bind each section to a `sealed` options class with a `SectionName` const and `required init` properties. Validate it with an `IValidateOptions<T>` that checks every key and adds every error, not only the first. Register it with `ValidateOnStart`. Inject `IOptions<T>`. No DataAnnotations on options.
 
 ```csharp
 // write
@@ -34,6 +34,20 @@ services.AddOptionsWithValidateOnStart<SmtpOptions>()
 // not
 var host = cfg["smtp:host"] ?? throw ...;
 services.AddSingleton(cfg.GetSection("smtp").Get<SmtpOptions>()!);
+```
+
+Each key gets its own `if`, so one error never hides another. When one key needs two checks and the second makes sense only after the first passes ("required", then "valid format"), join them with `else if`:
+
+```csharp
+// write: the format check runs only when a value is present
+if (options.Email.IsNullOrWhiteSpace())
+{
+    builder.AddError("is required", $"{Section}:email");
+}
+else if (!EmailValidator.Validate(options.Email))
+{
+    builder.AddError("must be a valid email address", $"{Section}:email");
+}
 ```
 
 Why:

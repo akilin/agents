@@ -4,7 +4,9 @@
 
 Check preconditions first and exit early, so the method reads as a checklist followed by the main path.
 
-A single-statement `if` that fits on one line has no braces. If it wraps, put the statement in braces and leave a blank line after them.
+A single-statement `if` with no `else` that fits on one line has no braces. It fits when the whole statement stays within the line length limit. The limit is `max_line_length` in the repo's `.editorconfig`. When that is `off` or not set, use 120. If it does not fit, put the statement in braces and leave a blank line after them.
+
+An `if` with an `else if` or `else` has braces on every branch, even when each branch fits on one line.
 
 ```csharp
 // write
@@ -19,14 +21,28 @@ if (ex.InnerException is PostgresException pgEx
 
 throw;
 
+// write: a chain has braces on every branch
+if (address.IsNullOrWhiteSpace())
+{
+    builder.AddError("is required", key);
+}
+else if (!EmailValidator.Validate(address))
+{
+    builder.AddError("must be a valid email address", key);
+}
+
 // not
 if (dto is null)
 {
     throw ...;
 }
+
+// not: a chain without braces
+if (address.IsNullOrWhiteSpace()) builder.AddError("is required", key);
+else if (!EmailValidator.Validate(address)) builder.AddError("must be a valid email address", key);
 ```
 
-Why: braces show where a wrapped condition ends. `dotnet format` also requires them under `csharp_prefer_braces = when_multiline`.
+Why: braces show where a wrapped condition ends. `dotnet format` also requires them under `csharp_prefer_braces = when_multiline`. In a chain, braces show where each branch starts and ends.
 
 ## One early return per case, not one compound condition
 
