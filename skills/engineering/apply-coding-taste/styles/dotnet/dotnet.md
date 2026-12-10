@@ -70,20 +70,23 @@ Short chains that compute a value or assert something stay on one line: `x => x.
 
 ```csharp
 // write
-users.Where(x => x.IsActive
+.Where(x => x.IsActive
     && x.Age >= MinimumAge
     && x.Country == country)
+
 .Select(x => new GetUserDto
 {
     Id = x.Id,
     Name = x.Name,
     Email = x.Email,
 })
+
 .WithTracing(x =>
 {
     x.AddSource(Telemetry.SourceName)
         .AddOtlpExporter();
 });
+
 var normalizedNames = users.Select(x => x.Name.Trim().ToLower()).ToList();
 
 // not

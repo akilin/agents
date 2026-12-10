@@ -10,7 +10,7 @@ A single-statement `if` that fits on one line has no braces. If it wraps, put th
 // write
 if (dto is null) throw ...;
 
-if (e.InnerException is PostgresException pgEx
+if (ex.InnerException is PostgresException pgEx
     && pgEx.SqlState is PostgresErrorCodes.UniqueViolation
     && pgEx.ConstraintName is EmailConstraint)
 {
@@ -68,12 +68,12 @@ An example of the exception:
 
 ```csharp
 // write: three terms, one fact (IsUniqueViolation X)
-return e.InnerException is PostgresException pgEx
-    && pgEx.SqlState == PostgresErrorCodes.UniqueViolation
+return ex.InnerException is PostgresException pgEx
+    && pgEx.SqlState is PostgresErrorCodes.UniqueViolation
     && pgEx.ConstraintName == constraintName;
 
 // not: the split breaks one fact into three cases and adds negations
-if (e.InnerException is not PostgresException pgEx) return false;
+if (ex.InnerException is not PostgresException pgEx) return false;
 if (pgEx.SqlState is not PostgresErrorCodes.UniqueViolation) return false;
 return pgEx.ConstraintName == constraintName;
 ```
@@ -124,9 +124,7 @@ Return the expression directly by default. Assign it to `var res` first only whe
 
 ```csharp
 // write: query result, worth a breakpoint
-var res = await ctx.Orders
-    .Where(x => x.CustomerId == customerId)
-    .ToListAsync(ct);
+var res = await ctx.Orders.Where(x => x.CustomerId == customerId).ToListAsync(ct);
 return res;
 
 // write: the expression already shows the value
@@ -185,8 +183,8 @@ var timeout = value is string text && int.TryParse(text, out var seconds)
     ? TimeSpan.FromSeconds(seconds)
     : DefaultTimeout;
 
-var qualifiesForFreeShipping = order.Total > FreeShippingLimit && order.IsDomestic;
-var fee = qualifiesForFreeShipping ? 0 : ShippingFee;
+var isShippingFree = order.Total > FreeShippingLimit && order.IsDomestic;
+var fee = isShippingFree ? 0 : ShippingFee;
 
 // not
 var fee = order.Total > FreeShippingLimit && order.IsDomestic ? 0 : ShippingFee;

@@ -28,7 +28,8 @@ internal sealed class SmtpOptionsValidator : IValidateOptions<SmtpOptions>
     }
 }
 
-services.AddOptionsWithValidateOnStart<SmtpOptions>().BindConfiguration(SmtpOptions.SectionName);
+services.AddOptionsWithValidateOnStart<SmtpOptions>()
+    .BindConfiguration(SmtpOptions.SectionName);
 
 // not
 var host = cfg["smtp:host"] ?? throw ...;

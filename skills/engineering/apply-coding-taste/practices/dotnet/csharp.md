@@ -18,11 +18,14 @@ Not for bad input or expected failures: those get validation errors or domain ex
 
 ```csharp
 // write
-if (file.Status is not FileStatus.Deleted) throw new UnreachableException("Unable to process termination of non-deleted file");
+if (file.Status is not FileStatus.Deleted)
+{
+    throw new UnreachableException("Unable to process termination of non-deleted file");
+}
 
 // not: the type doesn't say this is a bug
 _ => throw new NotSupportedException($"Unexpected value {x}")
-if (_initialized) throw new InvalidOperationException("Already initialized");
+if (_isInitialized) throw new InvalidOperationException("Already initialized");
 
 // not: hides the assumption; a null fails later with no message
 public int RequiredUserId => UserId!.Value;

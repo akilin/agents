@@ -70,11 +70,11 @@ When testing **multiple methods** of the same class (i.e. you will have multiple
 public abstract class UserServiceTestBase
 {
     protected readonly Mock<IUserRepository> UserRepoMock = new(); // boundary: stub reads, never verify
-    protected readonly Mock<IUnitOfWork> UnitOfWorkMock = new();   // boundary: never verify
+    protected readonly Mock<IUnitOfWork> UowMock = new();          // boundary: never verify
     protected readonly Mock<IEmailSender> EmailSenderMock = new(); // unmanaged boundary: verify when it's the requirement
     protected readonly PasswordHasher Hasher = new();              // in-process: real instance
 
-    protected UserService Sut => new(UserRepoMock.Object, UnitOfWorkMock.Object, EmailSenderMock.Object, Hasher);
+    protected UserService Sut => new(UserRepoMock.Object, UowMock.Object, EmailSenderMock.Object, Hasher);
 }
 
 // Services/UserServiceTests/CreateUserTests.cs
@@ -90,9 +90,9 @@ public class CreateUserTests : UserServiceTestBase
     [Fact]
     public async Task CreateUser_WithValidInput_ReturnsCreatedUser()
     {
-        var result = await Sut.CreateUser(HappyPathDto);
+        var res = await Sut.CreateUser(HappyPathDto);
 
-        result.Email.Should().Be(HappyPathDto.Email);
+        res.Email.Should().Be(HappyPathDto.Email);
     }
 
     [Fact]
