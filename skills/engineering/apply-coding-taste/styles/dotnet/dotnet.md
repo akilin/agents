@@ -290,13 +290,14 @@ This includes the `=>` of an expression-bodied member: when the body doesn't fit
 // write
 public static Activity? StartActivity(string name, ActivityKind kind = ActivityKind.Internal)
     => ActivitySource.StartActivity(name, kind);
-bool Foo() => isOk || isOpen;
+public static bool CanDownload(StoredFile file, IReadOnlyCollection<int> sharedFileIds)
+    => file.IsPublic || sharedFileIds.Contains(file.Id);
 
 // not
 public static Activity? StartActivity(string name, ActivityKind kind = ActivityKind.Internal) =>
     ActivitySource.StartActivity(name, kind);
-bool Foo() => isOk ||
-    isOpen;   // the left edge shows `isOpen;`, which can read as the whole body, if the method has a long signature and user misses the first part
+public static bool CanDownload(StoredFile file, IReadOnlyCollection<int> sharedFileIds) => file.IsPublic ||
+    sharedFileIds.Contains(file.Id);   // the left edge shows only this line, which reads as the whole body
 ```
 
-Why: the start of each line shows its role. A leading `=>` shows where the body begins, as a leading `&&` or `.` shows that the line continues. An operator at the end of a line is easy to miss, and then part of the condition goes unread (`isOk ||` above).
+Why: the start of each line shows its role. A leading `=>` shows where the body begins, as a leading `&&` or `.` shows that the line continues. An operator at the end of a line is easy to miss, and then part of the condition goes unread (`file.IsPublic ||` above).
