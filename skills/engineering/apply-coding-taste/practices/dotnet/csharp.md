@@ -144,12 +144,12 @@ Log.Information("Login for {Email}", email);
 
 Domain services, repositories and endpoint handlers don't take a `CancellationToken`: most return in milliseconds, so the win is small and the token pollutes the whole call chain. Exception: long-running operations that are safe to interrupt mid-execution.
 
-Hosted services, background workers and infra loops pass their `stoppingToken` down.
+Hosted services, background workers and infra loops pass their stopping token down.
 
 ```csharp
 // write
 Task<User?> GetById(int id);
-await ProcessQueue(stoppingToken);   // inside a BackgroundService
+await ProcessQueue(ct);   // inside a BackgroundService
 
 // not
 Task<User?> GetById(int id, CancellationToken ct = default);

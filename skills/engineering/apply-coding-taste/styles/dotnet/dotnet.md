@@ -184,6 +184,35 @@ UserDTO, CacheTTL, GetURL, OIDCClient
 
 Why: word boundaries stay visible in compound names, and it matches the .NET convention.
 
+### Fixed names for common types
+
+Always use these names for values of these types. The rule applies to local variables, method parameters and lambda parameters. Apply it before every other naming rule, including the `x` rule for lambdas.
+
+| Type | Name |
+|---|---|
+| `IServiceProvider` | `svc` |
+| any `Exception` | `ex` |
+| `CancellationToken` | `ct` |
+| `DbContext` / `HttpContext` | `ctx` (`dbCtx` / `httpCtx` when both are in scope) |
+
+When two values of the same type are in scope, add a short prefix to the second one: `ex` and `pgEx`, `svc` and `scopeSvc`. An override also uses these names, even when the base method names the parameter differently.
+
+```csharp
+// write
+internal sealed class StartupTasks(IServiceProvider svc) : IHostedLifecycleService
+protected override Task ExecuteAsync(CancellationToken ct)
+catch (DbUpdateException ex)
+var ctx = svc.GetRequiredService<AppDbContext>();
+
+// not
+internal sealed class StartupTasks(IServiceProvider serviceProvider) : IHostedLifecycleService
+protected override Task ExecuteAsync(CancellationToken stoppingToken)
+catch (DbUpdateException e)
+var db = sp.GetRequiredService<AppDbContext>();
+```
+
+Why: these types are everywhere, so one name each lets the reader know the type without a look at the declaration.
+
 ### Short names when the meaning stays clear
 
 Shorten a name when a reader can expand it without stopping to think. Spell it out when they can't.
@@ -192,11 +221,11 @@ Shorten a name when a reader can expand it without stopping to think. Spell it o
 |---|---|
 | `svc`, `repo` (prefix when several are in scope: `userRepo`, `fileSvc`) | services, repositories |
 | `uow` | `IUnitOfWork` |
-| `ctx` | `DbContext` / `HttpContext` (`dbCtx` / `httpCtx` when both are in scope) |
 | `cfg` | configuration |
 | `dto`, `req`, `res` | input DTO, request, result/response |
-| `ct` | `CancellationToken` |
 | `sut` | system under test (tests only) |
+
+A service can use the bare `svc` when it is the only service in scope and no `IServiceProvider` is in scope. When an `IServiceProvider` is in scope, it takes `svc`, and the service gets a prefix: `fileSvc`.
 
 Less common but still clear: `pwdHasher`, `tran` (`IDbContextTransaction`).
 
@@ -204,26 +233,29 @@ Less common but still clear: `pwdHasher`, `tran` (`IDbContextTransaction`).
 
 The method that takes the lambda already says what its parameter is. `AddOpenTelemetry(x => …)` tells the reader that `x` is the OpenTelemetry builder. So keep lambda parameter names short. This rule overrides *Use descriptive names, even when they get long* in `general.md`.
 
-1. Use `x` for the parameter of a single-parameter lambda. This applies on one line or many, with or without braces.
-2. Use `ex` for an exception parameter.
-3. When `x` is taken, use a short name that still tells what the parameter is. `x` is taken by an outer lambda (never shadow it) or by another parameter of the same lambda. Use the short names from the table above, plus `o` for options and `b` for a builder.
-4. When two parameters of the same kind are in scope, add a short prefix: `emailCfg` and `rmqCfg`, not `cfg` and `cfg2`.
-5. Give each parameter of a lambda with two or more parameters a short name for its role: `(ctx, next)`, `(key, value)`, `(a, b)` in a comparer.
+Apply these rules in order:
 
-Never spell out a name that the call already makes clear. In `services.ConfigureRabbitMq(x => …)`, `x`, `cfg` and `o` are all fine. `rabbitMqConfiguration` is not.
+1. A parameter of a type from *Fixed names for common types* takes its fixed name: `svc`, `ex`, `ct`, `ctx`.
+2. Use `x` for any other parameter of a single-parameter lambda. This applies on one line or many, with or without braces.
+3. When `x` is taken by an outer lambda, use the shortest name that still tells what the parameter is: `o` for options, `cfg` for configuration, `b` for a builder. Never shadow `x`.
+4. When several similar things are in scope, add a short prefix: `emailCfg` and `rmqCfg`, `emailOpt` and `rmqOpt`. Do not number them (`cfg2`).
+5. In a lambda with two or more parameters, apply rule 1, then give each other parameter a short name for its role: `(svc, o)`, `(ctx, next)`, `(key, value)`, `(a, b)` in a comparer.
+
+Never spell out a name that the call already makes clear. In `services.ConfigureRabbitMq(x => …)`, write `x`, not `rabbitMqConfiguration`. Do not use `o`, `cfg` or `b` while `x` is free.
 
 ```csharp
 // write
 builder.Services.AddOpenTelemetry(x =>
 {
-    x.ConfigureResource(r => r.AddService(serviceName));
-    x.WithTracing(t => t.AddAspNetCoreInstrumentation());
+    x.ConfigureResource(b => b.AddService(serviceName));
+    x.WithTracing(b => b.AddAspNetCoreInstrumentation());
 });
 services.AddAuthorization(x =>
 {
     x.FallbackPolicy = x.DefaultPolicy;
-    x.AddPolicy(Policies.Admin, policy => policy.RequireRole(Roles.Admin));
+    x.AddPolicy(Policies.Admin, b => b.RequireRole(Roles.Admin));
 });
+services.AddDbContext<AppDbContext>((svc, o) => o.UseNpgsql(svc.GetRequiredService<NpgsqlDataSource>()));
 policy.Handle<HttpRequestException>(ex => ex.StatusCode is HttpStatusCode.ServiceUnavailable);
 
 // not
@@ -237,10 +269,11 @@ services.AddAuthorization(options =>
     options.FallbackPolicy = options.DefaultPolicy;
     options.AddPolicy(Policies.Admin, x => x.RequireRole(Roles.Admin));
 });
+services.AddDbContext<AppDbContext>((sp, options) => options.UseNpgsql(sp.GetRequiredService<NpgsqlDataSource>()));
 policy.Handle<HttpRequestException>(x => x.StatusCode is HttpStatusCode.ServiceUnavailable);
 ```
 
-Why: a lambda parameter lives only a few lines, and the call around it gives its meaning. A repeated long name only adds noise. `ex` is the name every C# reader expects for an exception, as in `catch (Exception ex)`.
+Why: a lambda parameter lives only a few lines, and the call around it gives its meaning. A repeated long name only adds noise. A fixed name such as `ex` stays, because every C# reader expects it, as in `catch (Exception ex)`.
 
 ## Constructors
 

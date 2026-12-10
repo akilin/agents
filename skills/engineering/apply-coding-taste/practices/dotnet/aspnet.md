@@ -68,13 +68,13 @@ Retry connectivity failures a bounded number of times. Fail at once on what retr
 
 ```csharp
 // write
-internal sealed class StartupTasks(IServiceProvider serviceProvider) : IHostedLifecycleService
+internal sealed class StartupTasks(IServiceProvider svc) : IHostedLifecycleService
 {
     public async Task StartingAsync(CancellationToken ct)   // throwing here fails host startup
     {
-        await ConnectAndMigrateDatabase(serviceProvider, ct);
-        await EnsureBucketExists(serviceProvider, ct);
-        await EnsureSmtpLoginWorks(serviceProvider, ct);
+        await ConnectAndMigrateDatabase(svc, ct);
+        await EnsureBucketExists(svc, ct);
+        await EnsureSmtpLoginWorks(svc, ct);
     }
     // other lifecycle methods return Task.CompletedTask
 }
