@@ -21,6 +21,8 @@ When the result depends on several alternative conditions, give each its own `if
 
 Apply this when the condition has three or more terms, a negation, mixed `&&`/`||`, or an `await`. A short positive condition like `if (a && b)` stays as it is.
 
+Exception: keep the terms together when they express one fact. Typical case: a type pattern and checks on the variable it binds, which together answer one question ("is this a unique violation on constraint X?"). Put one term per line. Ask yourself: can you name the whole expression with one name? If so, it is one fact. If you need "and" to name it, the terms are separate cases, so split them.
+
 ```csharp
 // write
 bool IsReminderDue(Invoice invoice)
@@ -47,6 +49,20 @@ async Task EnsureCanEdit(int docId)
 
 // not
 if (!user.IsAdmin && !await repo.CanEdit(user.Id, docId)) throw new ForbiddenException();
+```
+
+An example of the exception:
+
+```csharp
+// write: three terms, one fact (IsUniqueViolation X)
+return e.InnerException is PostgresException pgEx
+    && pgEx.SqlState == PostgresErrorCodes.UniqueViolation
+    && pgEx.ConstraintName == constraintName;
+
+// not: the split breaks one fact into three cases and adds negations
+if (e.InnerException is not PostgresException pgEx) return false;
+if (pgEx.SqlState is not PostgresErrorCodes.UniqueViolation) return false;
+return pgEx.ConstraintName == constraintName;
 ```
 
 Why:
@@ -90,7 +106,7 @@ Why: the shape tells the reader which case it is. A lone `if` means a preconditi
 Return the expression directly by default. Assign it to `var res` first only when both are true:
 
 - The value comes from work that the code does not show: a database query, a response from an external service, or a computation of several steps.
-- Someone would look at the value while debugging: an entity, a DTO, a list. Infrastructure objects and opaque values do not count: clients, connections, hashes, byte arrays, row counts.
+- Someone would look at the value while debugging: an entity, a DTO, a list. Infrastructure objects and opaque values do not count: clients, connections, hashes, byte arrays, row counts, booleans.
 
 ```csharp
 // write: query result, worth a breakpoint
