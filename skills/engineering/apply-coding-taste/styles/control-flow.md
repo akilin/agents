@@ -72,8 +72,7 @@ else
 
 // write: guard, then the main path
 if (user is null) return null;
-var res = new UserDto(user);
-return res;
+return new UserDto(user);
 
 // not: a peer branch disguised as a guard
 if (order.IsPaid)
@@ -86,24 +85,53 @@ await SendPaymentReminder(order);
 
 Why: the shape tells the reader which case it is. A lone `if` means a precondition; `if`/`else` means two equal outcomes.
 
-## Assign to `res`, then return it
+## Return the expression; use `res` only for data you can't see
 
-Assign the returned value to a local, even when the `return` is on the next line.
+Return the expression directly by default. Assign it to `var res` first only when both are true:
+
+- The value comes from work that the code does not show: a database query, a response from an external service, or a computation of several steps.
+- Someone would look at the value while debugging: an entity, a DTO, a list. Infrastructure objects and opaque values do not count: clients, connections, hashes, byte arrays, row counts.
+
+```csharp
+// write: query result, worth a breakpoint
+var res = await ctx.Orders
+    .Where(x => x.CustomerId == customerId)
+    .ToListAsync(ct);
+return res;
+
+// write: the expression already shows the value, or nobody looks at it
+return new PagedData<T>(items, totalPages);
+return new UserDto { Id = user.Id, Email = user.Email };
+return $"{bucket}/{key.TrimStart('/')}";
+return csrfToken == cookie;
+return tokenResponse?.IdToken;
+return result.Build();
+return TypedResults.Ok();
+return factory.CreateClient();
+return await ctx.SaveChangesAsync();
+
+// not
+var res = new PagedData<T>(items, totalPages);
+return res;
+```
+
+Never add a `res` in each branch. Each branch returns its own expression:
 
 ```csharp
 // write
-var res = await client.Get(id);
-return res;
-
-// not
-return await client.Get(id);
+if (ObjectStoreUrlHelper.IsPublicFile(file))
+{
+    return s3.GeneratePublicDownloadUrl(file.Key);
+}
+else
+{
+    return await s3.GeneratePreSignedGetUrl(file.Key, ttl);
+}
 ```
 
-Why: there's a place for a breakpoint, and every method has the same shape.
+Why: a `res` local is worth its line only when it gives a breakpoint for a value that the reader can't see. If the expression already shows the value, or nobody will look at it, the local is noise. If you are not sure, return directly.
 
-Exceptions:
-- An expression-bodied member that only delegates (`=> repo.GetById(id);`).
-- A method returning `IEnumerable<T>` or `IAsyncEnumerable<T>`: use `yield return` instead of building a `res` collection just to satisfy this rule.
+Use `yield return` in a method that returns `IEnumerable<T>` or `IAsyncEnumerable<T>`. Do not build a `res` collection.
 
 ## Ternaries: one simple choice between two values
 
