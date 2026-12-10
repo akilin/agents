@@ -115,19 +115,21 @@ var res = await ctx.Orders
     .ToListAsync(ct);
 return res;
 
-// write: the expression already shows the value, or nobody looks at it
-return new PagedData<T>(items, totalPages);
+// write: the expression already shows the value
 return new UserDto { Id = user.Id, Email = user.Email };
-return $"{bucket}/{key.TrimStart('/')}";
-return csrfToken == cookie;
-return tokenResponse?.IdToken;
-return result.Build();
+return $"{user.FirstName} {user.LastName}";
+return order.Total > limit;
+return user?.Email;
+return builder.Build();
 return TypedResults.Ok();
+
+// write: nobody looks at the value
 return factory.CreateClient();
-return await ctx.SaveChangesAsync();
+return hasher.Hash(password);
+return await ctx.SaveChangesAsync(ct);
 
 // not
-var res = new PagedData<T>(items, totalPages);
+var res = new UserDto { Id = user.Id, Email = user.Email };
 return res;
 ```
 
@@ -135,13 +137,13 @@ Never add a `res` in each branch. Each branch returns its own expression:
 
 ```csharp
 // write
-if (ObjectStoreUrlHelper.IsPublicFile(file))
+if (order.IsPaid)
 {
-    return s3.GeneratePublicDownloadUrl(file.Key);
+    return BuildReceipt(order);
 }
 else
 {
-    return await s3.GeneratePreSignedGetUrl(file.Key, ttl);
+    return BuildInvoice(order);
 }
 ```
 
