@@ -50,6 +50,28 @@ else if (!EmailValidator.Validate(options.Email))
 }
 ```
 
+Connection strings are a section too. Bind `ConnectionStrings` to one options class that has a property for each connection string, and check them all in one validator. Don't add an options class for each connection string.
+
+```csharp
+// write
+internal sealed class ConnectionStringsOptions
+{
+    public const string SectionName = "ConnectionStrings";
+    public required string Redis { get; init; }
+    public required string Postgres { get; init; }
+}
+
+// not: one class and one validator for each connection string
+internal sealed class RedisOptions
+{
+    public required string ConnectionString { get; init; }
+}
+
+// not: the check runs on the first request, not on start
+var redisConStr = cfg.GetConnectionString("redis");
+if (redisConStr is null) throw new InvalidOperationException("Connection string 'redis' is not configured.");
+```
+
 Why:
 - It fails at startup and it reports every bad key at once, not just the first.
 - Integration tests can override values through the normal configuration pipeline.
