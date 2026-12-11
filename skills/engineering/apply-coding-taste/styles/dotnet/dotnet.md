@@ -20,7 +20,9 @@ if (port < 1 || port > 65535) ...
 if (options.LifetimeMinutes is <= 0) ...   // one comparison: the pattern only adds `is`
 ```
 
-### Null check after a fetch: an `if` guard, not `?? throw`
+### Failure checks: an `if` guard, not a `throw` inside an expression
+
+Write a check that throws as an `if` guard, not as `?? throw` or as a ternary with a `throw` branch.
 
 ```csharp
 // write
@@ -29,24 +31,24 @@ if (user is null) throw new NotFoundException();
 
 // not
 var user = await repo.GetById(id) ?? throw new NotFoundException();
+return user is null ? throw new NotFoundException() : user.Email;
 ```
 
-This applies to every null check on a value the code just got, not only a call to a repository: an `out` variable, a dictionary or cache lookup, a parsed value.
+This applies to every check on a value the code just got, not only a call to a repository: an `out` variable, a dictionary or cache lookup, a parsed value.
 
-`?? throw` is fine only where an `if` can't go: in an initializer, and in an expression-bodied member whose whole body is `value ?? throw …`:
+Exception: use a `throw` expression where there is no block for a guard. There are two such places:
+
+- an initializer
+- an expression-bodied member whose whole body is `value ?? throw …` or `condition ? value : throw …`. Such a member returns the value or throws, so keep its expression body.
 
 ```csharp
 public int RequiredUserId => UserId ?? throw new UnreachableException("...");
-```
 
-This exception does not cover a `?? throw` that is only one part of the body, such as an argument of a call (`=> Send(user.Email ?? throw …)`). In that case, change the member to a block body and write the null check as an `if` guard.
-
-The same exception holds when the check is not a null check. An expression-bodied member whose whole body is `condition ? value : throw …` keeps its expression body:
-
-```csharp
 public static T ThrowIfInvalidEnum<T>(this T val, string field) where T : struct, Enum
     => Enum.IsDefined(val) ? val : throw new FieldErrorException(ParamErrorCodes.InvalidValue, field);
 ```
+
+The exception does not cover a `throw` that is only one part of the body, such as an argument of a call (`=> Send(user.Email ?? throw …)`). In that case, change the member to a block body and write the check as an `if` guard.
 
 ### Expression-bodied members: readability decides, not length
 

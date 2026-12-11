@@ -179,13 +179,16 @@ Why: a `res` local is worth its line only when it gives a breakpoint for a value
 
 Use `yield return` in a method that returns `IEnumerable<T>` or `IAsyncEnumerable<T>`. Do not build a `res` collection.
 
-## Ternaries: one simple choice between two values
+## Ternaries: one choice that reads at a glance
 
-Use a ternary only to pick one of two values. Each branch is a name, a literal, a member access, or one call or `new` expression, with no side effects. A branch never holds a `??` or another ternary. When one outcome is a failure or needs its own check, use `if` guards instead.
+Use a ternary to pick one of two values, and only when the reader can take it in at a glance. If they can't, use `if`.
 
-A branch holds a `throw` in one case only: an expression-bodied member whose whole body is `condition ? value : throw …`. Such a member returns the value or throws. The condition is one term, and the other branch is the value itself, a name or a member access. Keep this form. Do not change it to a block body with an `if` guard and a `return`. A ternary inside a statement (a `return`, an assignment, an argument of a call) gets no `throw` branch: write the failure as an `if` guard.
+- **Never nest.** One ternary holds one decision. It has no second ternary and no `??` inside it.
+- **One test.** The condition is a name, one comparison, one pattern or one call. Give a compound condition a name in a local first.
+- **Short branches.** Each branch is a value or one call, with no side effects.
+- **No failure branch.** When one outcome is a failure, write it as an `if` guard.
 
-The condition is one term (a name, one comparison, one `is` pattern or one call), or a type pattern plus checks on the variable it binds. Put any other `&&`/`||` condition in a named local first.
+Exception: an expression-bodied member whose whole body is `condition ? value : throw …` keeps that form. It returns the value or throws, and a block body says nothing more.
 
 If it doesn't fit on one line, use three lines with `?` and `:` leading.
 
@@ -197,35 +200,30 @@ var redirectUrl = user.HasCompletedOnboarding
     ? BuildDashboardUrl(user.Id)
     : BuildOnboardingUrl(user.Id);
 
+// write: the compound condition has a name
+var isShippingFree = order.Total > FreeShippingLimit && order.IsDomestic;
+var fee = isShippingFree ? 0 : ShippingFee;
+
+// write: a branch uses `seconds`, so the condition can't move to a local
 var timeout = value is string text && int.TryParse(text, out var seconds)
     ? TimeSpan.FromSeconds(seconds)
     : DefaultTimeout;
 
-var isShippingFree = order.Total > FreeShippingLimit && order.IsDomestic;
-var fee = isShippingFree ? 0 : ShippingFee;
-
-// write: the whole body returns the value or throws
+// write: the exception, the whole body returns the value or throws
 public static T ThrowIfInvalidEnum<T>(this T val, string field) where T : struct, Enum
     => Enum.IsDefined(val) ? val : throw new FieldErrorException(ParamErrorCodes.InvalidValue, field);
 
-// write: the failure is a guard, not a branch
+// write: the failure is a guard, and `??` stands alone
 if (user is null) throw new NotFoundException();
 return user.DisplayName ?? user.Email;
 
-// not
+// not: a compound condition
 var fee = order.Total > FreeShippingLimit && order.IsDomestic ? 0 : ShippingFee;
 
-// not: the ternary is inside a `return` statement, and its other branch holds a `??`
+// not: a failure branch, and the other branch holds a `??`
 return user is null
     ? throw new NotFoundException()
     : user.DisplayName ?? user.Email;
-
-// not: the block body adds lines and says nothing more than "return the value or throw"
-public static T ThrowIfInvalidEnum<T>(this T val, string field) where T : struct, Enum
-{
-    if (!Enum.IsDefined(val)) throw new FieldErrorException(ParamErrorCodes.InvalidValue, field);
-    return val;
-}
 ```
 
 Why: one `?:` reads at a glance. Each extra level makes the reader track which branch they're in, and a long or nested ternary hides mistakes, such as a copy-pasted condition checking the wrong field.
