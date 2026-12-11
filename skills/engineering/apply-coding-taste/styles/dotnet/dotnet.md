@@ -158,7 +158,7 @@ A chain that would go past the line length limit also splits, whatever its kind,
 A split chain has one step per line. What goes on the first line depends on how the chain starts:
 - A query: a LINQ or EF chain on a collection or a query source (`users`, `ctx.OutboxEmails`). The source is the first step, so it stands alone on the first line.
 - A `new` expression. The new object is the first step, so it stands alone on the first line.
-- Any other chain (`services.…`, `options.…`, a lambda parameter, `act.Should()`): the first call stays on the receiver's line.
+- Any other chain (`svc.…`, `options.…`, a lambda parameter, `act.Should()`): the first call stays on the receiver's line.
 
 Start each later call on a new line, one level deeper. A property that leads to a call stays on that call's line: `.ReadFrom.Configuration(cfg)`.
 
@@ -177,7 +177,7 @@ Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(cfg)
     .Enrich.WithProperty("app", appName)
     .CreateLogger();
-services.AddHealthChecks()
+svc.AddHealthChecks()
     .AddNpgSql(connectionString);
 options.UseNpgsql(connectionString)
     .UseSnakeCaseNamingConvention();
@@ -192,7 +192,7 @@ var lastEmail = await ctx.OutboxEmails.OrderByDescending(x => x.CreatedOn)
 Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(cfg)
     .Enrich.WithProperty("app", appName)
     .CreateLogger();
-services.AddHealthChecks().AddNpgSql(connectionString);
+svc.AddHealthChecks().AddNpgSql(connectionString);
 ```
 
 Why: each line of a split chain is one step, so the left edge reads as a list: take the outbox emails, order them, pick the first match. A source or a `new` expression that shares its line with the first call hides that call.
@@ -254,22 +254,26 @@ Always use these names for values of these types. The rule applies to local vari
 
 | Type | Name |
 |---|---|
-| `IServiceProvider` | `svc` |
+| `IServiceProvider`/`IServiceCollection` | `svc` |
 | any `Exception` | `ex` |
 | `CancellationToken` | `ct` |
 | `DbContext` / `HttpContext` | `ctx` (`dbCtx` / `httpCtx` when both are in scope) |
 
 When two values of the same type are in scope, add a short prefix to the second one: `ex` and `pgEx`, `svc` and `scopeSvc`. An override also uses these names, even when the base method names the parameter differently.
 
+An `IServiceCollection` and an `IServiceProvider` cannot both be `svc`. When both are in scope, the collection keeps `svc` and the provider is `sp`. A lambda parameter counts: `svc.AddDbContext<AppDbContext>((sp, o) => …)`.
+
 ```csharp
 // write
 internal sealed class StartupTasks(IServiceProvider svc) : IHostedLifecycleService
+public static IServiceCollection AddEmail(this IServiceCollection svc, IConfiguration cfg)
 protected override Task ExecuteAsync(CancellationToken ct)
 catch (DbUpdateException ex)
 var ctx = svc.GetRequiredService<AppDbContext>();
 
 // not
 internal sealed class StartupTasks(IServiceProvider serviceProvider) : IHostedLifecycleService
+public static IServiceCollection AddEmail(this IServiceCollection services, IConfiguration cfg)
 protected override Task ExecuteAsync(CancellationToken stoppingToken)
 catch (DbUpdateException e)
 var db = sp.GetRequiredService<AppDbContext>();
@@ -289,7 +293,7 @@ Shorten a name when a reader can expand it without stopping to think. Spell it o
 | `dto`, `req`, `res` | input DTO, request, result/response |
 | `sut` | system under test (tests only) |
 
-A service can use the bare `svc` when it is the only service in scope and no `IServiceProvider` is in scope. When an `IServiceProvider` is in scope, it takes `svc`, and the service gets a prefix: `fileSvc`.
+A service can use the bare `svc` when it is the only service in scope and no `IServiceProvider` or `IServiceCollection` is in scope. When one of those is in scope, it takes `svc`, and the service gets a prefix: `fileSvc`.
 
 Less common but still clear: `pwdHasher`, `tran` (`IDbContextTransaction`).
 
@@ -305,7 +309,7 @@ Apply these rules in order:
 4. When several similar things are in scope, add a short prefix: `emailCfg` and `rmqCfg`, `emailOpt` and `rmqOpt`. Do not number them (`cfg2`).
 5. In a lambda with two or more parameters, apply rule 1, then give each other parameter a short name for its role: `(svc, o)`, `(ctx, next)`, `(key, value)`, `(a, b)` in a comparer.
 
-Never spell out a name that the call already makes clear. In `services.ConfigureRabbitMq(x => …)`, write `x`, not `rabbitMqConfiguration`. Do not use `o`, `cfg` or `b` while `x` is free.
+Never spell out a name that the call already makes clear. In `svc.ConfigureRabbitMq(x => …)`, write `x`, not `rabbitMqConfiguration`. Do not use `o`, `cfg` or `b` while `x` is free.
 
 ```csharp
 // write
@@ -314,12 +318,12 @@ builder.Services.AddOpenTelemetry(x =>
     x.ConfigureResource(b => b.AddService(serviceName));
     x.WithTracing(b => b.AddAspNetCoreInstrumentation());
 });
-services.AddAuthorization(x =>
+svc.AddAuthorization(x =>
 {
     x.FallbackPolicy = x.DefaultPolicy;
     x.AddPolicy(Policies.Admin, b => b.RequireRole(Roles.Admin));
 });
-services.AddDbContext<AppDbContext>((svc, o) => o.UseNpgsql(svc.GetRequiredService<NpgsqlDataSource>()));
+svc.AddDbContext<AppDbContext>((sp, o) => o.UseNpgsql(sp.GetRequiredService<NpgsqlDataSource>()));   // the collection has `svc`, so the provider is `sp`
 policy.Handle<HttpRequestException>(ex => ex.StatusCode is HttpStatusCode.ServiceUnavailable);
 
 // not
@@ -328,12 +332,12 @@ builder.Services.AddOpenTelemetry(openTelemetryOptions =>
     openTelemetryOptions.ConfigureResource(resourceBuilder => resourceBuilder.AddService(serviceName));
     openTelemetryOptions.WithTracing(tracerProviderBuilder => tracerProviderBuilder.AddAspNetCoreInstrumentation());
 });
-services.AddAuthorization(options =>
+svc.AddAuthorization(options =>
 {
     options.FallbackPolicy = options.DefaultPolicy;
     options.AddPolicy(Policies.Admin, x => x.RequireRole(Roles.Admin));
 });
-services.AddDbContext<AppDbContext>((sp, options) => options.UseNpgsql(sp.GetRequiredService<NpgsqlDataSource>()));
+svc.AddDbContext<AppDbContext>((serviceProvider, options) => options.UseNpgsql(serviceProvider.GetRequiredService<NpgsqlDataSource>()));
 policy.Handle<HttpRequestException>(x => x.StatusCode is HttpStatusCode.ServiceUnavailable);
 ```
 

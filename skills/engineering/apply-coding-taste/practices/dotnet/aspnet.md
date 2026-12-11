@@ -28,12 +28,12 @@ internal sealed class SmtpOptionsValidator : IValidateOptions<SmtpOptions>
     }
 }
 
-services.AddOptionsWithValidateOnStart<SmtpOptions>()
+svc.AddOptionsWithValidateOnStart<SmtpOptions>()
     .BindConfiguration(SmtpOptions.SectionName);
 
 // not
 var host = cfg["smtp:host"] ?? throw ...;
-services.AddSingleton(cfg.GetSection("smtp").Get<SmtpOptions>()!);
+svc.AddSingleton(cfg.GetSection("smtp").Get<SmtpOptions>()!);
 ```
 
 Each key gets its own `if`, so one error never hides another. When one key needs two checks and the second makes sense only after the first passes ("required", then "valid format"), join them with `else if`:
