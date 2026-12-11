@@ -181,7 +181,9 @@ Use `yield return` in a method that returns `IEnumerable<T>` or `IAsyncEnumerabl
 
 ## Ternaries: one simple choice between two values
 
-Use a ternary only to pick one of two values. Each branch is a name, a literal, a member access, or one call or `new` expression, with no side effects. A branch never holds a `throw`, a `??` or another ternary. When one outcome is a failure or needs its own check, use `if` guards instead.
+Use a ternary only to pick one of two values. Each branch is a name, a literal, a member access, or one call or `new` expression, with no side effects. A branch never holds a `??` or another ternary. When one outcome is a failure or needs its own check, use `if` guards instead.
+
+A branch holds a `throw` in one case only: an expression-bodied member whose whole body is `condition ? value : throw …`. Such a member returns the value or throws. The condition is one term, and the other branch is the value itself, a name or a member access. Keep this form. Do not change it to a block body with an `if` guard and a `return`. A ternary inside a statement (a `return`, an assignment, an argument of a call) gets no `throw` branch: write the failure as an `if` guard.
 
 The condition is one term (a name, one comparison, one `is` pattern or one call), or a type pattern plus checks on the variable it binds. Put any other `&&`/`||` condition in a named local first.
 
@@ -202,6 +204,10 @@ var timeout = value is string text && int.TryParse(text, out var seconds)
 var isShippingFree = order.Total > FreeShippingLimit && order.IsDomestic;
 var fee = isShippingFree ? 0 : ShippingFee;
 
+// write: the whole body returns the value or throws
+public static T ThrowIfInvalidEnum<T>(this T val, string field) where T : struct, Enum
+    => Enum.IsDefined(val) ? val : throw new FieldErrorException(ParamErrorCodes.InvalidValue, field);
+
 // write: the failure is a guard, not a branch
 if (user is null) throw new NotFoundException();
 return user.DisplayName ?? user.Email;
@@ -209,10 +215,17 @@ return user.DisplayName ?? user.Email;
 // not
 var fee = order.Total > FreeShippingLimit && order.IsDomestic ? 0 : ShippingFee;
 
-// not: one branch throws, the other holds a `??`
+// not: the ternary is inside a `return` statement, and its other branch holds a `??`
 return user is null
     ? throw new NotFoundException()
     : user.DisplayName ?? user.Email;
+
+// not: the block body adds lines and says nothing more than "return the value or throw"
+public static T ThrowIfInvalidEnum<T>(this T val, string field) where T : struct, Enum
+{
+    if (!Enum.IsDefined(val)) throw new FieldErrorException(ParamErrorCodes.InvalidValue, field);
+    return val;
+}
 ```
 
 Why: one `?:` reads at a glance. Each extra level makes the reader track which branch they're in, and a long or nested ternary hides mistakes, such as a copy-pasted condition checking the wrong field.

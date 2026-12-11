@@ -41,6 +41,13 @@ public int RequiredUserId => UserId ?? throw new UnreachableException("...");
 
 This exception does not cover a `?? throw` that is only one part of the body, such as an argument of a call (`=> Send(user.Email ?? throw …)`). In that case, change the member to a block body and write the null check as an `if` guard.
 
+The same exception holds when the check is not a null check. An expression-bodied member whose whole body is `condition ? value : throw …` keeps its expression body:
+
+```csharp
+public static T ThrowIfInvalidEnum<T>(this T val, string field) where T : struct, Enum
+    => Enum.IsDefined(val) ? val : throw new FieldErrorException(ParamErrorCodes.InvalidValue, field);
+```
+
 ### Expression-bodied members: readability decides, not length
 
 Use an expression body when the whole body is one expression that is easy to read. A body of many lines is fine when it reads from top to bottom, one step per line: a query chain, a `switch` expression, an object initializer, a wrapped condition.
