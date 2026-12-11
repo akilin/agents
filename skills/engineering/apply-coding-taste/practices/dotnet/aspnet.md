@@ -4,7 +4,7 @@
 
 ### Options class plus validator, validated on start
 
-Bind each section to a `sealed` options class with a `SectionName` const and `required init` properties. Validate it with an `IValidateOptions<T>` that checks every key and adds every error, not only the first. Register it with `ValidateOnStart`. Inject `IOptions<T>`. No DataAnnotations on options.
+Bind each section to a `sealed` options class with a `SectionName` const and `required init` properties. Validate it with an `IValidateOptions<T>` that checks every key and adds every error, not only the first. In the validator, alias the section name as `private const string S`. The short name keeps the key strings short, so each check fits on one line more often. Register it with `ValidateOnStart`. Inject `IOptions<T>`. No DataAnnotations on options.
 
 ```csharp
 // write
@@ -17,13 +17,13 @@ internal sealed class SmtpOptions
 
 internal sealed class SmtpOptionsValidator : IValidateOptions<SmtpOptions>
 {
-    private const string Section = SmtpOptions.SectionName;
+    private const string S = SmtpOptions.SectionName;
 
     public ValidateOptionsResult Validate(string? name, SmtpOptions options)
     {
         var builder = new ValidateOptionsResultBuilder();
-        if (options.Host.IsNullOrWhiteSpace()) builder.AddError("is required", $"{Section}:host");
-        if (options.Port is < 1 or > 65535) builder.AddError("must be 1-65535", $"{Section}:port");
+        if (options.Host.IsNullOrWhiteSpace()) builder.AddError("is required", $"{S}:host");
+        if (options.Port is < 1 or > 65535) builder.AddError("must be 1-65535", $"{S}:port");
         return builder.Build();
     }
 }
@@ -42,11 +42,11 @@ Each key gets its own `if`, so one error never hides another. When one key needs
 // write: the format check runs only when a value is present
 if (options.Email.IsNullOrWhiteSpace())
 {
-    builder.AddError("is required", $"{Section}:email");
+    builder.AddError("is required", $"{S}:email");
 }
 else if (!EmailValidator.Validate(options.Email))
 {
-    builder.AddError("must be a valid email address", $"{Section}:email");
+    builder.AddError("must be a valid email address", $"{S}:email");
 }
 ```
 
