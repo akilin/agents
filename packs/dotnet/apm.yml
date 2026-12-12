@@ -1,10 +1,9 @@
 name: dotnet
 version: 1.0.0
-description: .NET clean-architecture conventions and skills.
+description: .NET clean-architecture conventions and skills. Includes the engineering pack.
 dependencies:
   apm:
-    - ../../instructions/engineering/code-comments.instructions.md
-    - ../../instructions/engineering/tdd.instructions.md
+    - ../engineering
     - ../../instructions/dotnet/dotnet-aspnet.instructions.md
     - ../../instructions/dotnet/dotnet-csharp.instructions.md
     - ../../instructions/dotnet/dotnet-csproj.instructions.md

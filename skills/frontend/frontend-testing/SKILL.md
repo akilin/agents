@@ -1,0 +1,107 @@
+---
+name: frontend-testing
+description: Writes and reviews tests for React web apps. Unit tests, component tests with React Testing Library and Playwright E2E tests. Test level selection, naming, file structure, fakes, test data and assertions. Use when adding, changing, or reviewing tests in TypeScript React web apps, or when the user asks for tests for a frontend feature or bug fix.
+---
+
+# Frontend testing
+
+For React web apps tested with Vitest, React Testing Library, MSW and Playwright. If the repo lacks one of these tools, ask the user before adding it.
+
+- Before writing or reviewing unit or component tests, read [component-tests.md](component-tests.md).
+- Before writing or reviewing playwright E2E tests, read [e2e-tests.md](e2e-tests.md).
+- If `package.json` lists `@akilin/api-kit`, also read [api-kit.md](api-kit.md).
+
+## Core Rules
+
+- Never weaken, skip, or delete a test, or change its expected values, to make a failing test pass without the user's confirmation.
+- Never disable parallelization or add retries to hide flakiness.
+- Coverage is not a goal. Don't add tests just to raise it.
+
+## Test Behavior, Not Implementation
+
+A test is a claim about what users of the code can observe through its interface: return values, errors, state they can read back, and effects on outside systems. For a component, the interface is the screen: what the user sees and what the user can do. Component state, hook internals, props passed to children and call order are implementation.
+
+## Test Type Selection
+
+Test at the lowest level that can verify the behavior:
+- **Unit tests** (plain TypeScript, no React, no DOM): logic with many input combinations, such as parsers, formatters, calculations, validation schemas and reducers.
+- **Component tests** (React Testing Library in jsdom, network faked with MSW): everything a user can see and do in a feature, including in-app navigation and every error and edge case.
+- **E2E tests** (Playwright against the real frontend, API and database, never with `page.route` mocks): only what the three rules below name.
+
+### What gets an E2E test
+
+1. **A happy path per endpoint.** At least one happy-path E2E test exercises each API endpoint the frontend calls. Write the tests as user flows. One flow can cover several endpoints: "create a group, then see it in the list" covers the `POST` and the `GET`. This proves what the MSW handlers only assume: the route and the shape of the response.
+2. **Behavior that needs the real thing.** A behavior gets an E2E test when it needs a real browser or the real backend to happen at all: file upload and download, behavior that depends on layout, browser features jsdom lacks.
+3. **Wired once, tested once.** Code that the app wires in one place and every feature then uses gets one E2E test, through one representative feature. Other features cover their use of it with component tests. E.g.:
+   - a deep link survives a full page reload (the server's fallback to `index.html`);
+   - a validation error from the real server appears at the correct form field: test one form, not every form;
+   - an expired session leads to the login page;
+   - the login flow itself.
+
+Every other error and edge case is a component or unit test. Do not add an E2E test for behavior that a component test can verify.
+
+## Test Cases
+
+Always cover:
+- Happy path first.
+- Every branch and error path in the code under test.
+- Edge cases and UI states **only where the code treats them differently**, e.g.:
+  - loading data → pending, empty, error, success;
+  - forms → each validation rule, a second submit while the first is in progress, rejection by the server;
+  - permissions → an element hidden or disabled for a role;
+  - values → empty, whitespace, just below / at / just above a boundary, empty collection.
+
+A feature's tests cover the logic that lives in the feature. Behavior that app-wide code gives to every feature, such as a global error handler or a session redirect, gets its own tests once, not once per feature.
+
+### Never test
+- Presentational components without logic.
+- Generated code.
+- Library behavior (React, the router, the data-fetching library, the form library).
+- Thin pass-through code without logic.
+- Styling and layout.
+
+## Structure
+
+### File Structure
+- Unit and component tests sit next to the source: `UserForm.tsx` → `UserForm.test.tsx`, `parseDuration.ts` → `parseDuration.test.ts`.
+- E2E tests sit in a top-level `e2e/` folder, one `*.spec.ts` file per flow, e.g. `e2e/create-group.spec.ts`.
+
+### Test naming
+
+**`'<scenario>, <expected result>'`**, with `test`, not `it`.
+
+- **Scenario**: starts with `when…` (state/condition) or `with…` (input). E.g. `when the server returns 409`, `with valid input`.
+- **Expected result**: observable behavior, using verbs like `shows…`, `hides…`, `disables…`, `navigates to…`, `returns…`, `throws…`.
+- **Never name implementation details**: no `calls the API`, `sets the state`, `renders UserList`.
+- The file name names the subject. Don't wrap the whole file in a `describe`. Use `describe` only to group the tests of one user action when a component has several (`describe('delete', …)`), or of one function in a unit test file.
+
+```ts
+test('with valid input, shows the created group', …)
+test('when the server returns 409, shows "Email is already taken"', …)
+```
+
+### Test conventions
+
+- **Arrange / Act / Assert separated by blank lines**
+- **Exactly one Act** per unit or component test. An E2E test is one flow of several steps.
+- Multiple assertions are fine when they verify **one behavior**.
+- **No `if`, loops, `switch`, or `try/catch`** in tests.
+- The same test with several inputs is a `test.each`.
+
+## Test Data
+- **Make values distinctive and non-default**: `pageCount: 137`, not `0` or `1`; `'Chess Group'`, not `''` or `'test'`; a different id per role. A value equal to a default (`0`, `false`, `null`, `undefined`, `''`) can make a test pass by coincidence.
+- **Define a happy-path object** at the top of the test file, typed with the real type. A test changes only the property its name is about, with spread syntax. No builder functions.
+
+```ts
+const happyPathUser: User = { id: 123, name: 'Alice', email: 'alice@example.com' };
+
+const user = { ...happyPathUser, name: '' };
+```
+
+## Assertions
+- Expected values must be literals, not recomputed with production logic. This includes visible text: write `'Email is already taken'` in the test, never import it from the app's message files or constants.
+- Reference test inputs directly (`happyPathUser.email`); use literals for values the code derives.
+- **Use the most specific assertion.**
+  - ✅ `expect(saveButton).toBeDisabled()`, `expect(rows).toHaveLength(3)`
+  - ❌ `expect(saveButton.disabled === true && rows.length === 3).toBe(true)`
+- No snapshot assertions.

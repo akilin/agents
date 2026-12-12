@@ -1,0 +1,7 @@
+name: frontend
+version: 1.0.0
+description: React web app testing skill. Includes the engineering pack.
+dependencies:
+  apm:
+    - ../engineering
+    - ../../skills/frontend/frontend-testing

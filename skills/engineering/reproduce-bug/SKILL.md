@@ -46,7 +46,7 @@ Every test you write:
 - asserts the correct behaviour, so it passes once the bug is fixed
 - fails with the reported symptom, not a setup error
 - has no real tokens or personal data from the report
-- follows the repo's existing tests, and the `dotnet-testing` skill for C# (if present).
+- follows the repo's existing tests, and the `dotnet-testing` skill for C# and the `frontend-testing` skill for React web apps (if present).
 
 Once you're at the lowest level, reduce the test to the minimal failing case. Do it earlier only if you can't tell where to go next:
 - Remove setup code, config and mocks that the bug doesn't need.

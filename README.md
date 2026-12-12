@@ -16,11 +16,15 @@ dependencies:
   apm:
     # General skills: /grilling, /handoff, /ask-questions
     - akilin/agents/packs/general
-    # Engineering workflow skills: specs, tickets, TDD, review and more, plus code comment, TDD, redesign, diff size and communication style rules
+    # Engineering workflow skills: specs, tickets, TDD, review and more, plus code comment, TDD, redesign, diff size and communication style rules. Includes the general pack
     - akilin/agents/packs/engineering
-    # .NET conventions: 4 .NET instructions and a testing skill, plus the code comment and TDD rules
+    # .NET conventions: 4 .NET instructions and a testing skill. Includes the engineering pack
     - akilin/agents/packs/dotnet
+    # Frontend conventions: a testing skill for React web apps. Includes the engineering pack
+    - akilin/agents/packs/frontend
 ```
+
+A pack installs the packs it builds on: `dotnet` and `frontend` install `engineering`, and `engineering` installs `general`. List only the packs you want, and drop a line that another listed pack already covers.
 
 Then run `apm install`. Anything in the [catalog](#catalog) can also be installed on its own by its path.
 
@@ -64,7 +68,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 
 ### engineering pack
 
-`akilin/agents/packs/engineering` installs all of the items below. Most if not all are adapted from [Matt Pocock's skills](#credits).
+`akilin/agents/packs/engineering` installs all of the items below, plus the [general pack](#general-pack). Most if not all are adapted from [Matt Pocock's skills](#credits).
 
 > [!NOTE]
 > Run `/setup-akilin-skills` once per repo before using the other skills in this pack. It configures the issue tracker (GitHub or local files) and the domain doc layout they rely on.
@@ -78,8 +82,8 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 | Name | What it does |
 |---|---|
 | `setup-akilin-skills` | Run `/setup-akilin-skills` to configure the repo's issue tracker and domain doc layout for this pack, and to add a token-efficient `test.sh` test runner and a `format.sh` formatter to .NET repos. |
-| `grill-with-docs` | Run `/grill-with-docs` to be interviewed about a plan or design, writing ADRs and glossary entries as you go. Runs `grilling` and `domain-modeling` together, so it needs the general pack too. |
-| `wayfinder` | Run `/wayfinder <idea>` to plan work too big for one session as a map of decision tickets on the issue tracker, then `/wayfinder <map>` to resolve them, usually one per session, until the way is clear. It plans and does not build. Uses `grilling`, so it needs the general pack too. |
+| `grill-with-docs` | Run `/grill-with-docs` to be interviewed about a plan or design, writing ADRs and glossary entries as you go. Runs `grilling` and `domain-modeling` together. `grilling` comes from the general pack, which this pack installs. |
+| `wayfinder` | Run `/wayfinder <idea>` to plan work too big for one session as a map of decision tickets on the issue tracker, then `/wayfinder <map>` to resolve them, usually one per session, until the way is clear. It plans and does not build. Uses `grilling` from the general pack, which this pack installs. |
 | `domain-modeling` | Builds and sharpens the domain model: codebase terminology, `GLOSSARY.md` and ADRs. |
 | `codebase-design` | Shared vocabulary for designing deep modules: interfaces, seams, testability. |
 | `create-design-system` | Run `/create-design-system <screenshots>` to derive design tokens and component primitives from screenshots, shown as a style guide page. |
@@ -127,7 +131,22 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 | `dotnet-csproj` | `**/*.{csproj,props}` | Central package management for multi-project solutions, `Directory.Build.props`, `$(RepoRoot)` references. |
 | `dotnet-efcore` | `**/*.cs` | Entity configuration via `IEntityTypeConfiguration<T>` classes instead of attributes. Explicit `Cascade`/`SetNull` over a `ClientNoAction` default. |
 
-The pack also installs the [`code-comments` and `tdd`](#engineering-pack) instructions from the engineering pack.
+The pack also installs the whole [engineering pack](#engineering-pack), and through it the [general pack](#general-pack).
+
+### frontend pack
+
+`akilin/agents/packs/frontend` installs all of the items below.
+
+> [!NOTE]
+> This pack is for React web apps, not React Native. It assumes Vitest, React Testing Library with `user-event` in jsdom, MSW and Playwright for tests, and a backend that E2E tests can run against.
+
+**Skills** (install path: `akilin/agents/skills/frontend/<name>`)
+
+| Name | What it does |
+|---|---|
+| `frontend-testing` | Writes and reviews tests for React web apps: unit tests, component tests with the network faked by MSW, and Playwright E2E tests against the real backend. Covers test level selection (E2E only for a happy path per endpoint, behavior that needs a real browser or backend, and code wired once for the whole app), naming, file structure, fakes, test data and assertions. Has extra rules for apps that use `@akilin/api-kit`. |
+
+The pack also installs the whole [engineering pack](#engineering-pack), and through it the [general pack](#general-pack).
 
 ### Standalone skills
 
