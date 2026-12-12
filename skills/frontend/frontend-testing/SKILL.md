@@ -64,7 +64,7 @@ A feature's tests cover the logic that lives in the feature. Behavior that app-w
 
 ### File Structure
 - Unit and component tests sit next to the source: `UserForm.tsx` → `UserForm.test.tsx`, `parseDuration.ts` → `parseDuration.test.ts`.
-- E2E tests sit in a top-level `e2e/` folder, one `*.spec.ts` file per flow, e.g. `e2e/create-group.spec.ts`.
+- E2E tests sit in a top-level `e2e/` folder, one `*.spec.ts` file per flow, in one subfolder per feature area, named like the feature's folder in the source: `e2e/groups/create-group.spec.ts`. Tests of code wired once for the whole app (login, expired session, deep link, error handling) go in `e2e/app/`.
 
 ### Test naming
 

@@ -49,7 +49,7 @@ export default defineConfig({
 ## Example
 
 ```ts
-// e2e/create-group.spec.ts
+// e2e/groups/create-group.spec.ts
 import { expect, test } from '@playwright/test';
 
 test('with a new group, shows it in the group list', async ({ page }) => {
