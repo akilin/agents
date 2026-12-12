@@ -7,6 +7,7 @@ description: Writes and reviews tests for React web apps. Unit tests, component 
 
 For React web apps tested with Vitest, React Testing Library, MSW and Playwright. If the repo lacks one of these tools, ask the user before adding it.
 
+- Before writing or reviewing tests, load the `test-data` skill.
 - Before writing or reviewing unit or component tests, read [component-tests.md](component-tests.md).
 - Before writing or reviewing playwright E2E tests, read [e2e-tests.md](e2e-tests.md).
 - If `package.json` lists `@akilin/api-kit`, also read [api-kit.md](api-kit.md).
@@ -89,11 +90,10 @@ test('when the server returns 409, shows "Email is already taken"', …)
 - The same test with several inputs is a `test.each`.
 
 ## Test Data
-- **Make values distinctive and non-default**: `pageCount: 137`, not `0` or `1`; `'Reading Group'`, not `''` or `'test'`; a different id per role. A value equal to a default (`0`, `false`, `null`, `undefined`, `''`) can make a test pass by coincidence.
 - **Define a happy-path object** at the top of the test file, typed with the real type. A test changes only the property its name is about, with spread syntax. No builder functions.
 
 ```ts
-const happyPathUser: User = { id: 123, name: 'Alice', email: 'alice@example.com' };
+const happyPathUser: User = { id: 123, name: 'Alice Archer', email: 'alice@example.com' };
 
 const user = { ...happyPathUser, name: '' };
 ```

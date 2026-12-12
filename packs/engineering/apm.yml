@@ -23,6 +23,7 @@ dependencies:
     - ../../skills/engineering/retro
     - ../../skills/engineering/setup-akilin-skills
     - ../../skills/engineering/tdd
+    - ../../skills/engineering/test-data
     - ../../skills/engineering/to-spec
     - ../../skills/engineering/to-tickets
     - ../../skills/engineering/wayfinder

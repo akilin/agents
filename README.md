@@ -95,6 +95,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 | `implement-spec` | Run `/implement-spec` to implement the output of `/to-spec` and `/to-tickets`. When all tickets are done, it runs `apply-coding-taste`, then `code-review`, fixes the findings, and runs `apply-coding-taste` again over the fixes. If the run uses a PR, it then updates the PR body, comments the review reports and marks the PR ready. |
 | `reproduce-bug` | Run `/reproduce-bug <report>` to turn a bug report in any format into a minimal failing test. A UI bug starts with a Playwright CLI script that reproduces it in the browser (`repro-<name>.sh`). An API bug starts with an integration test. From there it drills down to the lowest level that still fails. It doesn't fix the bug or install tools. Written for React and ASP.NET apps. UI bugs need [Playwright CLI](https://playwright.dev/agent-cli/introduction), and use its `playwright-cli` skill if it is installed. Install that skill with `playwright-cli install --skills`, not APM, so it matches the CLI version. |
 | `tdd` | Test-driven development for features and bug fixes: a red → green loop with the failing test first, at seams agreed with you. Refactoring is left to review. |
+| `test-data` | Rules for the values used in tests, in any language: distinctive non-default values that cannot make a test pass by coincidence, people from the Alice and Bob cast, and emails at reserved domains such as `example.com`. `dotnet-testing` and `frontend-testing` follow it. |
 | `apply-coding-taste` | Applies my personal preferences to changed code and commits the result. First it applies design practices (e.g. validated options and verifying dependencies at startup in ASP.NET; rich entities, `UnreachableException` for states only a bug can cause and the static Serilog `Log` in C#; parameterized raw SQL in EF Core; the simplest state that works in React; semantic color tokens and sufficient contrast in UI code) and checks that the tests still pass. Then it applies the style preferences and, in repos with `format.sh`, the `.editorconfig`. `implement` and `implement-spec` run it before `code-review`, so preferences never come up in review, and again over the review fixes. |
 | `code-review` | Reviews changes since a commit, branch or tag, including uncommitted work, against the repo's coding standards, a baseline of Fowler code smells and the originating spec. It only reports findings and changes no code. |
 | `retro` | Run `/retro` to hold a retrospective on a coding session. |
@@ -120,7 +121,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 
 | Name | What it does |
 |---|---|
-| `dotnet-testing` | Writes and reviews .NET unit and integration tests: test level selection, naming, file structure, test doubles, test data and assertions. |
+| `dotnet-testing` | Writes and reviews .NET unit and integration tests: test level selection, naming, file structure, test doubles, test data and assertions. Follows `test-data` from the engineering pack, which this pack installs. |
 
 **Instructions** (install path: `akilin/agents/instructions/dotnet/<name>.instructions.md`)
 
@@ -144,7 +145,7 @@ The pack also installs the whole [engineering pack](#engineering-pack), and thro
 
 | Name | What it does |
 |---|---|
-| `frontend-testing` | Writes and reviews tests for React web apps: unit tests, component tests with the network faked by MSW, and Playwright E2E tests against the real backend. Covers test level selection (E2E only for a happy path per endpoint, behavior that needs a real browser or backend, and code wired once for the whole app), naming, file structure, fakes, test data and assertions. Has extra rules for apps that use `@akilin/api-kit`. |
+| `frontend-testing` | Writes and reviews tests for React web apps: unit tests, component tests with the network faked by MSW, and Playwright E2E tests against the real backend. Covers test level selection (E2E only for a happy path per endpoint, behavior that needs a real browser or backend, and code wired once for the whole app), naming, file structure, fakes, test data and assertions. Has extra rules for apps that use `@akilin/api-kit`. Follows `test-data` from the engineering pack, which this pack installs. |
 
 The pack also installs the whole [engineering pack](#engineering-pack), and through it the [general pack](#general-pack).
 
