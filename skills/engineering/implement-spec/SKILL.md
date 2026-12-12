@@ -36,10 +36,10 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
 7. Once all tickets are complete, finish the integration branch with these steps. `<base>` is the branch the integration branch was created from.
-   1. Call the Skill tool with `apply-coding-taste`, scope `<base>...HEAD`.
+   1. Call the Skill tool with `apply-coding-taste`, scope `<base>...HEAD`, commit instructions "commit each pass on its own".
    2. Call the Skill tool with `code-review`, fixed point `<base>`.
    3. Note the `HEAD` SHA. Fix all issues raised by the code review in a single fresh **implementer subagent**.
-   4. Call the Skill tool with `apply-coding-taste` again, scope `<noted SHA>...HEAD`, so that it covers only the fixes.
+   4. Call the Skill tool with `apply-coding-taste` again, scope `<noted SHA>...HEAD`, so that it covers only the fixes, commit instructions "commit each pass on its own".
 
 8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
 
