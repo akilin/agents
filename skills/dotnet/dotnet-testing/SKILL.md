@@ -73,7 +73,7 @@ e.g. `Services/UserServiceTests/CreateUserTests.cs` or `Entities/UserTests/UserC
 - **No `if`, loops, `switch`, or `try/catch`** in tests.
 
 ## Test Data
-- **Make values distinctive and non-default**: `PageCount = 137`, not `0` or `1`; `"Chess Club"`, not `""` or `"test"`; a different id per role. A value equal to a type default (`0`, `false`, `null`, `""`, `Guid.Empty`) can make a test pass by coincidence, especially with loose doubles.
+- **Make values distinctive and non-default**: `PageCount = 137`, not `0` or `1`; `"Reading Club"`, not `""` or `"test"`; a different id per role. A value equal to a type default (`0`, `false`, `null`, `""`, `Guid.Empty`) can make a test pass by coincidence, especially with loose doubles.
 
 ## Assertions
 - Expected values must be literals, not recomputed with production logic.

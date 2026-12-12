@@ -89,7 +89,7 @@ test('when the server returns 409, shows "Email is already taken"', …)
 - The same test with several inputs is a `test.each`.
 
 ## Test Data
-- **Make values distinctive and non-default**: `pageCount: 137`, not `0` or `1`; `'Chess Group'`, not `''` or `'test'`; a different id per role. A value equal to a default (`0`, `false`, `null`, `undefined`, `''`) can make a test pass by coincidence.
+- **Make values distinctive and non-default**: `pageCount: 137`, not `0` or `1`; `'Reading Group'`, not `''` or `'test'`; a different id per role. A value equal to a default (`0`, `false`, `null`, `undefined`, `''`) can make a test pass by coincidence.
 - **Define a happy-path object** at the top of the test file, typed with the real type. A test changes only the property its name is about, with spread syntax. No builder functions.
 
 ```ts

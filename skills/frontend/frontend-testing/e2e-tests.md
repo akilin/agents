@@ -53,7 +53,7 @@ export default defineConfig({
 import { expect, test } from '@playwright/test';
 
 test('with a new group, shows it in the group list', async ({ page }) => {
-  const name = `Chess Group ${crypto.randomUUID()}`;
+  const name = `Reading Group ${crypto.randomUUID()}`;
 
   await page.goto('/groups/new');
   await page.getByLabel('Name').fill(name);

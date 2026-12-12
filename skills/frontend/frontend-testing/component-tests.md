@@ -62,8 +62,8 @@ import { server } from '../test/server';
 import { CreateUserForm } from './CreateUserForm';
 import type { CreateUserRequest, User } from './types';
 
-const happyPathInput: CreateUserRequest = { email: 'alice@example.com', name: 'Alice Chess' };
-const happyPathUser: User = { id: 'u-137', email: 'alice@example.com', name: 'Alice Chess' };
+const happyPathInput: CreateUserRequest = { email: 'alice@example.com', name: 'Alice Archer' };
+const happyPathUser: User = { id: 'u-137', email: 'alice@example.com', name: 'Alice Archer' };
 
 beforeEach(() => {
   server.use(http.post('/api/users', () => HttpResponse.json<User>(happyPathUser, { status: 201 })));
@@ -80,7 +80,7 @@ async function submitForm(input: CreateUserRequest) {
 test('with valid input, shows the created user', async () => {
   await submitForm(happyPathInput);
 
-  expect(await screen.findByRole('status')).toHaveTextContent('Alice Chess was created');
+  expect(await screen.findByRole('status')).toHaveTextContent('Alice Archer was created');
 });
 
 test.each(['   ', 'alice.example.com'])(
@@ -111,9 +111,9 @@ test('with spaces around the name, sends the trimmed name', async () => {
     }),
   );
 
-  await submitForm({ ...happyPathInput, name: '  Alice Chess  ' });
+  await submitForm({ ...happyPathInput, name: '  Alice Archer  ' });
 
   await screen.findByRole('status');
-  expect(body).toEqual({ email: happyPathInput.email, name: 'Alice Chess' });
+  expect(body).toEqual({ email: happyPathInput.email, name: 'Alice Archer' });
 });
 ```
