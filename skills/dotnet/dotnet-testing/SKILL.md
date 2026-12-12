@@ -9,7 +9,7 @@ Before writing or reviewing unit tests, read [unit-tests.md](unit-tests.md).
 
 ## Core Rules
 
-- Never weaken, skip, or delete a test, or change its expected values, to make failing test pass without the user's confirmation.
+- Never weaken, skip, or delete a test, or change its expected values, to make a failing test pass without the user's confirmation.
 - Never disable parallelization or add retries to hide flakiness.
 - Coverage is not a goal. Don't add tests just to raise it.
 
@@ -37,7 +37,7 @@ Test at the lowest level that can verify the behavior:
 
 - Do not add integration tests for behavior that can be covered by unit tests.
 - Each new API route needs one happy-path API integration test, even if its logic is unit-tested. This verifies routing, serialization, DI and middleware wiring.
-- For writes, assert the persisted state by reading it back, not only the status code or return value. Unit tests never verify persistence, so this is the only place it is checked.
+- For writes, assert the persisted state by reading it back, not only the status code or return value. Read back at the level under test: repository methods in a repository test, a `GET` endpoint in an API test. If that level has no read, go one level down. Unit tests never verify persistence, so this is the only place it is checked.
 - Do not test framework-guaranteed behavior, such as global authorization, unless the feature adds custom behavior.
 
 ### Repository tests

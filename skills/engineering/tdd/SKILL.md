@@ -13,6 +13,12 @@ Every section applies on every cycle: consult them before and during the loop, n
 
 When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and interface vocabulary match the domain language, and respect ADRs in the area you're touching.
 
+## Core Rules
+
+- Never weaken, skip, or delete a test, or change its expected values, to make a failing test pass without the user's confirmation.
+- Never disable parallelization or add retries to hide flakiness.
+- Coverage is not a goal. Don't add tests just to raise it.
+
 ## What a good test is
 
 A good test verifies behavior through a public interface and reads like a specification: "user with valid cart can checkout". The code behind it can change entirely; the test shouldn't.
