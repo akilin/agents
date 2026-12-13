@@ -255,6 +255,33 @@ List<int> userIds = [.. users.Select(x => x.Id)];
 
 Why: the chain reads left to right, source first and materialization last.
 
+### Collection expressions: one element per line in a field or property
+
+When a collection expression with two or more elements is the whole value of a field or property, put one element per line, even if it fits on one line. The `[` stays on the line of the `=>` or `=`, and the `]` goes on its own line. An empty or one-element collection stays on one line.
+
+Everywhere else (a local, an argument, a return value), keep the collection expression on one line when it fits within the line length limit. When it does not fit, put one element per line there too.
+
+```csharp
+// write
+private static IEnumerable<Type> AuditConsumers => [
+    typeof(UserCreatedConsumer),
+    typeof(UserDeletedConsumer)
+];
+private static readonly string[] AllowedExtensions = [
+    ".jpg",
+    ".png"
+];
+private static readonly List<string> NoRoles = [];
+var statuses = await GetStatuses([userId, managerId]);
+
+// not
+private static IEnumerable<Type> AuditConsumers => [typeof(UserCreatedConsumer), typeof(UserDeletedConsumer)];
+private static IEnumerable<Type> AuditConsumers
+    => [typeof(UserCreatedConsumer), typeof(UserDeletedConsumer)];
+```
+
+Why: a collection in a field or property is a list that the class keeps and that grows over time. With one element per line, the reader sees each entry on the left edge, and a new entry is a one-line diff.
+
 ## Naming
 
 ### No `Async` suffix on your own methods
@@ -446,7 +473,7 @@ Why: a name helps only when it tells the reader something that the call does not
 
 When a condition or method chain wraps, start each continuation line with its operator (`&&`, `||`, `??`, `.Call()`).
 
-This includes the `=>` of an expression-bodied member: when the body doesn't fit on the signature line, start the body line with `=>`, one level deeper. A lambda's `=>` stays after its parameter (`x =>`), because the parameter is short and the arrow belongs to it.
+This includes the `=>` of an expression-bodied member: when the body doesn't fit on the signature line, start the body line with `=>`, one level deeper. A lambda's `=>` stays after its parameter (`x =>`), because the parameter is short and the arrow belongs to it. A collection expression with one element per line also keeps its `=>` on the signature line, followed by the `[` (see *Collection expressions: one element per line in a field or property*).
 
 ```csharp
 // write
