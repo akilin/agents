@@ -101,20 +101,34 @@ var user = await repo.GetByEmail(normalizedEmail);
 
 Why: only one variable is in scope, so later code can't use the raw value by mistake.
 
+### Awaited values: a named local, not `(await …).Member`
+
+Never access a member on a parenthesized `await`. Put the awaited value in a named local and use it in the next statement. In a lambda, this means braces.
+
+```csharp
+// write
+var userExists = await ctx.Users.AnyAsync(x => x.Email == email, ct);
+userExists.Should().BeFalse();
+
+// not
+(await ctx.Users.AnyAsync(x => x.Email == email, ct)).Should().BeFalse();
+```
+
+Why: the reader sees the steps in the order they happen, and the local says what the value means.
+
 ### Lambda bodies: when to split and when to use braces
 
-Split a lambda by how much it contains, not by line length. One simple expression stays on one line.
+One simple expression stays on the line of its `=>`. Short chains that compute a value or assert something count: `x => x.Name.Trim().ToLower()`, `x => x.Should().BeFalse()`.
 
-Use braces for:
+Use braces for everything else:
 - two or more statements, or control flow
 - configuration through two or more chained calls, even if it fits on one line
-- any other call chain that wraps, except in EF query lambdas, which can't have braces
+- any other body that takes more than one line
 
-Wrap without braces:
+Only these wrap without braces:
 - a predicate with three or more conditions: one condition per line
 - a projection that sets three or more members: one member per line
-
-Short chains that compute a value or assert something stay on one line: `x => x.Name.Trim().ToLower()`, `x => x.Should().BeFalse()`.
+- the body of an EF query lambda, which can't have braces
 
 ```csharp
 // write
@@ -137,11 +151,20 @@ Short chains that compute a value or assert something stay on one line: `x => x.
 
 var normalizedNames = users.Select(x => x.Name.Trim().ToLower()).ToList();
 
+await ExecuteDbOperations(async ctx =>
+{
+    var userExists = await ctx.Users.AnyAsync(x => x.Email == email, ct);
+    userExists.Should().BeFalse();
+});
+
 // not
 .WithTracing(x => x.AddSource(Telemetry.SourceName).AddOtlpExporter());
 .WithTracing(x => x
     .AddSource(Telemetry.SourceName)
     .AddOtlpExporter());
+
+await ExecuteDbOperations(async ctx =>
+    (await ctx.Users.AnyAsync(x => x.Email == email, ct)).Should().BeFalse());
 ```
 
 ### Method chains: one line, or one step per line
