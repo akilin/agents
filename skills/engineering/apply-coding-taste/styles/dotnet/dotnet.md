@@ -127,7 +127,7 @@ Use braces for everything else:
 
 Only these wrap without braces:
 - a predicate with three or more conditions: one condition per line
-- a projection that sets three or more members: one member per line
+- a body that is one `new` expression with an initializer, such as a projection or a factory callback: `new Type` stays on the line of its `=>`, and the initializer goes one member per line. Wrap it when it sets three or more members, or when it would go past the line length limit on one line.
 - the body of an EF query lambda, which can't have braces
 
 ```csharp
@@ -158,6 +158,16 @@ await ExecuteDbOperations(async ctx =>
 });
 
 // not
+.Select(x =>
+{
+    return new GetUserDto
+    {
+        Id = x.Id,
+        Name = x.Name,
+        Email = x.Email,
+    };
+})   // braces and `return` around one `new` expression
+
 .WithTracing(x => x.AddSource(Telemetry.SourceName).AddOtlpExporter());
 .WithTracing(x => x
     .AddSource(Telemetry.SourceName)
