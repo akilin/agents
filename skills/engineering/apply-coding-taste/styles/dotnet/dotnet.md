@@ -475,18 +475,33 @@ When a condition or method chain wraps, start each continuation line with its op
 
 This includes the `=>` of an expression-bodied member: when the body doesn't fit on the signature line, start the body line with `=>`, one level deeper. A lambda's `=>` stays after its parameter (`x =>`), because the parameter is short and the arrow belongs to it. A collection expression with one element per line also keeps its `=>` on the signature line, followed by the `[` (see *Collection expressions: one element per line in a field or property*).
 
+A body that is one `new` expression with an initializer also keeps its `=>` on the signature line, when `=> new()` or `=> new Type(…)` fits there. The `{` starts the next line, at the indent of the member.
+
 ```csharp
 // write
 public static Activity? StartActivity(string name, ActivityKind kind = ActivityKind.Internal)
     => ActivitySource.StartActivity(name, kind);
 public static bool CanDownload(StoredFile file, IReadOnlyCollection<int> sharedFileIds)
     => file.IsPublic || sharedFileIds.Contains(file.Id);
+private static GetUserDto ToDto(User user) => new()
+{
+    Id = user.Id,
+    Name = user.Name,
+    Email = user.Email,
+};
 
 // not
+private static GetUserDto ToDto(User user)
+    => new()
+    {
+        Id = user.Id,
+        Name = user.Name,
+        Email = user.Email,
+    };
 public static Activity? StartActivity(string name, ActivityKind kind = ActivityKind.Internal) =>
     ActivitySource.StartActivity(name, kind);
 public static bool CanDownload(StoredFile file, IReadOnlyCollection<int> sharedFileIds) => file.IsPublic ||
     sharedFileIds.Contains(file.Id);   // the left edge shows only this line, which reads as the whole body
 ```
 
-Why: the start of each line shows its role. A leading `=>` shows where the body begins, as a leading `&&` or `.` shows that the line continues. An operator at the end of a line is easy to miss, and then part of the condition goes unread (`file.IsPublic ||` above).
+Why: the start of each line shows its role. A leading `=>` shows where the body begins, as a leading `&&` or `.` shows that the line continues. An operator at the end of a line is easy to miss, and then part of the condition goes unread (`file.IsPublic ||` above). An initializer does not need the leading `=>`: its `{` on the left edge shows where the body begins, as in a block body.
