@@ -14,7 +14,6 @@ When code reaches a state that only a bug in our own code could cause, throw `Un
 
 The message names the impossible state and the values involved.
 
-
 Not for bad input or expected failures: those get validation errors or domain exceptions.
 
 ```csharp

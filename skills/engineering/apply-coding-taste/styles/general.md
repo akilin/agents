@@ -4,6 +4,8 @@ Readability is more important than brevity.
 Explicit code is better than compact code when the compact version requires a mental pause to parse.
 Fewer lines is not the goal; easier comprehension is.
 
+The line length limit, wherever a rule mentions it, is `max_line_length` in the repo's `.editorconfig`. When that is `off` or not set, use 120.
+
 ## Use descriptive names, even when they get long
 
 A name says what something does or holds, so the reader doesn't have to open the method or trace the value. It names the purpose, not every detail: errors and edge cases stay out of it.
@@ -58,7 +60,7 @@ if (!user.IsDisabled) ...
 
 Keep a negation in a guard, where it keeps the main path flat: a guard that throws (`if (!user.CanEdit(doc)) throw ...;`) or a guard on a `Try…` call (`if (!cache.TryGetValue(key, out var entry)) return null;`), with the main path after it. `is not null` and `is not X` read fine there too: the negation is a word right next to what it negates.
 
-When exactly one statement follows the `if`, it is not a guard: there is no main path to keep flat. State the positive case first, as in `if (isCached) return cachedOrder;` followed by `return null;`.
+When exactly one statement follows the `if`, it is not a guard. *Two-way endings: no negation* in `control-flow.md` says what to do there.
 
 ## Name long conditions with locals
 

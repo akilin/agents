@@ -4,11 +4,9 @@
 
 Check preconditions first and exit early, so the method reads as a checklist followed by the main path.
 
-A single-statement `if` with no `else` that fits on one line has no braces. It fits when the whole statement stays within the line length limit. The limit is `max_line_length` in the repo's `.editorconfig`. When that is `off` or not set, use 120. If it does not fit, put the statement in braces and leave a blank line after them.
-
-An `if` with an `else if` or `else` has braces on every branch, even when each branch fits on one line.
-
-A block that holds a comment keeps its braces, and the comment stays inside it.
+- A single-statement `if` with no `else` has no braces when the whole statement fits on one line within the line length limit. If it does not fit, put the statement in braces and leave a blank line after them.
+- An `if` with an `else if` or `else` has braces on every branch, even when each branch fits on one line.
+- A block that holds a comment keeps its braces, and the comment stays inside it.
 
 ```csharp
 // write
@@ -51,7 +49,7 @@ if (address.IsNullOrWhiteSpace()) builder.AddError("is required", key);
 else if (!EmailValidator.Validate(address)) builder.AddError("must be a valid email address", key);
 ```
 
-Why: braces show where a wrapped condition ends. `dotnet format` also requires them under `csharp_prefer_braces = when_multiline`. In a chain, braces show where each branch starts and ends.
+Why: braces show where a wrapped condition ends, and where each branch of a chain starts and ends. `dotnet format` also requires them under `csharp_prefer_braces = when_multiline`.
 
 ## One early return per case, not one compound condition
 
@@ -74,12 +72,8 @@ bool IsReminderDue(Invoice invoice)
 
 // not
 bool IsReminderDue(Invoice invoice) => !invoice.IsPaid && !invoice.HasOptedOutOfReminders && invoice.IsOverdue;
-```
 
-The same applies when the leftover case is a failure:
-
-```csharp
-// write
+// write: the leftover case is a failure
 async Task EnsureCanEdit(int docId)
 {
     if (user.IsAdmin) return;
@@ -89,12 +83,8 @@ async Task EnsureCanEdit(int docId)
 
 // not
 if (!user.IsAdmin && !await repo.CanEdit(user.Id, docId)) throw new ForbiddenException();
-```
 
-An example of the exception:
-
-```csharp
-// write: three terms, one fact (IsUniqueViolation X)
+// write: the exception. Three terms, one fact (IsUniqueViolation X)
 return ex.InnerException is PostgresException pgEx
     && pgEx.SqlState is PostgresErrorCodes.UniqueViolation
     && pgEx.ConstraintName == constraintName;
@@ -103,12 +93,8 @@ return ex.InnerException is PostgresException pgEx
 if (ex.InnerException is not PostgresException pgEx) return false;
 if (pgEx.SqlState is not PostgresErrorCodes.UniqueViolation) return false;
 return pgEx.ConstraintName == constraintName;
-```
 
-An example of a guard that stays whole:
-
-```csharp
-// write: one guard, then the main path
+// write: one guard that stays whole, then the main path
 if (!callback.HasCode || !callback.HasVerifier) return Redirect(ErrorUrl);
 
 var session = await sessions.Create(callback);
@@ -121,8 +107,7 @@ if (!callback.HasVerifier) return Redirect(ErrorUrl);
 ```
 
 Why:
-- Each line states one case positively. The compound form describes the leftover as "not this and not that", which the reader has to invert.
-- The reader can stop at the first matching line instead of parsing the whole expression.
+- Each line states one case positively, and the reader can stop at the first line that matches. The compound form describes the leftover as "not this and not that", which the reader has to invert.
 - Check order is visible: cheap checks first, the expensive call last (admins never reach the query). The compound form relies on short-circuiting, which reordering terms easily breaks.
 - Each case can be commented, debugged, diffed or deleted on its own.
 
@@ -251,7 +236,7 @@ if (!isSignedIn) return Redirect(signInFailedUrl);
 return Redirect(homeUrl);
 ```
 
-This does not change *Keep `else` when the two branches are peers*. A result and nothing, or a result and a failure, are not two equal outcomes, so `if (isCached) return cachedOrder;` with `return null;` after it is correct. Two equal outcomes still get a ternary or `if`/`else`.
+This does not change *Keep `else` when the two branches are peers*: a result and nothing, or a result and a failure, are not two equal outcomes. Two equal outcomes still get a ternary or `if`/`else`.
 
 Why: a negation is worth its cost in a guard, because it keeps the main path flat. A two-way ending has no main path to keep flat, so there the negation only costs.
 
@@ -264,11 +249,11 @@ Return the expression directly by default. Assign it to `var res` first only whe
 
 ```csharp
 // write: query result, worth a breakpoint
-var res = await ctx.Orders.Where(x => x.CustomerId == customerId).ToListAsync(ct);
+var res = await ctx.Orders.Where(x => x.CustomerId == customerId).ToListAsync();
 return res;
 
 // write: the expression already shows the value
-return new UserDto { Id = user.Id, Email = user.Email };
+return new UserDto(user);
 return $"{user.FirstName} {user.LastName}";
 return order.Total > limit;
 return user?.Email;
@@ -278,10 +263,10 @@ return TypedResults.Ok();
 // write: nobody looks at the value
 return factory.CreateClient();
 return hasher.Hash(password);
-return await ctx.SaveChangesAsync(ct);
+return await ctx.SaveChangesAsync();
 
 // not
-var res = new UserDto { Id = user.Id, Email = user.Email };
+var res = new UserDto(user);
 return res;
 ```
 
@@ -299,31 +284,24 @@ else
 }
 ```
 
-Why: a `res` local is worth its line only when it gives a breakpoint for a value that the reader can't see. If the expression already shows the value, or nobody will look at it, the local is noise. If you are not sure, return directly.
-
 Use `yield return` in a method that returns `IEnumerable<T>` or `IAsyncEnumerable<T>`. Do not build a `res` collection.
+
+Why: a `res` local is worth its line only when it gives a breakpoint for a value that the reader can't see. If you are not sure, return directly.
 
 ## Ternaries: one choice that reads at a glance
 
 Use a ternary to pick one of two values, and only when the reader can take it in at a glance. If they can't, use `if`.
 
 - **Never nest.** One ternary holds one decision. It has no second ternary and no `??` inside it.
-- **One test.** The condition is a name, one comparison, one pattern or one call. Give a compound condition a name in a local first.
+- **One test.** The condition is a name, one comparison, one pattern or one call. Give a compound condition a name in a local first, unless a branch uses a variable that the condition declares.
 - **Short branches.** Each branch is a value or one call, with no side effects.
-- **Peer branches.** Both branches are the same kind of thing: two URLs, two numbers, two results. A value that stands for the unsuccessful case (a failure URL, an error result) is still a value, and the ternary stays.
-- **No nothing branch in a `return` statement.** A result and nothing (`null`, `undefined`) are not peers. Write `if (condition) return result;` and then `return null;`. This applies to `return` statements only: an assignment, an argument of a call, an expression body and JSX keep the ternary.
-- **No `throw` branch.** When one branch throws, write the failure as an `if` guard.
+- **Branches of one kind.** Both branches are the same kind of thing: two URLs, two numbers, two results. A value that stands for the unsuccessful case (a failure URL, an error result) is still a value, and the ternary stays.
+- **No nothing branch in a `return` statement.** A result and nothing (`null`, `undefined`) are not the same kind of thing. Write `if (condition) return result;` and then `return null;`. This applies to `return` statements only: an assignment, an argument of a call, an expression body and JSX keep the ternary.
+- **No `throw` branch.** When one branch throws, write the failure as an `if` guard. In C#, *Failure checks* in `dotnet/dotnet.md` lists the two places that keep `condition ? value : throw …`.
 
 A ternary can sit directly in a `return` or as one argument of a call. If that statement does not fit on one line, give the ternary a local first.
 
-Where the rules allow both a ternary and an `if`, leave the form that is there.
-
-Exception: keep `condition ? value : throw …` where there is no block for a guard. There are two such places:
-
-- a field or property initializer
-- an expression-bodied member whose whole body is that ternary. It returns the value or throws, and a block body says nothing more.
-
-If it doesn't fit on one line, use three lines with `?` and `:` leading.
+If a ternary doesn't fit on one line, use three lines with `?` and `:` leading.
 
 ```csharp
 // write
@@ -348,10 +326,6 @@ return user is null ? TypedResults.NotFound() : TypedResults.Ok(user);
 if (user is null) return TypedResults.NotFound();
 return TypedResults.Ok(user);
 
-// write: a result or nothing is an `if`
-if (isCached) return cachedOrder;
-return null;
-
 // write: outside a `return` statement, a `null` branch is fine
 var parent = isRoot ? null : node.Parent;
 public string? Nickname => HasNickname ? profile.Nickname : null;
@@ -365,10 +339,6 @@ var timeout = value is string text && int.TryParse(text, out var seconds)
     ? TimeSpan.FromSeconds(seconds)
     : DefaultTimeout;
 
-// write: the exception, the whole body returns the value or throws
-public static T ThrowIfInvalidEnum<T>(this T val, string field) where T : struct, Enum
-    => Enum.IsDefined(val) ? val : throw new FieldErrorException(ParamErrorCodes.InvalidValue, field);
-
 // write: the failure is a guard, and `??` stands alone
 if (user is null) throw new NotFoundException();
 return user.DisplayName ?? user.Email;
@@ -376,11 +346,7 @@ return user.DisplayName ?? user.Email;
 // not: a compound condition
 var fee = order.Total > FreeShippingLimit && order.IsDomestic ? 0 : ShippingFee;
 
-// not: the `if` repeats the call to change one argument, and adds a negation
-if (!isSignedIn) return Redirect(signInFailedUrl);
-return Redirect(homeUrl);
-
-// not: a nothing branch in a `return` statement
+// not: a nothing branch in a `return` statement; write `if (isCached) return cachedOrder;` and `return null;`
 return isCached ? cachedOrder : null;
 
 // not: a `throw` branch, and the other branch holds a `??`

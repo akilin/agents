@@ -18,23 +18,20 @@ Don't read `practice-pass.md`, `style-pass.md`, `practices/` or `styles/` yourse
 
 The scope is whatever the user or calling skill points at:
 
-- **Changes**, e.g. a git range (`main...HEAD`) or the uncommitted changes: the passes change only the added or changed lines.
-- **Paths or globs**: the passes change those files in full.
+- **Changes**, e.g. a git range (`main...HEAD`) or the uncommitted changes: the passes apply the preferences only to the added or changed lines.
+- **Paths or globs**: the passes apply them to those files in full.
 
 If the user or calling skill gave no scope, ask for it. Confirm the scope resolves and isn't empty. Stop here on a bad scope.
 
-### 2. Run the practice pass
+### 2. Run the passes
 
-Spawn a fresh general-purpose sub-agent in the foreground, on the default model, with this prompt: "Read `<absolute path to this skill>/practice-pass.md` and follow it. Scope: `<scope>`. Commit instructions: `<commit instructions, or "none">`."
+Run each pass in its own fresh general-purpose sub-agent, in the foreground, with this prompt: "Read `<absolute path to this skill>/<pass file>` and follow it. Scope: `<scope>`. Commit instructions: `<commit instructions, or "none">`."
 
-If its outcome is anything but `done`, stop, relay its report and wait for the user.
+1. **Practice pass**: `practice-pass.md`, on the default model.
+2. **Style pass**: `style-pass.md`, with `model: sonnet`. If the practice pass left its edits uncommitted, add them to the scope.
 
-### 3. Run the style pass
+If the outcome of a pass is anything but `done`, stop, relay its report and wait for the user.
 
-Spawn a fresh general-purpose sub-agent in the foreground with `model: sonnet` and this prompt: "Read `<absolute path to this skill>/style-pass.md` and follow it. Scope: `<scope>`. Commit instructions: `<commit instructions, or "none">`." If the practice pass left its edits uncommitted, add them to the scope.
-
-If its outcome is anything but `done`, stop, relay its report and wait for the user.
-
-### 4. Report
+### 3. Report
 
 Relay both reports, shortened: the commits made (if any), the files touched, and every edit that was skipped or reverted, with its reason.

@@ -194,10 +194,10 @@ Keep the chain on one line when it has:
 Split the chain when it:
 - has three or more calls and is not a validation chain
 - registers services on `IServiceCollection` (services, options, health checks, authentication), from two calls
-- configures a builder, from two calls: an options builder (`DbContextOptionsBuilder`) or an object the chain creates with `new` (`new LoggerConfiguration()`)
+- configures a builder, from two calls: an options builder (`DbContextOptionsBuilder`), a builder that a lambda takes (`x.AddSource(…).AddOtlpExporter()`) or an object the chain creates with `new` (`new LoggerConfiguration()`). A chain on an `EntityTypeBuilder<T>` is not one of these and follows the call count: `user.HasIndex(x => x.Email).IsUnique();` stays on one line.
 - has two or more calls, and one of them takes more than one line: wrapped arguments, an initializer, or a lambda with braces
 
-A chain that would go past the line length limit also splits, whatever its kind, validation chains and two-call chains included. The limit is `max_line_length` in the repo's `.editorconfig`. When that is `off` or not set, use 120.
+A chain that would go past the line length limit also splits, whatever its kind, validation chains and two-call chains included.
 
 A split chain has one step per line. What goes on the first line depends on how the chain starts:
 - A query: a LINQ or EF chain on a collection or a query source (`users`, `ctx.OutboxEmails`). The source is the first step, so it stands alone on the first line.
@@ -389,17 +389,15 @@ Less common but still clear: `pwdHasher`, `tran` (`IDbContextTransaction`).
 
 ### Lambda parameter names
 
-The method that takes the lambda already says what its parameter is. `AddOpenTelemetry(x => …)` tells the reader that `x` is the OpenTelemetry builder. So keep lambda parameter names short. This rule overrides *Use descriptive names, even when they get long* in `general.md`.
+The method that takes the lambda already says what its parameter is. `AddOpenTelemetry(x => …)` tells the reader that `x` is the OpenTelemetry builder. So keep lambda parameter names short, and never spell out a name that the call already makes clear.
 
 Apply these rules in order:
 
 1. A parameter of a type from *Fixed names for common types* takes its fixed name: `svc`, `ex`, `ct`, `ctx`.
 2. Use `x` for any other parameter of a single-parameter lambda. This applies on one line or many, with or without braces.
-3. When `x` is taken by an outer lambda, use the shortest name that still tells what the parameter is: `o` for options, `cfg` for configuration, `b` for a builder. Never shadow `x`.
+3. When `x` is taken by an outer lambda, use the shortest name that still tells what the parameter is: `o` for options, `cfg` for configuration, `b` for a builder. Never shadow `x`, and do not use these names while `x` is free.
 4. When several similar things are in scope, add a short prefix: `emailCfg` and `rmqCfg`, `emailOpt` and `rmqOpt`. Do not number them (`cfg2`).
 5. In a lambda with two or more parameters, apply rule 1, then give each other parameter a short name for its role: `(svc, o)`, `(ctx, next)`, `(key, value)`, `(a, b)` in a comparer.
-
-Never spell out a name that the call already makes clear. In `svc.ConfigureRabbitMq(x => …)`, write `x`, not `rabbitMqConfiguration`. Do not use `o`, `cfg` or `b` while `x` is free.
 
 ```csharp
 // write
@@ -431,7 +429,7 @@ svc.AddDbContext<AppDbContext>((serviceProvider, options) => options.UseNpgsql(s
 policy.Handle<HttpRequestException>(x => x.StatusCode is HttpStatusCode.ServiceUnavailable);
 ```
 
-Why: a lambda parameter lives only a few lines, and the call around it gives its meaning. A repeated long name only adds noise. A fixed name such as `ex` stays, because every C# reader expects it, as in `catch (Exception ex)`.
+Why: a lambda parameter lives only a few lines, so a repeated long name only adds noise. A fixed name such as `ex` stays, because every C# reader expects it, as in `catch (Exception ex)`.
 
 ## Constructors
 
@@ -497,7 +495,7 @@ Why: a name helps only when it tells the reader something that the call does not
 
 ### Argument lists: one line, or one argument per line
 
-Keep the arguments of a call or a `new` on one line when the call fits within the line length limit. The limit is `max_line_length` in the repo's `.editorconfig`. When that is `off` or not set, use 120.
+Keep the arguments of a call or a `new` on one line when the call fits within the line length limit.
 
 Put one argument per line when:
 - three or more of the arguments are named, even if the call fits on one line
@@ -540,11 +538,12 @@ Why: named arguments read as a list of names and values, as the members of an in
 
 When a condition or method chain wraps, start each continuation line with its operator (`&&`, `||`, `??`, `.Call()`).
 
-This includes the `=>` of an expression-bodied member: when the body doesn't fit on the signature line, start the body line with `=>`, one level deeper. A lambda's `=>` stays after its parameter (`x =>`), because the parameter is short and the arrow belongs to it. A collection expression with one element per line also keeps its `=>` on the signature line, followed by the `[` (see *Collection expressions: one element per line in a field or property*).
+This includes the `=>` of an expression-bodied member: when the body doesn't fit on the signature line, start the body line with `=>`, one level deeper. A lambda's `=>` stays after its parameter (`x =>`), because the parameter is short and the arrow belongs to it.
 
-A body that is one `new` expression with an initializer also keeps its `=>` on the signature line, when `=> new()` or `=> new Type(…)` fits there. The `{` starts the next line, at the indent of the member.
-
-A body that is one call or one `new` with its arguments one per line also keeps its `=>` on the signature line, when `=> Call(` or `=> new(` fits there. The arguments go one level deeper than the member, and the `)` stays on the line of the last argument. It does not apply to a chain. When the arguments stay on one line, the body still starts with `=>` on its own line. When `=> Call(` does not fit on the signature line, start the next line with `=> Call(`, and put the arguments one level deeper than that line.
+Three kinds of body keep the `=>` on the signature line:
+- A collection expression with one element per line. The `[` follows the `=>` (see *Collection expressions: one element per line in a field or property*).
+- One `new` expression with an initializer, when `=> new()` or `=> new Type(…)` fits there. The `{` starts the next line, at the indent of the member.
+- One call or one `new` with its arguments one per line, when `=> Call(` or `=> new(` fits there. The arguments go one level deeper than the member, and the `)` stays on the line of the last argument. When `=> Call(` does not fit on the signature line, start the next line with `=> Call(`, and put the arguments one level deeper than that line. This does not cover a chain, or a call whose arguments stay on one line: those bodies start with `=>` on their own line.
 
 ```csharp
 // write
@@ -552,11 +551,11 @@ public static Activity? StartActivity(string name, ActivityKind kind = ActivityK
     => ActivitySource.StartActivity(name, kind);
 public static bool CanDownload(StoredFile file, IReadOnlyCollection<int> sharedFileIds)
     => file.IsPublic || sharedFileIds.Contains(file.Id);
-private static GetUserDto ToDto(User user) => new()
+private static SmtpOptions NewSmtpOptions(string host) => new()
 {
-    Id = user.Id,
-    Name = user.Name,
-    Email = user.Email,
+    Host = host,
+    Port = 2525,
+    From = "noreply@example.com",
 };
 private static UserClaims NewClaims(string? hostedDomain) => new(
     Email: "alice@example.com",
@@ -575,12 +574,12 @@ public Task<InvitationResult> SendInvitationEmail(Organization organization, Use
         body: templates.RenderInvitation(organization.Name, inviter.Name));   // `=> invitationEmailSender.Send(` does not fit on the signature line
 
 // not
-private static GetUserDto ToDto(User user)
+private static SmtpOptions NewSmtpOptions(string host)
     => new()
     {
-        Id = user.Id,
-        Name = user.Name,
-        Email = user.Email,
+        Host = host,
+        Port = 2525,
+        From = "noreply@example.com",
     };
 private static UserClaims NewClaims(string? hostedDomain)
     => new(
@@ -595,4 +594,4 @@ public static bool CanDownload(StoredFile file, IReadOnlyCollection<int> sharedF
     sharedFileIds.Contains(file.Id);   // the left edge shows only this line, which reads as the whole body
 ```
 
-Why: the start of each line shows its role. A leading `=>` shows where the body begins, as a leading `&&` or `.` shows that the line continues. An operator at the end of a line is easy to miss, and then part of the condition goes unread (`file.IsPublic ||` above). An initializer does not need the leading `=>`: its `{` on the left edge shows where the body begins, as in a block body. A wrapped argument list does not need it either: a line that ends with `(` cannot be read as complete, and the indented arguments below it show the body.
+Why: the start of each line shows its role. A leading `=>` shows where the body begins, as a leading `&&` or `.` shows that the line continues. An operator at the end of a line is easy to miss, and then part of the condition goes unread (`file.IsPublic ||` above). An initializer or a wrapped argument list does not need the leading `=>`: a `{` on the left edge, or a line that ends with `(`, already shows that the body follows.

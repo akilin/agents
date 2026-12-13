@@ -55,7 +55,7 @@ public string Email { get; private set; } = null!;   // silences the warning ins
 
 ### Entity type configurations: name the builder after the entity
 
-In `IEntityTypeConfiguration<T>.Configure`, name the `EntityTypeBuilder<T>` parameter after the entity, in camelCase. Keep a short entity name as it is: `user`, `order`. Abbreviate a long one, but only so far that a reader can still expand each part without stopping to think: `pwdResReq` for `PasswordResetRequest`, `notifSetting` for `NotificationSetting`. This rule overrides *Use descriptive names, even when they get long* in `general.md`.
+In `IEntityTypeConfiguration<T>.Configure`, name the `EntityTypeBuilder<T>` parameter after the entity, in camelCase. Keep a short entity name as it is: `user`, `order`. Abbreviate a long one, but only so far that a reader can still expand each part without stopping to think: `pwdResReq` for `PasswordResetRequest`, `notifSetting` for `NotificationSetting`.
 
 ```csharp
 // write
@@ -80,12 +80,10 @@ public void Configure(EntityTypeBuilder<User> builder)
 public void Configure(EntityTypeBuilder<PasswordResetRequest> passwordResetRequest)
 {
     passwordResetRequest.HasKey(x => x.Token);
-    passwordResetRequest.Property(x => x.Token).HasMaxLength(TokenLength);
-    passwordResetRequest.HasIndex(x => x.ExpiresAt);
 }
 ```
 
-Why: every call reads as a sentence about the entity (`user.HasIndex`). The type in the signature already spells out the entity, and the body is only a list of calls on the builder. The body should focus on the methods called, so a long parameter name repeated on every line only adds noise.
+Why: every call reads as a sentence about the entity (`user.HasIndex`). The type in the signature already spells out the entity, so a long parameter name repeated on every line only adds noise.
 
 ## Queries
 

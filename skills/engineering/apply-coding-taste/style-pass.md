@@ -37,10 +37,7 @@ Apply every rule from the selected style files to the scope. Where the rules all
 
 ### 3. Format again
 
-Run `format.sh` again. The first run left the code clean, so anything it does now comes from your style edits and means a style rule conflicts with the repo's tooling. It is a **conflict** if the run:
-
-- changes anything at all, whitespace included; or
-- exits non-zero.
+Run `format.sh` again. The first run left the code clean, so anything it does now comes from your style edits and means a style rule conflicts with the repo's tooling. It is a **conflict** if the run changes anything at all, whitespace included, or exits non-zero.
 
 On a conflict, stop and leave the working tree as it is. Don't try to resolve it; a human decides whether the rule or the tooling changes. Report it as described below.
 

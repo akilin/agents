@@ -29,7 +29,7 @@ where c.id in (
 )
 ```
 
-Why: easier to read one at a time, instead of having to parse entire query at once. Easier to debug, as you can easily isolate and run only parts of it. The names say what each step yields without reading its body, and snake_case matches the surrounding table and column names.
+Why: the reader takes in one step at a time, and can run one CTE alone to debug it. The names say what each step yields without reading its body, and snake_case matches the surrounding table and column names.
 
 ### Values go in parameters; interpolate only constants
 
