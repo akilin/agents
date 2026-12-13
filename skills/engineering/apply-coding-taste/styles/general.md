@@ -40,6 +40,8 @@ Some prefixes carry fixed meanings:
 - `GetRequired…` fetches something and throws if it's missing.
 - `Is` / `Has` / `Can` start booleans.
 
+Exception: keep the name `ok` for the success flag of a request (an HTTP call, or a call that wraps one), when that call sets it in the same statement. The call says what succeeded, and a longer name would be a guess.
+
 ## Prefer positive conditions over negated ones
 
 Every negation adds a mental step, and in a condition with several terms they compound. When a condition can be written either way, state what is true, and name boolean members positively.
@@ -54,7 +56,9 @@ if (!string.IsNullOrWhiteSpace(name)) ...
 if (!user.IsDisabled) ...
 ```
 
-Keep a negation when it's the most natural phrasing, such as a guard that throws (`if (!user.CanEdit(doc)) throw ...;`) or a guard on a `Try…` call (`if (!cache.TryGetValue(key, out var entry)) return null;`). `is not null` and `is not X` read fine: the negation is a word right next to what it negates.
+Keep a negation in a guard, where it keeps the main path flat: a guard that throws (`if (!user.CanEdit(doc)) throw ...;`) or a guard on a `Try…` call (`if (!cache.TryGetValue(key, out var entry)) return null;`), with the main path after it. `is not null` and `is not X` read fine there too: the negation is a word right next to what it negates.
+
+When exactly one statement follows the `if`, it is not a guard: there is no main path to keep flat. State the positive case first, as in `if (isCached) return cachedOrder;` followed by `return null;`.
 
 ## Name long conditions with locals
 

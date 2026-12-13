@@ -33,7 +33,7 @@ If you can't get it to exit 0, stop and report what is left. Don't apply any sty
 
 ### 2. Apply the style rules
 
-Apply every rule from the selected style files to the scope.
+Apply every rule from the selected style files to the scope. Where the rules allow more than one form, leave the form that is there. Leave comments where they are.
 
 ### 3. Format again
 
