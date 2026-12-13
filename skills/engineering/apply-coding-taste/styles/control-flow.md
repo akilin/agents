@@ -188,7 +188,10 @@ Use a ternary to pick one of two values, and only when the reader can take it in
 - **Short branches.** Each branch is a value or one call, with no side effects.
 - **No failure branch.** When one outcome is a failure, write it as an `if` guard.
 
-Exception: an expression-bodied member whose whole body is `condition ? value : throw …` keeps that form. It returns the value or throws, and a block body says nothing more.
+Exception: keep `condition ? value : throw …` where there is no block for a guard. There are two such places:
+
+- a field or property initializer
+- an expression-bodied member whose whole body is that ternary. It returns the value or throws, and a block body says nothing more.
 
 If it doesn't fit on one line, use three lines with `?` and `:` leading.
 

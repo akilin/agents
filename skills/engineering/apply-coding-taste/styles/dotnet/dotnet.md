@@ -38,10 +38,14 @@ This applies to every check on a value the code just got, not only a call to a r
 
 Exception: use a `throw` expression where there is no block for a guard. There are two such places:
 
-- an initializer
+- a field or property initializer, which is outside any method. A local variable declaration, `using var` included, is not covered: the method body has room for a guard.
 - an expression-bodied member whose whole body is `value ?? throw …` or `condition ? value : throw …`. Such a member returns the value or throws, so keep its expression body.
 
 ```csharp
+private readonly int _iterationCount = iterationCount > 0
+    ? iterationCount
+    : throw new UnreachableException("...");
+
 public int RequiredUserId => UserId ?? throw new UnreachableException("...");
 
 public static T ThrowIfInvalidEnum<T>(this T val, string field) where T : struct, Enum
