@@ -128,6 +128,7 @@ Use braces for everything else:
 Only these wrap without braces:
 - a predicate with three or more conditions: one condition per line
 - a body that is one `new` expression with an initializer, such as a projection or a factory callback: `new Type` stays on the line of its `=>`, and the initializer goes one member per line. Wrap it when it sets three or more members, or when it would go past the line length limit on one line.
+- a body that is one call or one `new` with its arguments one per line: the call stays on the line of its `=>`, and the arguments go one level deeper
 - the body of an EF query lambda, which can't have braces
 
 ```csharp
@@ -142,6 +143,11 @@ Only these wrap without braces:
     Name = x.Name,
     Email = x.Email,
 })
+
+.Select(x => new UserDto(
+    Id: x.Id,
+    Name: x.Name,
+    Email: x.Email))
 
 .WithTracing(x =>
 {
@@ -189,6 +195,7 @@ Split the chain when it:
 - has three or more calls and is not a validation chain
 - registers services on `IServiceCollection` (services, options, health checks, authentication), from two calls
 - configures a builder, from two calls: an options builder (`DbContextOptionsBuilder`) or an object the chain creates with `new` (`new LoggerConfiguration()`)
+- has two or more calls, and one of them takes more than one line: wrapped arguments, an initializer, or a lambda with braces
 
 A chain that would go past the line length limit also splits, whatever its kind, validation chains and two-call chains included. The limit is `max_line_length` in the repo's `.editorconfig`. When that is `off` or not set, use 120.
 
@@ -218,6 +225,17 @@ svc.AddHealthChecks()
     .AddNpgSql(connectionString);
 options.UseNpgsql(connectionString)
     .UseSnakeCaseNamingConvention();
+var userDtos = users
+    .Select(x => new UserDto(
+        Id: x.Id,
+        Name: x.Name,
+        Email: x.Email))
+    .ToList();   // two calls, split because one of them takes more than one line
+userRepoMock.Setup(x => x.GetUser(userId))
+    .ReturnsAsync(new User(
+        Id: userId,
+        Name: "Alice",
+        Email: "alice@example.com"));
 
 // not
 var activeNames = users.Where(x => x.IsActive).Select(x => x.Name).ToList();
@@ -230,6 +248,14 @@ Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(cfg)
     .Enrich.WithProperty("app", appName)
     .CreateLogger();
 svc.AddHealthChecks().AddNpgSql(connectionString);
+var userDtos = users.Select(x => new UserDto(
+    Id: x.Id,
+    Name: x.Name,
+    Email: x.Email)).ToList();   // `.ToList()` is at the end of an argument line, where it is easy to miss
+userRepoMock.Setup(x => x.GetUser(userId)).ReturnsAsync(new User(
+    Id: userId,
+    Name: "Alice",
+    Email: "alice@example.com"));
 ```
 
 Why: each line of a split chain is one step, so the left edge reads as a list: take the outbox emails, order them, pick the first match. A source or a `new` expression that shares its line with the first call hides that call.
@@ -445,7 +471,7 @@ Why: a tuple assignment marks a plain copy at a glance, so any other statement s
 
 ### Named arguments for unclear arguments
 
-Name an argument only when the call does not show what the argument means. This is usually a `bool`, `null` or a bare literal, or one argument in a long list of same-typed parameters. A long list goes one argument per line.
+Name an argument only when the call does not show what the argument means. This is usually a `bool`, `null` or a bare literal, or one argument in a long list of same-typed parameters.
 
 Do not name an argument when the method name makes its meaning obvious, or when the method is common and well known. This applies to literals too.
 
@@ -469,6 +495,47 @@ new string(c: ' ', count: 5);
 
 Why: a name helps only when it tells the reader something that the call does not already say. On a well-known method it is noise.
 
+### Argument lists: one line, or one argument per line
+
+Keep the arguments of a call or a `new` on one line when the call fits within the line length limit. The limit is `max_line_length` in the repo's `.editorconfig`. When that is `off` or not set, use 120.
+
+Put one argument per line when:
+- three or more of the arguments are named, even if the call fits on one line
+- the call does not fit on one line
+
+Positional arguments wrap only for the second reason. Their number does not matter.
+
+In a wrapped list, each argument gets its own line, one level deeper than the call. This includes a positional argument that comes before the named ones. The `)` stays on the line of the last argument.
+
+```csharp
+// write
+await emailSvc.Send(
+    to: user.Email,
+    subject: welcomeSubject,
+    body: welcomeBody);
+await emailSvc.SendFromTemplate(
+    user,
+    template: welcomeTemplate,
+    locale: user.Locale,
+    trackOpens: false);   // three named arguments: the positional one gets its own line too
+cfg.AddJsonFile(path, optional: true, reloadOnChange: false);   // two named arguments
+var distance = Geo.Distance(from.Latitude, from.Longitude, to.Latitude, to.Longitude);   // positional, and it fits
+
+// not
+await emailSvc.Send(to: user.Email, subject: welcomeSubject, body: welcomeBody);
+await emailSvc.SendFromTemplate(user,
+    template: welcomeTemplate,
+    locale: user.Locale,
+    trackOpens: false);
+var distance = Geo.Distance(
+    from.Latitude,
+    from.Longitude,
+    to.Latitude,
+    to.Longitude);   // fits on one line
+```
+
+Why: named arguments read as a list of names and values, as the members of an initializer do. One per line puts each name on the left edge. Positional arguments have no names to find, so a short list reads faster on one line.
+
 ### Line breaks: start the continuation with the operator
 
 When a condition or method chain wraps, start each continuation line with its operator (`&&`, `||`, `??`, `.Call()`).
@@ -476,6 +543,8 @@ When a condition or method chain wraps, start each continuation line with its op
 This includes the `=>` of an expression-bodied member: when the body doesn't fit on the signature line, start the body line with `=>`, one level deeper. A lambda's `=>` stays after its parameter (`x =>`), because the parameter is short and the arrow belongs to it. A collection expression with one element per line also keeps its `=>` on the signature line, followed by the `[` (see *Collection expressions: one element per line in a field or property*).
 
 A body that is one `new` expression with an initializer also keeps its `=>` on the signature line, when `=> new()` or `=> new Type(…)` fits there. The `{` starts the next line, at the indent of the member.
+
+A body that is one call or one `new` with its arguments one per line also keeps its `=>` on the signature line, when `=> Call(` or `=> new(` fits there. The arguments go one level deeper than the member, and the `)` stays on the line of the last argument. It does not apply to a chain. When the arguments stay on one line, the body still starts with `=>` on its own line. When `=> Call(` does not fit on the signature line, start the next line with `=> Call(`, and put the arguments one level deeper than that line.
 
 ```csharp
 // write
@@ -489,6 +558,21 @@ private static GetUserDto ToDto(User user) => new()
     Name = user.Name,
     Email = user.Email,
 };
+private static UserClaims NewClaims(string? hostedDomain) => new(
+    Email: "alice@example.com",
+    GivenName: "Alice",
+    FamilyName: "Smith",
+    EmailVerified: true,
+    HostedDomain: hostedDomain);
+public Task SendPasswordResetEmail(User user, string resetLink) => emailSvc.Send(
+    to: user.Email,
+    subject: passwordResetSubject,
+    body: templates.RenderPasswordReset(user.Name, resetLink));
+public Task<InvitationResult> SendInvitationEmail(Organization organization, User invitedUser, User inviter)
+    => invitationEmailSender.Send(
+        to: invitedUser.Email,
+        subject: invitationSubject,
+        body: templates.RenderInvitation(organization.Name, inviter.Name));   // `=> invitationEmailSender.Send(` does not fit on the signature line
 
 // not
 private static GetUserDto ToDto(User user)
@@ -498,10 +582,17 @@ private static GetUserDto ToDto(User user)
         Name = user.Name,
         Email = user.Email,
     };
+private static UserClaims NewClaims(string? hostedDomain)
+    => new(
+        Email: "alice@example.com",
+        GivenName: "Alice",
+        FamilyName: "Smith",
+        EmailVerified: true,
+        HostedDomain: hostedDomain);
 public static Activity? StartActivity(string name, ActivityKind kind = ActivityKind.Internal) =>
     ActivitySource.StartActivity(name, kind);
 public static bool CanDownload(StoredFile file, IReadOnlyCollection<int> sharedFileIds) => file.IsPublic ||
     sharedFileIds.Contains(file.Id);   // the left edge shows only this line, which reads as the whole body
 ```
 
-Why: the start of each line shows its role. A leading `=>` shows where the body begins, as a leading `&&` or `.` shows that the line continues. An operator at the end of a line is easy to miss, and then part of the condition goes unread (`file.IsPublic ||` above). An initializer does not need the leading `=>`: its `{` on the left edge shows where the body begins, as in a block body.
+Why: the start of each line shows its role. A leading `=>` shows where the body begins, as a leading `&&` or `.` shows that the line continues. An operator at the end of a line is easy to miss, and then part of the condition goes unread (`file.IsPublic ||` above). An initializer does not need the leading `=>`: its `{` on the left edge shows where the body begins, as in a block body. A wrapped argument list does not need it either: a line that ends with `(` cannot be read as complete, and the indented arguments below it show the body.
