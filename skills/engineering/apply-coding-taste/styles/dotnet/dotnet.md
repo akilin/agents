@@ -223,7 +223,7 @@ A split chain has one step per line. What goes on the first line depends on how 
 - A `new` expression. The new object is the first step, so it stands alone on the first line.
 - Any other chain (`svc.…`, `options.…`, a lambda parameter, `act.Should()`): the first call stays on the receiver's line.
 
-Start each later call on a new line, one level deeper. A property that leads to a call stays on that call's line: `.ReadFrom.Configuration(cfg)`.
+Start each later call on a new line, one level deeper. When the first line opens a lambda with braces, the later calls are not deeper: each dot aligns with the `})`. A property that leads to a call stays on that call's line: `.ReadFrom.Configuration(cfg)`.
 
 ```csharp
 // write
@@ -244,6 +244,12 @@ svc.AddHealthChecks()
     .AddNpgSql(connectionString);
 options.UseNpgsql(connectionString)
     .UseSnakeCaseNamingConvention();
+svc.AddHttpClient<PaymentClient>(x =>
+{
+    x.BaseAddress = paymentsUrl;
+    x.Timeout = PaymentTimeout;
+})
+.AddStandardResilienceHandler();   // the first line opens a lambda with braces, so the dot aligns with the `})`
 var userDtos = users
     .Select(x => new UserDto(
         Id: x.Id,
@@ -535,7 +541,7 @@ This rule does not decide two things. A call whose only argument is a lambda fol
 
 **An argument that takes more than one line.** Handle it first:
 
-- A lambda with braces. Its parameters stay on the line of the call (`Call(first, x =>`), the braces go at the indent of the statement, and a later argument follows the `}` (`}, ct);`). Break before the lambda, one level deeper, only when an earlier argument is also a lambda, or when the first line does not fit within the line length limit.
+- A lambda with braces. Its parameters stay on the line of the call (`Call(first, x =>`). The braces align with the start of the line that opens the lambda, with no extra indent when a call is chained after the lambda. A later argument follows the `}` (`}, ct);`). Break before the lambda, one level deeper, only when an earlier argument is also a lambda, or when the first line does not fit within the line length limit.
 - A `new` with an initializer that takes more than one line, in a call with other arguments. Give it a local first. Where a statement can't go (an EF query lambda, a field initializer, a `: base(…)` call, an attribute), put one argument per line. When it is the only argument, it stays in the call: `Call(new Type` and then the initializer.
 
 **Whether to split.** The length is the length of the line with the whole call on one line. When the call is the body of an expression-bodied member and does not fit on the signature line, that line starts with `=>`. The limit is the line length limit. Use the first row that matches:
