@@ -8,6 +8,8 @@ Implement the work described by the user in the spec or tickets.
 
 If the user passes a ticket reference, fetch it (and its spec, if any) from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
 
+If the current branch is the repo's default branch, create a new branch for the work before the first change. Otherwise, stay on the current branch.
+
 Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
 When the work is done (`<start>` is the last commit before your work):
