@@ -86,7 +86,7 @@ Bad config must stop the app at startup with a non-zero exit, never show up firs
 - Object store: throw if the bucket doesn't exist. Don't create it.
 - SMTP: connect and authenticate.
 
-Retry connectivity failures a bounded number of times. Fail at once on what retrying can't fix (bad credentials, missing bucket). Log each check so the log shows which one failed. Resolve here any singleton whose factory connects; otherwise the first request does the connecting. `Main` logs the exception as fatal and returns `1`.
+Retry connectivity failures a bounded number of times. Fail at once on what retrying can't fix (bad credentials, missing bucket). Log each check so the log shows which one failed. The last step builds each service whose constructor or factory can fail (see the next practice). `Main` logs the exception as fatal and returns `1`.
 
 ```csharp
 // write
@@ -97,6 +97,7 @@ internal sealed class StartupTasks(IServiceProvider svc) : IHostedLifecycleServi
         await ConnectAndMigrateDatabase(svc, ct);
         await EnsureBucketExists(svc, ct);
         await EnsureSmtpLoginWorks(svc, ct);
+        BuildServicesThatCanFail(svc);
     }
     // other lifecycle methods return Task.CompletedTask
 }
@@ -109,3 +110,53 @@ await EnsureBucketExists(app.Services, CancellationToken.None);
 Why:
 - A deploy with bad config crash-loops where everyone can see it, and the old instance keeps serving.
 - Tests and tooling that run without infra skip the checks by not registering the service.
+
+### Fail fast: before the first request, not on it
+
+A failure that does not depend on the request must stop the app at startup. Examples: a missing or bad config value, a dependency that can't be reached, a missing file, a malformed resource. It must never show up first as a failed request.
+
+Code runs at startup only if startup calls it. The container builds a service when something first resolves it, whatever its lifetime. So work in a constructor, a factory, a `Lazy<T>` or a static initializer waits for the first request that needs it.
+
+When work that can fail waits for a request but does not need one, move it to startup. Where it goes depends on what can fail:
+
+- **A config value**: an options class with a validator, validated on start (see "Options class plus validator, validated on start"). This covers every read and every check of a config value: a `cfg["…"]` lookup in a constructor or a method, a null check on a value, a parse of a value into a `Uri`, a `TimeSpan` or an enum. The validator does the check, and the service reads the value from `IOptions<T>` without a check.
+- **An external dependency**: a check in `StartupTasks` (see "Verify every dependency before serving traffic").
+- **Any other work**, such as a file read or a lookup table built from a resource: keep the work in the constructor or factory of the service, and make `StartupTasks` build the service. One method there, `BuildServicesThatCanFail`, resolves each such service. It resolves a scoped service in a scope. It runs after the dependency checks, so a constructor can use the database.
+
+Building the service must run the work. If the work sits in a `Lazy<T>` or a static initializer of the service, make it eager first.
+
+Don't add such work to the registration code. That code runs before `Build()`, so it runs before options validation. A `WebApplicationFactory` test also applies its config overrides inside `Build()`, so the work never sees them. Work that is already in the registration code can stay when it reads no config value, or when no test needs to override the value it reads.
+
+Never go the other way: no edit moves work that can fail from startup code into code that runs on a request. A shorter registration is not worth a later failure.
+
+```csharp
+// write: the constructor reads the file, and StartupTasks builds the hasher before any request or worker
+svc.AddSingleton<PasswordHasher>();
+
+private static void BuildServicesThatCanFail(IServiceProvider svc)   // in StartupTasks, called last in StartingAsync
+{
+    svc.GetRequiredService<PasswordHasher>();
+
+    using var scope = svc.CreateScope();
+    scope.ServiceProvider.GetRequiredService<ReportRenderer>();
+}
+
+// leave: it already fails at startup, and it reads no config value
+var weakPasswords = File.ReadAllLines("weak-passwords.txt");
+svc.AddSingleton(new PasswordHasher(weakPasswords));
+
+// not: the constructor reads the file, and nothing builds the hasher until the first login
+svc.AddSingleton<PasswordHasher>();
+
+// not: a bad `payments:baseUrl` fails the first payment, not the startup
+internal sealed class PaymentClient(IConfiguration cfg)
+{
+    private readonly Uri _baseUrl = new(cfg["payments:baseUrl"] ?? throw new InvalidOperationException("payments:baseUrl is not configured."));
+}
+```
+
+Why:
+- A bad config value, a missing file and a malformed resource are all a broken deploy. Each must stop the deploy, not fail for the first user.
+- `StartingAsync` runs after options validation and before Kestrel or any worker starts, so one method covers every lifetime with no rule about registration order.
+- The method is one list of all that the app builds at startup.
+- Unit tests pass both ways, so they don't show where a late failure hides.

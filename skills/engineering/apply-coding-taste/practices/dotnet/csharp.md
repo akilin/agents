@@ -36,6 +36,36 @@ Why:
 - Searching for `UnreachableException` finds every invariant the code relies on.
 - The message says which invariant broke without a debugger.
 
+## Fail fast
+
+### Fail at startup, not on first use
+
+Make every failure show up as early as the code can detect it. A failure that does not depend on the input must stop the program at startup. Examples: a missing file, a malformed resource, a bad config value.
+
+Look for work that can fail and that runs late:
+
+- a `Lazy<T>` or a static initializer
+- a field that loads on the first call
+- the constructor of an object that is built on demand
+- a check inside a method, on a value that was known at startup
+
+When startup has all that the work needs, move the work there. Load and validate eagerly, then pass the result to the type that needs it. Leave late only what startup can't know, such as a check on the input.
+
+Never go the other way: no edit moves a failure from startup to first use.
+
+```csharp
+// write: a missing file stops startup
+var weakPasswords = File.ReadAllLines("weak-passwords.txt");
+var hasher = new PasswordHasher(weakPasswords);
+
+// not: a missing file fails the first call that hashes a password
+private readonly Lazy<string[]> _weakPasswords = new(() => File.ReadAllLines("weak-passwords.txt"));
+```
+
+In ASP.NET, "at startup" means before the first request. See "Fail fast: before the first request, not on it" in [aspnet.md](aspnet.md).
+
+Why: a failure at startup stops a broken deploy. A failure on first use reaches a user.
+
 ## Entities
 
 ### Rich entities, built from the input DTO
