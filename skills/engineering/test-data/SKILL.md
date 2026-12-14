@@ -1,6 +1,6 @@
 ---
 name: test-data
-description: Rules for the values used in tests. Distinctive non-default values, the names and emails of people, and where an expected value comes from: a test input, a literal or production code. Use when writing or reviewing tests in any language, or when another skill needs the test data rules.
+description: "Rules for the values used in tests. Distinctive non-default values, the names and emails of people, and where an expected value comes from: a test input, a literal or production code. Use when writing or reviewing tests in any language, or when another skill needs the test data rules."
 ---
 
 # Test data
