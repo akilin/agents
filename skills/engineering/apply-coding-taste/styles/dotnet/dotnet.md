@@ -128,7 +128,7 @@ Use braces for everything else:
 Only these wrap without braces:
 - a predicate with three or more conditions: one condition per line
 - a body that is one `new` expression with an initializer, such as a projection or a factory callback: `new Type` stays on the line of its `=>`, and the initializer goes one member per line. Wrap it when it sets three or more members, or when it would go past the line length limit on one line.
-- a body that is one call or one `new` with split arguments: the call stays on the line of its `=>`, and it splits as *Argument lists: break where the sentence breaks* says
+- a body that is one call or one `new` with split arguments: the call stays on the line of its `=>`, and it splits as *Argument lists: break where the sentence breaks* says. When that rule asks for a local, the lambda gets braces.
 - the body of an EF query lambda, which can't have braces
 
 ```csharp
@@ -543,12 +543,18 @@ This rule does not decide two things, and the 15 characters in the first table d
 
 Continuation lines go one level deeper than the call. The `)` stays on the line of the last argument. Split only the outermost call: a call inside it stays on one line, unless a row above says otherwise.
 
-**A lambda that leaves the line of the call.** The last argument is a lambda with one expression, and the call must split. Look at the call in the lambda:
+**A lambda that leaves the line of the call.** The last argument is a lambda with one expression, and the call must split.
 
-- It has an argument that is not a plain name (`userId`, `order.Id`) or a literal: a built string, a `new`, another call. Give the lambda braces, and give each of these arguments a local inside the lambda. Never move them out of the lambda, because a lambda can run later and more than one time. The lambda now has braces, so it starts on the line of the call.
+First look at the arguments before the lambda. Give a local to each one that is not a plain name (`userId`, `order.Id`) or a literal: a built string, a `new`, another call. The first line then holds only names, and each operation has its own line, in the order that it runs. If the call fits now, it stays on one line.
+
+If the call must still split, look at the call in the lambda:
+
+- It has an argument that is not a plain name or a literal. Give the lambda braces, and give each of these arguments a local inside the lambda. Never move them out of the lambda, because a lambda can run later and more than one time. The lambda now has braces, so it starts on the line of the call.
 - All its arguments are plain names or literals, or the body is a log call, or the lambda is an expression tree, such as an EF query. Break once, before the lambda.
 
-**A line that is still too long.** After the split, a line can still be more than 15 characters over the limit. Give the arguments that make it long a local each, before the statement. When the line is in a lambda, the locals go inside the lambda, and the lambda gets braces. Then use the tables again. A log call on one line and a lone long string stay as they are.
+**A line that is still too long.** After the split, a line can still be more than 15 characters over the limit. Give the arguments that make it long a local each. Then use the tables again. A log call on one line and a lone long string stay as they are.
+
+**Where a local goes.** A local that this rule asks for goes before the statement. When the statement is the body of a lambda, the local goes inside that lambda, and the lambda gets braces. An expression tree, such as an EF query lambda, can't hold a local, so the argument stays where it is.
 
 **A `#pragma` between the arguments.** When the call fits, join it, and put the directives around the statement. When the call splits, the `)` stays on the line of the last argument, before `#pragma warning restore`.
 
@@ -624,6 +630,15 @@ await retryPolicy.Execute(maxAttempts, x =>
     return paymentClient.PostAsJsonAsync(captureUrl, dto, ct);
 });
 
+// write: the argument before the lambda is a call, so it gets a local. In a lambda, the local goes inside the lambda
+var cacheKey = CacheKeys.ForTenant(tenant.Id, CacheRegions.RecentOrders);
+var recentOrders = await cache.GetOrCreate(cacheKey, x => orderRepo.LoadRecent(tenant.Id, x.PageSize, x.CancellationToken));
+svc.AddScoped(sp =>
+{
+    var paymentClient = sp.GetRequiredService<PaymentClient>();
+    return CircuitBreaker.Create(paymentClient, failureThreshold, breakDuration, x => metrics.RecordBreakerState(x));
+});
+
 // write: one line was still too long after the split, so its long arguments got locals. Now the call fits
 var range = DateRange.Between(period.Start.StartOfMonth(), period.End.EndOfMonth());
 var format = ExportFormat.For(tenant.Locale, tenant.Plan);
@@ -682,6 +697,8 @@ await storage.Upload(avatarPath, file.Stream, new UploadOptions
 }, ct);
 var signature = Convert.ToBase64String(
     HMACSHA256.HashData(signingKey, Encoding.UTF8.GetBytes($"{timestamp}.{requestBody}.{webhook.EndpointId}")));   // three calls deep
+svc.AddScoped(sp => CircuitBreaker.Create(sp.GetRequiredService<PaymentClient>(), failureThreshold, breakDuration,
+    x => metrics.RecordBreakerState(x)));   // `GetRequiredService` runs first, but it sits in the middle of the line
 await retryPolicy.Execute(maxAttempts,
     x => paymentClient.PostAsJsonAsync($"/payments/{payment.Id}/capture?attempt={x}", new CaptureDto(payment.Amount, idempotencyKey), ct));
 var dto = new CaptureDto(payment.Amount, idempotencyKey);   // outside the lambda: all the attempts now share one `dto`
