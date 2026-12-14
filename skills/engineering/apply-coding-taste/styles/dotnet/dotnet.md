@@ -151,7 +151,8 @@ Never give one simple expression braces and `return` only to make a line shorter
 .Select(x => new UserDto(
     Id: x.Id,
     Name: x.Name,
-    Email: x.Email))
+    Email: x.Email,
+    Role: x.Role))
 
 .WithTracing(x =>
 {
@@ -247,13 +248,15 @@ var userDtos = users
     .Select(x => new UserDto(
         Id: x.Id,
         Name: x.Name,
-        Email: x.Email))
+        Email: x.Email,
+        Role: x.Role))
     .ToList();   // two calls, split because one of them takes more than one line
 userRepoMock.Setup(x => x.GetUser(userId))
     .ReturnsAsync(new User(
         Id: userId,
         Name: "Alice",
-        Email: "alice@example.com"));
+        Email: "alice@example.com",
+        Role: Roles.Admin));
 
 // not
 var activeNames = users.Where(x => x.IsActive).Select(x => x.Name).ToList();
@@ -269,11 +272,13 @@ svc.AddHealthChecks().AddNpgSql(connectionString);
 var userDtos = users.Select(x => new UserDto(
     Id: x.Id,
     Name: x.Name,
-    Email: x.Email)).ToList();   // `.ToList()` is at the end of an argument line, where it is easy to miss
+    Email: x.Email,
+    Role: x.Role)).ToList();   // `.ToList()` is at the end of an argument line, where it is easy to miss
 userRepoMock.Setup(x => x.GetUser(userId)).ReturnsAsync(new User(
     Id: userId,
     Name: "Alice",
-    Email: "alice@example.com"));
+    Email: "alice@example.com",
+    Role: Roles.Admin));
 ```
 
 Why: each line of a split chain is one step, so the left edge reads as a list: take the outbox emails, order them, pick the first match. A source or a `new` expression that shares its line with the first call hides that call.
@@ -508,10 +513,7 @@ Do not name an argument when the method name makes its meaning obvious, or when 
 ```csharp
 // write
 cfg.AddJsonFile(path, optional: true, reloadOnChange: false);
-await emailSvc.Send(
-    to: user.Email,
-    subject: welcomeSubject,
-    body: welcomeBody);
+await emailSvc.Send(to: user.Email, subject: welcomeSubject, body: welcomeBody);
 Random.Shared.Next(1, 50);
 str.IndexOf("asd");
 new string(' ', 5);
@@ -529,24 +531,23 @@ Why: a name helps only when it tells the reader something that the call does not
 
 Split a call or a `new` only where a reader would pause. The first line reads as a statement, and the rest follows below it.
 
-This rule does not decide two things. A call whose only argument is a lambda follows *Lambda bodies*, also when the call does not fit within the line length limit. Whether a chain splits follows *Method chains*, and the 15 characters in the first table do not apply to that.
+This rule does not decide two things. A call whose only argument is a lambda follows *Lambda bodies*, also when the call does not fit within the line length limit. Whether a chain splits follows *Method chains*, and the 25 characters in the first table do not apply to that.
 
 **An argument that takes more than one line.** Handle it first:
 
 - A lambda with braces. Its parameters stay on the line of the call (`Call(first, x =>`), the braces go at the indent of the statement, and a later argument follows the `}` (`}, ct);`). Break before the lambda, one level deeper, only when an earlier argument is also a lambda, or when the first line does not fit within the line length limit.
 - A `new` with an initializer that takes more than one line, in a call with other arguments. Give it a local first. Where a statement can't go (an EF query lambda, a field initializer, a `: base(…)` call, an attribute), put one argument per line. When it is the only argument, it stays in the call: `Call(new Type` and then the initializer.
 
-**Whether to split.** The length is the length of the line with the whole call on one line. The limit is the line length limit. Use the first row that matches:
+**Whether to split.** The length is the length of the line with the whole call on one line. When the call is the body of an expression-bodied member and does not fit on the signature line, that line starts with `=>`. The limit is the line length limit. Use the first row that matches:
 
 | The call | Do |
 |---|---|
 | has four or more named arguments | split, even if it fits, and also when it is inside another call |
 | is a log call (`Log.…`, `Logger.…`) on one line | leave it, at any length, also when it is the body of a lambda |
-| is more than 15 characters over the limit | split |
+| is more than 25 characters over the limit | split |
 | has a lambda as its last argument, and the lambda is on its own line | leave it |
-| is over the limit | one line and the split form below are both fine, so leave the one that is there. Change any other split to the split form |
-| fits, and has three named arguments | one line and one argument per line are both fine, so leave the one that is there |
-| fits | one line. Join it if it is split |
+| is a log call that is split, and is over the limit | keep it split, in the split form below |
+| fits, or is up to 25 characters over the limit | one line. Join it if it is split |
 
 **Where to split.** Use the first row that matches:
 
@@ -563,14 +564,14 @@ Continuation lines go one level deeper than the call. The `)` stays on the line 
 
 **A lambda that leaves the line of the call.** The last argument is a lambda with one expression, and the call must split.
 
-First look at the arguments before the lambda. Give a local to each one that is not a plain name (`userId`, `order.Id`) or a literal: a built string, a `new`, another call. The first line then holds only names, and each operation has its own line, in the order that it runs. If the call fits now, it stays on one line.
+First look at the arguments before the lambda. Give a local to each one that is not a plain name (`userId`, `order.Id`) or a literal: a built string, a `new`, another call. The first line then holds only names, and each operation has its own line, in the order that it runs. If the first table now gives one line, the call goes on one line.
 
 If the call must still split, look at the call in the lambda:
 
 - It has an argument that is not a plain name or a literal. Give the lambda braces, and give each of these arguments a local inside the lambda. Never move them out of the lambda, because a lambda can run later and more than one time. The lambda now has braces, so it starts on the line of the call.
 - All its arguments are plain names or literals, or the body is a log call, or the lambda is an expression tree, such as an EF query. Break once, before the lambda.
 
-**A line that is still too long.** After the split, a line can still be more than 15 characters over the limit. Give the arguments that make it long a local each. Then use the tables again. A log call on one line and a lone long string stay as they are.
+**A line that is still too long.** After the split, a line can still be more than 25 characters over the limit. Give the arguments that make it long a local each. Then use the tables again. A log call on one line and a lone long string stay as they are.
 
 **Where a local goes.** A local that this rule asks for goes before the statement. When the statement is the body of a lambda, the local goes inside that lambda, and the lambda gets braces. An expression tree, such as an EF query lambda, can't hold a local, so the argument stays where it is.
 
@@ -585,13 +586,12 @@ await emailSvc.Send(
     subject: welcomeSubject,
     body: welcomeBody,
     replyTo: supportEmail);   // four named arguments
-await emailSvc.SendFromTemplate(
-    user,
-    template: welcomeTemplate,
-    locale: user.Locale,
-    trackOpens: false);   // three named arguments: one line is also fine, so leave the form that is there
+await emailSvc.SendFromTemplate(user, template: welcomeTemplate, locale: user.Locale, trackOpens: false);   // three named arguments, and it fits
 
-// write: 127 characters on one line, a little over the limit. Both forms are fine, so leave the one that is there
+// write: 134 characters on one line, up to 25 over the limit, so the call goes on one line
+var reservation = await roomCalendar.Reserve(meetingRoom.Id, new TimeSlot(meeting.StartsAt, meeting.EndsAt), meeting.Organizer.Email);
+
+// write: 127 characters on one line, so one line. The same call stays as it is when it already breaks before its last lambda
 scheduler.Every(outboxPollInterval, x => outbox.SendPendingEmails(x.TenantId, x.BatchSize, x.RetryLimit, x.CancellationToken));
 scheduler.Every(outboxPollInterval,
     x => outbox.SendPendingEmails(x.TenantId, x.BatchSize, x.RetryLimit, x.CancellationToken));
@@ -600,8 +600,8 @@ scheduler.Every(outboxPollInterval,
 Log.Warning(ex, "Payment {paymentId} for order {orderId} failed with provider code {providerCode} on attempt {attempt}",
     payment.Id, order.Id, providerCode, attempt);
 
-// write: the only argument is a call with plain arguments, so it goes on the next line as a whole
-var shippingCost = Math.Round(
+// write: 147 characters on one line, more than 25 over the limit. The only argument is a call with plain arguments, so it goes on the next line as a whole
+var estimatedShippingCost = Math.Round(
     ShippingRates.Calculate(parcel.WeightKg, parcel.VolumeLiters, origin.CountryCode, destination.CountryCode));
 
 // write: the only argument is a call with an argument that the reader must work out, so that argument gets a local
@@ -677,10 +677,15 @@ await storage.Upload(avatarPath, file.Stream, uploadOptions, ct);
 
 // not
 await emailSvc.Send(to: user.Email, subject: welcomeSubject, body: welcomeBody, replyTo: supportEmail);
-await emailSvc.SendFromTemplate(user,
+await emailSvc.SendFromTemplate(
+    user,
     template: welcomeTemplate,
     locale: user.Locale,
-    trackOpens: false);
+    trackOpens: false);   // three named arguments, and it fits on one line
+var reservation = await roomCalendar.Reserve(
+    meetingRoom.Id,
+    new TimeSlot(meeting.StartsAt, meeting.EndsAt),
+    meeting.Organizer.Email);   // 134 characters on one line, up to 25 over the limit, so it does not split
 var distance = Geo.Distance(
     from.Latitude,
     from.Longitude,
@@ -767,7 +772,8 @@ private static UserClaims NewClaims(string? hostedDomain) => new(
 public Task SendPasswordResetEmail(User user, string resetLink) => emailSvc.Send(
     to: user.Email,
     subject: passwordResetSubject,
-    body: templates.RenderPasswordReset(user.Name, resetLink));
+    body: templates.RenderPasswordReset(user.Name, resetLink),
+    replyTo: supportEmail);
 public Task<InvitationResult> SendInvitationEmail(Organization organization, User invitedUser, User inviter)
     => invitationEmailSender.Send(
         to: invitedUser.Email,
