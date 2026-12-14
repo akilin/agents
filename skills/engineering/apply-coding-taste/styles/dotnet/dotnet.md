@@ -131,6 +131,10 @@ Only these wrap without braces:
 - a body that is one call or one `new` with split arguments: the call stays on the line of its `=>`, and it splits as *Argument lists: break where the sentence breaks* says. When that rule asks for a local, the lambda gets braces.
 - the body of an EF query lambda, which can't have braces
 
+Never give one simple expression braces and `return` only to make a line shorter. A predicate with three or more conditions, a `new` with an initializer and a call or a `new` with split arguments wrap as the list above says. For any other simple expression in a lambda that is the only argument of a call, use the length of the line with the whole call on one line:
+- up to 15 characters over the line length limit: leave the call on one line
+- more than 15 characters over, and the body is a condition: move the condition to a method with a name that says what it means, and pass the method. An expression tree, such as an EF query lambda, can't take a method, because the method does not translate to SQL. Its condition wraps without braces.
+
 ```csharp
 // write
 .Where(x => x.IsActive
@@ -163,6 +167,15 @@ await ExecuteDbOperations(async ctx =>
     userExists.Should().BeFalse();
 });
 
+// write: 130 characters on one line, up to 15 over the limit, so the call stays on one line
+var firstOpenInvoice = invoices.Find(x => x.Status is InvoiceStatus.Sent or InvoiceStatus.PartiallyPaid or InvoiceStatus.Overdue);
+
+// write: with the condition in a lambda, the line had 150 characters, more than 15 over the limit. The condition got a method
+var parcelsToReturn = parcels.FindAll(IsUndeliverable);
+
+private static bool IsUndeliverable(Parcel parcel)
+    => parcel.Status is ParcelStatus.AddressNotFound or ParcelStatus.RefusedByRecipient or ParcelStatus.HeldAtCustoms;
+
 // not
 .Select(x =>
 {
@@ -173,6 +186,11 @@ await ExecuteDbOperations(async ctx =>
         Email = x.Email,
     };
 })   // braces and `return` around one `new` expression
+
+var firstOpenInvoice = invoices.Find(x =>
+{
+    return x.Status is InvoiceStatus.Sent or InvoiceStatus.PartiallyPaid or InvoiceStatus.Overdue;
+});   // braces and `return` around one condition, only to make the line shorter
 
 .WithTracing(x => x.AddSource(Telemetry.SourceName).AddOtlpExporter());
 .WithTracing(x => x
@@ -511,7 +529,7 @@ Why: a name helps only when it tells the reader something that the call does not
 
 Split a call or a `new` only where a reader would pause. The first line reads as a statement, and the rest follows below it.
 
-This rule does not decide two things, and the 15 characters in the first table do not apply to them. A call whose only argument is a lambda follows *Lambda bodies*: when the call does not fit within the line length limit, the body of the lambda takes more than one line, unless the body is a log call on one line. Whether a chain splits follows *Method chains*.
+This rule does not decide two things. A call whose only argument is a lambda follows *Lambda bodies*, also when the call does not fit within the line length limit. Whether a chain splits follows *Method chains*, and the 15 characters in the first table do not apply to that.
 
 **An argument that takes more than one line.** Handle it first:
 
