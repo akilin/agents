@@ -74,11 +74,12 @@ A feature's tests cover the logic that lives in the feature. Behavior that app-w
 - **Scenario**: starts with `when…` (state/condition) or `with…` (input). E.g. `when the server returns 409`, `with valid input`.
 - **Expected result**: observable behavior, using verbs like `shows…`, `hides…`, `disables…`, `navigates to…`, `returns…`, `throws…`.
 - **Never name implementation details**: no `calls the API`, `sets the state`, `renders UserList`.
+- **Describe the result in words; never quote message text**: `shows the email-taken error`, not `shows "Email is already taken"`. Only the assertion holds the text.
 - The file name names the subject. Don't wrap the whole file in a `describe`. Use `describe` only to group the tests of one user action when a component has several (`describe('delete', …)`), or of one function in a unit test file.
 
 ```ts
 test('with valid input, shows the created group', …)
-test('when the server returns 409, shows "Email is already taken"', …)
+test('when the server returns 409, shows the email-taken error', …)
 ```
 
 ### Test conventions
@@ -99,8 +100,7 @@ const user = { ...happyPathUser, name: '' };
 ```
 
 ## Assertions
-- Expected values must be literals, not recomputed with production logic. This includes visible text: write `'Email is already taken'` in the test, never import it from the app's message files or constants.
-- Reference test inputs directly (`happyPathUser.email`); use literals for values the code derives.
+- The `test-data` skill says where an expected value comes from: a test input (`happyPathUser.email`), a literal, or the app's code.
 - **Use the most specific assertion.**
   - ✅ `expect(saveButton).toBeDisabled()`, `expect(rows).toHaveLength(3)`
   - ❌ `expect(saveButton.disabled === true && rows.length === 3).toBe(true)`

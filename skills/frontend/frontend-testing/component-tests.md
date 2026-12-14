@@ -80,11 +80,11 @@ async function submitForm(input: CreateUserRequest) {
 test('with valid input, shows the created user', async () => {
   await submitForm(happyPathInput);
 
-  expect(await screen.findByRole('status')).toHaveTextContent('Alice Archer was created');
+  expect(await screen.findByRole('status')).toHaveTextContent(`${happyPathUser.name} was created`);
 });
 
 test.each(['   ', 'alice.example.com'])(
-  'with invalid email "%s", shows "Enter a valid email address"',
+  'with invalid email "%s", shows the invalid-email error',
   async (email) => {
     await submitForm({ ...happyPathInput, email });
 
@@ -92,14 +92,14 @@ test.each(['   ', 'alice.example.com'])(
   },
 );
 
-test('when the email is taken, shows "Email alice@example.com is already taken"', async () => {
+test('when the email is taken, shows the email-taken error', async () => {
   server.use(
     http.post('/api/users', () => HttpResponse.json({ code: 'users.email-taken' }, { status: 409 })),
   );
 
   await submitForm(happyPathInput);
 
-  expect(await screen.findByRole('alert')).toHaveTextContent('Email alice@example.com is already taken');
+  expect(await screen.findByRole('alert')).toHaveTextContent(`Email ${happyPathInput.email} is already taken`);
 });
 
 test('with spaces around the name, sends the trimmed name', async () => {

@@ -126,7 +126,7 @@ public class CreateUserTests : UserServiceTestBase
 
         await act.Should()
             .ThrowAsync<EmailTakenException>()
-            .WithMessage("Email alice@example.com is already taken.");
+            .WithMessage($"Email {HappyPathDto.Email} is already taken.");
     }
 
     [Fact]

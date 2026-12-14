@@ -74,8 +74,8 @@ e.g. `Services/UserServiceTests/CreateUserTests.cs` or `Entities/UserTests/UserC
 - **No `if`, loops, `switch`, or `try/catch`** in tests.
 
 ## Assertions
-- Expected values must be literals, not recomputed with production logic.
-- Reference test inputs directly (`dto.Email`); use literals for values the SUT derives.
+- The `test-data` skill says where an expected value comes from: a test input (`dto.Email`), a literal, or production code.
+- **An API test writes the route it calls in Act as a literal** (`"/api/users"`). Clients depend on the route, so a changed route must fail a test.
 - **Use the most specific assertion.**
   - ✅ `result.Should().Be(expected)`, `items.Should().ContainSingle()`
   - ❌ `(result.Status == OrderStatus.Cancelled && result.Lines.Count == 1).Should().BeTrue()`

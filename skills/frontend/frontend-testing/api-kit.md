@@ -11,12 +11,12 @@ This file says **what** to test at which level.
 - Do not test errors the component does not handle. They fall through to the policies in `api.ts`, which have their own tests.
 
 ```tsx
-test('when the email is taken, shows "Email alice@example.com is already taken"', async () => {
+test('when the email is taken, shows the email-taken error', async () => {
   server.use(http.post('/api/users', () => problem(409, errorCodes.users.emailTaken)));
 
   await submitForm(happyPathInput);
 
-  expect(await screen.findByRole('alert')).toHaveTextContent('Email alice@example.com is already taken');
+  expect(await screen.findByRole('alert')).toHaveTextContent(`Email ${happyPathInput.email} is already taken`);
 });
 ```
 

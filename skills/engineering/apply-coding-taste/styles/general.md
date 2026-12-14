@@ -36,6 +36,8 @@ if (existingUser is null && ...) ...
 if (ownerId is -1) ...
 ```
 
+In test code, a literal input or expected value stays inline: do not give it a named const. The test name and the assertion already say what each value means, and the reader must see the value without a jump to another line or file.
+
 Some prefixes carry fixed meanings:
 - `ThrowIf…` throws if the check fails, and returns the value so checks can chain.
 - `Ensure…` checks a rule and throws if it's broken; it returns nothing.
