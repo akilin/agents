@@ -299,7 +299,7 @@ Use a ternary to pick one of two values, and only when the reader can take it in
 - **No nothing branch in a `return` statement.** A result and nothing (`null`, `undefined`) are not the same kind of thing. Write `if (condition) return result;` and then `return null;`. This applies to `return` statements only: an assignment, an argument of a call, an expression body and JSX keep the ternary.
 - **No `throw` branch.** When one branch throws, write the failure as an `if` guard. In C#, *Failure checks* in `dotnet/dotnet.md` lists the two places that keep `condition ? value : throw …`.
 
-A ternary can sit directly in a `return` or as one argument of a call. If that statement does not fit on one line, give the ternary a local first.
+A ternary can sit directly in a `return` or as one argument of a call. If the ternary is an argument of a call and that statement does not fit on one line, give the ternary a local first. A ternary that is the whole returned value needs no local: write `return condition`, with `?` and `:` on the next two lines. When that `return` is the whole body of a member, the block body and an expression body are both fine, so leave the one that is there.
 
 If a ternary doesn't fit on one line, use three lines with `?` and `:` leading.
 
@@ -319,6 +319,11 @@ var nextUrl = order.IsPaid
     ? BuildReceiptUrl(order.Id, customer.Locale, includeTaxBreakdown)
     : BuildPaymentUrl(order.Id, customer.Locale, includeTaxBreakdown);
 return Redirect(nextUrl);
+
+// write: the ternary is the whole returned value, so it needs no local
+return subscription.IsActive
+    ? BuildRenewalNotice(subscription.Id, customer.Locale, includeInvoiceLink)
+    : BuildExpiryNotice(subscription.Id, customer.Locale, includeInvoiceLink);
 
 // write: both forms are allowed, so leave the one that is there
 return user is null ? TypedResults.NotFound() : TypedResults.Ok(user);
