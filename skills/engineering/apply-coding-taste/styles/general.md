@@ -36,7 +36,20 @@ if (existingUser is null && ...) ...
 if (ownerId is -1) ...
 ```
 
-In test code, a literal input or expected value stays inline: do not give it a named const. The test name and the assertion already say what each value means, and the reader must see the value without a jump to another line or file.
+This rule does not apply to test code (test projects, `*.test.*` and `*.spec.*` files). There, leave every literal where it is: input values, expected values, message text, URLs and boundary values. Never move one into a named const, and never replace one with a constant from production code.
+
+```csharp
+// leave as is
+var name = new string('a', 51);
+await act.Should().ThrowAsync<EmailTakenException>().WithMessage($"Email {dto.Email} is already taken.");
+
+// never
+const int TooLongNameLength = 51;
+var name = new string('a', Limits.MaxNameLength + 1);
+await act.Should().ThrowAsync<EmailTakenException>().WithMessage(ErrorMessages.EmailTaken(dto.Email));
+```
+
+Why: a test states the expected result a second time, independently of the code. A test that reads the constant the code reads compares the code with itself, so it stays green when the constant changes by mistake. An inline literal also lets the reader see the value without a jump to another line or file.
 
 Some prefixes carry fixed meanings:
 - `ThrowIf…` throws if the check fails, and returns the value so checks can chain.
