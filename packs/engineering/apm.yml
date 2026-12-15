@@ -1,6 +1,6 @@
 name: engineering
 version: 1.0.0
-description: Software engineering workflow skills, from design and specs to implementation and review, plus code comment, TDD, redesign, diff size and communication style rules. Includes the general pack.
+description: Software engineering workflow skills, from design and specs to implementation and review, plus code comment, TDD, redesign and diff size rules. Includes the general pack.
 dependencies:
   apm:
     - ../general
@@ -8,7 +8,6 @@ dependencies:
     - ../../instructions/engineering/tdd.instructions.md
     - ../../instructions/engineering/redesign-from-first-principles.instructions.md
     - ../../instructions/engineering/minimize-the-diff.instructions.md
-    - ../../instructions/engineering/communication-style.instructions.md
     - ../../skills/engineering/apply-coding-taste
     - ../../skills/engineering/code-review
     - ../../skills/engineering/codebase-design

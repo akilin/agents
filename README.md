@@ -14,9 +14,9 @@ version: 0.0.0
 targets: [claude, copilot]   # agents to deploy to; drop the one you don't use
 dependencies:
   apm:
-    # General skills: /grilling, /handoff, /ask-questions
+    # General skills: /grilling, /handoff, /ask-questions, plus a communication style rule
     - akilin/agents/packs/general
-    # Engineering workflow skills: specs, tickets, TDD, review and more, plus code comment, TDD, redesign, diff size and communication style rules. Includes the general pack
+    # Engineering workflow skills: specs, tickets, TDD, review and more, plus code comment, TDD, redesign and diff size rules. Includes the general pack
     - akilin/agents/packs/engineering
     # .NET conventions: 4 .NET instructions and a testing skill. Includes the engineering pack
     - akilin/agents/packs/dotnet
@@ -58,13 +58,14 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 
 ### general pack
 
-`akilin/agents/packs/general` installs all of the items below. Most if not all are adapted from [Matt Pocock's skills](#credits).
+`akilin/agents/packs/general` installs all of the items below. Most if not all of the skills are adapted from [Matt Pocock's skills](#credits).
 
 | Name | Type | What it does | Install path |
 |---|---|---|---|
 | `grilling` | skill | Run `/grilling <plan>` to be interviewed in rounds of questions, each with a recommended answer, until the plan or design holds up. The agent also reaches for it when you ask to be grilled. | `akilin/agents/skills/general/grilling` |
 | `handoff` | skill | Run `/handoff` to compact the current conversation into a handoff document for another agent to pick up. | `akilin/agents/skills/general/handoff` |
 | `ask-questions` | skill | Run `/ask-questions` when you come back to a session, to catch decisions, questions and approvals you missed. Asks in rounds, each question with its context and a recommended answer, until each has an answer. | `akilin/agents/skills/general/ask-questions` |
+| `communication-style` | instruction | Applies to `**` (every file). Responses in Simplified Technical English (ASD-STE100): active voice, one idea per sentence, common words. "-ing" verbs only for progress notes such as "Checking that it compiles", not to join clauses. Still says what is uncertain or not verified. | `akilin/agents/instructions/general/communication-style.instructions.md` |
 
 ### engineering pack
 
@@ -108,7 +109,6 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 | `tdd` | `**` (every file) | TDD by default for features and bug fixes: a failing test first, a regression test for a bug. Lists the exceptions, such as prototypes, refactors and changes with no logic to test. |
 | `redesign-from-first-principles` | `**` (every file) | When a new requirement does not fit the design, rework the design as if the requirement had been there from the start, instead of bolting it on. Small additions that already fit stay small, and the rule does not widen the task's scope. Adapted from [pstack](#credits). |
 | `minimize-the-diff` | `**` (every file) | Make the smallest change that solves the problem: prefer deletion, no speculative abstractions, no unrelated edits. Not by skipping tests, patching symptoms or hurting readability. Adapted from [pstack](#credits)'s Laziness Protocol. |
-| `communication-style` | `**` (every file) | Responses in Simplified Technical English (ASD-STE100): active voice, one idea per sentence, common words. "-ing" verbs only for progress notes such as "Checking that it compiles", not to join clauses. Still says what is uncertain or not verified. |
 
 ### dotnet pack
 

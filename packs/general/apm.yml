@@ -1,8 +1,9 @@
 name: general
 version: 1.0.0
-description: General-purpose skills for any project.
+description: General-purpose skills for any project, plus a communication style rule.
 dependencies:
   apm:
+    - ../../instructions/general/communication-style.instructions.md
     - ../../skills/general/grilling
     - ../../skills/general/handoff
     - ../../skills/general/ask-questions
