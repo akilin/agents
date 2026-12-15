@@ -553,6 +553,7 @@ This rule does not decide two things. A call whose only argument is a lambda fol
 | is more than 25 characters over the limit | split |
 | has a lambda as its last argument, and the lambda is on its own line | leave it |
 | is a log call that is split, and is over the limit | keep it split, in the split form below |
+| has three named arguments, and is 1 to 25 characters over the limit | either form is fine, one line or one argument per line. Leave the form that is there |
 | fits, or is up to 25 characters over the limit | one line. Join it if it is split |
 
 **Where to split.** Use the first row that matches:
@@ -561,6 +562,7 @@ This rule does not decide two things. A call whose only argument is a lambda fol
 |---|---|
 | a log call | once, after the message template. The exception and the template stay on the first line, and all the values share the second line |
 | the last argument is a lambda, after other arguments | see *A lambda that leaves the line of the call* below |
+| two or more arguments, and one of them is a `new` with two or more arguments | Give that `new` a local, and use the tables again, for the call and for the local. When the first table allows either form for the local, keep the form that the `new` had in the call. Where a statement can't go, put one argument of the call per line |
 | one argument: a call | When that inner call has an argument that is not a plain name or a literal, give that argument a local, and use the tables again. Otherwise, or where a statement can't go, break once, after the `(`: the argument goes on the next line as a whole |
 | one argument: a `new` | `Call(new Type(` stays together, and the arguments of the `new` split |
 | one argument: anything else, such as a long string | no break, because it would still be long on the next line. A local for a long message is also fine, so leave one that is there |
@@ -681,6 +683,22 @@ var uploadOptions = new UploadOptions
 };
 await storage.Upload(avatarPath, file.Stream, uploadOptions, ct);
 
+// write: with the `new` inside, the call had 158 characters and had to split, so the `new` got a local. A `new` with one argument stays in its call
+var orderId = await orderSvc.Create(new CreateOrderDto(cart.Id));
+
+var deliveryAddress = new DeliveryAddressDto(
+    Street: checkoutForm.Street,
+    City: checkoutForm.City,
+    PostalCode: checkoutForm.PostalCode);
+await orderSvc.SetDeliveryAddress(orderId, deliveryAddress);
+
+// either is fine: three named arguments and 136 characters on one line, so the same local can also stay on one line
+var deliveryAddress = new DeliveryAddressDto(Street: checkoutForm.Street, City: checkoutForm.City, PostalCode: checkoutForm.PostalCode);
+
+// write: the `new` got a local here too. The local fits within the limit, so it goes on one line
+var dto = new SignInDto(Email: user.Email, Password: temporaryPassword, RememberMe: false);
+var signInResponse = await identityClient.PostAsJsonAsync(tenant.SignInUrl, dto, ct);
+
 // not
 await emailSvc.Send(to: user.Email, subject: welcomeSubject, body: welcomeBody, replyTo: supportEmail);
 await emailSvc.SendFromTemplate(
@@ -712,7 +730,10 @@ var signInResponse = await identityClient.PostAsJsonAsync(
         Email: user.Email,
         Password: temporaryPassword,
         RememberMe: false),
-    ct);   // the inner `new` stays on one line
+    ct);   // the `new` needs a local
+await orderSvc.SetDeliveryAddress(
+    orderId,
+    new DeliveryAddressDto(Street: checkoutForm.Street, City: checkoutForm.City, PostalCode: checkoutForm.PostalCode));   // the long `new` is hard to read inside the call
 app.MapPost("/orders",
     async (CreateOrderDto dto, OrderService orderSvc, CancellationToken ct) =>
     {
@@ -742,7 +763,7 @@ await legacyStore.Archive(
 #pragma warning restore CS0618
 ```
 
-Why: a reader takes in a call as one sentence. One line is the fastest to read, and a line that is a little over the limit still reads faster than a wrapped one. When the call must split, a break at its natural pause (before the values of a log call, before a lambda) keeps the first line whole. A list with no pause reads best with one argument on each line. Four or more named arguments read as a list of names and values, as the members of an initializer do. An initializer in the middle of a call hides the arguments around it, and a local gives it a name. In the same way, a local names an argument that the reader would have to work out in the middle of a long line. Such a local stays inside its lambda, so that the code runs as often as before.
+Why: a reader takes in a call as one sentence. One line is the fastest to read, and a line that is a little over the limit still reads faster than a wrapped one. When the call must split, a break at its natural pause (before the values of a log call, before a lambda) keeps the first line whole. A list with no pause reads best with one argument on each line. Four or more named arguments read as a list of names and values, as the members of an initializer do. An initializer in the middle of a call hides the arguments around it, and a local gives it a name. A `new` with several arguments does the same in a call that must split: with a local, each statement does one thing, and the call is short. In the same way, a local names an argument that the reader would have to work out in the middle of a long line. Such a local stays inside its lambda, so that the code runs as often as before.
 
 ### Line breaks: start the continuation with the operator
 
