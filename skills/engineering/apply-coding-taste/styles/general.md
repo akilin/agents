@@ -36,20 +36,28 @@ if (existingUser is null && ...) ...
 if (ownerId is -1) ...
 ```
 
-This rule does not apply to test code (test projects, `*.test.*` and `*.spec.*` files). There, leave every literal where it is: input values, expected values, message text, URLs and boundary values. Never move one into a named const, and never replace one with a constant from production code.
+Test code (test projects, `*.test.*` and `*.spec.*` files) has its own rules:
+
+- Never replace a literal with a constant from production code.
+- Do not give a name to a literal that the file uses one time: an input value, an expected value, message text, a URL or a boundary value.
+- Keep each name that the test code owns, and never put its value back inline. Such a name is a local, a const or a happy-path object that the test file declares with a literal value. Two cases are common. A test asserts a value through the input that holds it (`dto.Email`). Many tests in a file share one value, such as the URL of the endpoint that they all call.
+- When many tests in a file repeat one literal, move it into a const in that file.
 
 ```csharp
-// leave as is
+// write
+private const string Url = "/api/users";   // the test class owns it, and its 20 tests call it
 var name = new string('a', 51);
 await act.Should().ThrowAsync<EmailTakenException>().WithMessage($"Email {dto.Email} is already taken.");
 
-// never
-const int TooLongNameLength = 51;
+// not
+private const string Url = ApiUrls.Users;
+const int TooLongNameLength = 51;   // one test uses it one time
 var name = new string('a', Limits.MaxNameLength + 1);
 await act.Should().ThrowAsync<EmailTakenException>().WithMessage(ErrorMessages.EmailTaken(dto.Email));
+await act.Should().ThrowAsync<EmailTakenException>().WithMessage("Email alice@example.com is already taken.");
 ```
 
-Why: a test states the expected result a second time, independently of the code. A test that reads the constant the code reads compares the code with itself, so it stays green when the constant changes by mistake. An inline literal also lets the reader see the value without a jump to another line or file.
+Why: a test states the expected result a second time, independently of the code. A test that reads the constant the code reads compares the code with itself, so it stays green when the constant changes by mistake. A constant that the test file declares has its own literal value, so the test stays independent. A value that is used one time is easiest to read inline.
 
 Some prefixes carry fixed meanings:
 - `ThrowIf…` throws if the check fails, and returns the value so checks can chain.

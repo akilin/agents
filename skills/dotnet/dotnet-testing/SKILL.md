@@ -37,7 +37,7 @@ Test at the lowest level that can verify the behavior:
 ## Integration tests
 
 - Do not add integration tests for behavior that can be covered by unit tests.
-- Each new API route needs one happy-path API integration test, even if its logic is unit-tested. This verifies routing, serialization, DI and middleware wiring.
+- Each new API endpoint needs one happy-path API integration test, even if its logic is unit-tested. This verifies routing, serialization, DI and middleware wiring.
 - For writes, assert the persisted state by reading it back, not only the status code or return value. Read back at the level under test: repository methods in a repository test, a `GET` endpoint in an API test. If that level has no read, go one level down. Unit tests never verify persistence, so this is the only place it is checked.
 - Do not test framework-guaranteed behavior, such as global authorization, unless the feature adds custom behavior.
 
@@ -75,7 +75,7 @@ e.g. `Services/UserServiceTests/CreateUserTests.cs` or `Entities/UserTests/UserC
 
 ## Assertions
 - The `test-data` skill says where an expected value comes from: a test input (`dto.Email`), a literal, or production code.
-- **An API test writes the route it calls in Act as a literal** (`"/api/users"`). Clients depend on the route, so a changed route must fail a test.
+- **An API test never takes the URL it calls in Act from production code.** Write the URL as a literal (`"/api/users"`). When many tests in a class call the same URL, declare it one time in the test class: `private const string Url = "/api/users";`. Clients depend on the URL, so a changed URL must fail a test.
 - **Use the most specific assertion.**
   - ✅ `result.Should().Be(expected)`, `items.Should().ContainSingle()`
   - ❌ `(result.Status == OrderStatus.Cancelled && result.Lines.Count == 1).Should().BeTrue()`
