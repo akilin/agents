@@ -18,9 +18,9 @@ dependencies:
     - akilin/agents/packs/general
     # Engineering workflow skills: specs, tickets, TDD, review and more, plus code comment, TDD, redesign and diff size rules. Includes the general pack
     - akilin/agents/packs/engineering
-    # .NET conventions: 4 .NET instructions and a testing skill. Includes the engineering pack
+    # .NET conventions: 5 .NET instructions and a testing skill. Includes the engineering pack
     - akilin/agents/packs/dotnet
-    # Frontend conventions: a testing skill for React web apps. Includes the engineering pack
+    # Frontend conventions: a testing skill for React web apps and a rule to load it. Includes the engineering pack
     - akilin/agents/packs/frontend
 ```
 
@@ -131,6 +131,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 | `dotnet-csharp` | `**/*.cs` | NodaTime types for dates and times by default; BCL types where a library requires them. |
 | `dotnet-csproj` | `**/*.{csproj,props}` | Central package management for multi-project solutions, `Directory.Build.props`, `$(RepoRoot)` references. |
 | `dotnet-efcore` | `**/*.cs` | Entity configuration via `IEntityTypeConfiguration<T>` classes instead of attributes. Explicit `Cascade`/`SetNull` over a `ClientNoAction` default. |
+| `dotnet-testing` | `**` (every file) | Load the `dotnet-testing` skill before writing, changing or reviewing C# tests, also when `tdd` is already loaded. |
 
 The pack also installs the whole [engineering pack](#engineering-pack), and through it the [general pack](#general-pack).
 
@@ -146,6 +147,12 @@ The pack also installs the whole [engineering pack](#engineering-pack), and thro
 | Name | What it does |
 |---|---|
 | `frontend-testing` | Writes and reviews tests for React web apps: unit tests, component tests with the network faked by MSW, and Playwright E2E tests against the real backend. Covers test level selection (E2E only for a happy path per endpoint, behavior that needs a real browser or backend, and code wired once for the whole app), naming, file structure, fakes, test data and assertions. Has extra rules for apps that use `@akilin/api-kit`. Follows `test-data` from the engineering pack, which this pack installs. |
+
+**Instructions** (install path: `akilin/agents/instructions/frontend/<name>.instructions.md`)
+
+| Name | Applies to | What it covers |
+|---|---|---|
+| `frontend-testing` | `**` (every file) | Load the `frontend-testing` skill before writing, changing or reviewing React web app tests, also when `tdd` is already loaded. |
 
 The pack also installs the whole [engineering pack](#engineering-pack), and through it the [general pack](#general-pack).
 

@@ -8,4 +8,5 @@ dependencies:
     - ../../instructions/dotnet/dotnet-csharp.instructions.md
     - ../../instructions/dotnet/dotnet-csproj.instructions.md
     - ../../instructions/dotnet/dotnet-efcore.instructions.md
+    - ../../instructions/dotnet/dotnet-testing.instructions.md
     - ../../skills/dotnet/dotnet-testing
