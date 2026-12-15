@@ -66,6 +66,7 @@ A feature's tests cover the logic that lives in the feature. Behavior that app-w
 ### File Structure
 - Unit and component tests sit next to the source: `UserForm.tsx` → `UserForm.test.tsx`, `parseDuration.ts` → `parseDuration.test.ts`.
 - E2E tests sit in a top-level `e2e/` folder, one `*.spec.ts` file per flow, in one subfolder per feature area, named like the feature's folder in the source: `e2e/groups/create-group.spec.ts`. Tests of code wired once for the whole app (login, expired session, deep link, error handling) go in `e2e/app/`.
+- Helpers that several E2E specs share go in `e2e/utils/`, one file per subject: `e2e/utils/users.ts`. A helper that only one spec uses stays in that spec.
 
 ### Test naming
 
@@ -100,7 +101,7 @@ const user = { ...happyPathUser, name: '' };
 ```
 
 ## Assertions
-- The `test-data` skill says where an expected value comes from: a test input (`happyPathUser.email`), a literal, or the app's code.
+- The `test-data` skill says where an expected value comes from: a test input (`happyPathUser.email`) or a literal, never the app's code.
 - **Use the most specific assertion.**
   - ✅ `expect(saveButton).toBeDisabled()`, `expect(rows).toHaveLength(3)`
   - ❌ `expect(saveButton.disabled === true && rows.length === 3).toBe(true)`

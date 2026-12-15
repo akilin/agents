@@ -41,6 +41,7 @@ if (ownerId is -1) ...
 Test code (test projects, `*.test.*` and `*.spec.*` files) has its own rules:
 
 - Never replace a literal with a constant from production code.
+- Leave a constant from production code where it is in Arrange. There it only brings the test to its start: the route of the page that the test opens, the login of a seeded user, a configuration key. Everywhere else, replace such a constant with a literal: in the URL of the endpoint under test, in a boundary value and in an expected value. Enum members (`OrderStatus.Cancelled`) are not such constants: keep them everywhere.
 - Do not give a name to a literal that the file uses one time: an input value, an expected value, message text, a URL or a boundary value.
 - Keep each name that the test code owns, and never put its value back inline. Such a name is a local, a const or a happy-path object that the test file declares with a literal value. Two cases are common. A test asserts a value through the input that holds it (`dto.Email`). Many tests in a file share one value, such as the URL of the endpoint that they all call.
 - When many tests in a file repeat one literal, move it into a const in that file.

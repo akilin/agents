@@ -74,7 +74,7 @@ e.g. `Services/UserServiceTests/CreateUserTests.cs` or `Entities/UserTests/UserC
 - **No `if`, loops, `switch`, or `try/catch`** in tests.
 
 ## Assertions
-- The `test-data` skill says where an expected value comes from: a test input (`dto.Email`), a literal, or production code.
+- The `test-data` skill says where an expected value comes from: a test input (`dto.Email`) or a literal, never production code.
 - **An API test never takes the URL it calls in Act from production code.** Write the URL as a literal (`"/api/users"`). When many tests in a class call the same URL, declare it one time in the test class: `private const string Url = "/api/users";`. Clients depend on the URL, so a changed URL must fail a test.
 - **Use the most specific assertion.**
   - ✅ `result.Should().Be(expected)`, `items.Should().ContainSingle()`

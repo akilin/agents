@@ -7,7 +7,7 @@ E2E tests run in Playwright against the real frontend, the real API and a real d
 - Do not add an E2E test for behavior that a component test can verify. SKILL.md lists what gets an E2E test.
 - Never fake the network: no `page.route`, no MSW. A fake removes the only thing this level proves.
 - One test is one user flow, in the order a user performs it.
-- Arrange / Act / Assert stay separated by blank lines. Act is the steps of the flow under test. The steps that read the result back (open the list, search) belong to Assert.
+- Arrange / Act / Assert stay separated by blank lines. Opening the page where the flow starts belongs to Arrange. Act is the steps of the flow under test. The steps that read the result back (open the list, search) belong to Assert.
 
 ## Writes
 
@@ -54,8 +54,8 @@ import { expect, test } from '@playwright/test';
 
 test('with a new group, shows it in the group list', async ({ page }) => {
   const name = `Reading Group ${crypto.randomUUID()}`;
-
   await page.goto('/groups/new');
+
   await page.getByLabel('Name').fill(name);
   await page.getByRole('button', { name: 'Create group' }).click();
 
