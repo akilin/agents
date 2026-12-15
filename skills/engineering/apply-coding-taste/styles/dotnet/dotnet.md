@@ -132,8 +132,8 @@ Only these wrap without braces:
 - the body of an EF query lambda, which can't have braces
 
 Never give one simple expression braces and `return` only to make a line shorter. A predicate with three or more conditions, a `new` with an initializer and a call or a `new` with split arguments wrap as the list above says. For any other simple expression in a lambda that is the only argument of a call, use the length of the line with the whole call on one line:
-- up to 15 characters over the line length limit: leave the call on one line
-- more than 15 characters over, and the body is a condition: move the condition to a method with a name that says what it means, and pass the method. An expression tree, such as an EF query lambda, can't take a method, because the method does not translate to SQL. Its condition wraps without braces.
+- It fits, or it is a little over the limit: leave the call on one line.
+- It is too long, and the body is a condition: move the condition to a method with a name that says what it means, and pass the method. An expression tree, such as an EF query lambda, can't take a method, because the method does not translate to SQL. Its condition wraps without braces.
 
 ```csharp
 // write
@@ -168,10 +168,10 @@ await ExecuteDbOperations(async ctx =>
     userExists.Should().BeFalse();
 });
 
-// write: 130 characters on one line, up to 15 over the limit, so the call stays on one line
+// write: 130 characters on one line, a little over the limit, so the call stays on one line
 var firstOpenInvoice = invoices.Find(x => x.Status is InvoiceStatus.Sent or InvoiceStatus.PartiallyPaid or InvoiceStatus.Overdue);
 
-// write: with the condition in a lambda, the line had 150 characters, more than 15 over the limit. The condition got a method
+// write: with the condition in a lambda, the line had 150 characters, which is too long. The condition got a method
 var parcelsToReturn = parcels.FindAll(IsUndeliverable);
 
 private static bool IsUndeliverable(Parcel parcel)
@@ -235,7 +235,7 @@ var activeNames = users
     .ToList();
 var lastEmail = await ctx.OutboxEmails
     .OrderByDescending(x => x.CreatedOn)
-    .FirstOrDefaultAsync(x => x.Email == email);   // two calls, split only because one line is too long
+    .FirstOrDefaultAsync(x => x.Email == email);   // two calls, split only because one line does not fit
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(cfg)
     .Enrich.WithProperty("app", appName)
@@ -312,13 +312,9 @@ Why: the chain reads left to right, source first and materialization last.
 
 ### Collection expressions: one line, or one element per line
 
-When a collection expression is the whole value of a field or property, keep it on one line when both are true:
-- every element is a literal or a plain name
-- the line has at most 100 characters
+In a field or property, keep a few short values on one line. Put a long list, or a list of expressions such as `typeof(…)`, one element per line. The `[` stays on the line of the `=>` or `=`, and the `]` goes on its own line. An empty or one-element collection stays on one line.
 
-Otherwise, put one element per line. The `[` stays on the line of the `=>` or `=`, and the `]` goes on its own line. An empty or one-element collection stays on one line.
-
-Everywhere else (a local, an argument, a return value), keep the collection expression on one line when it fits within the line length limit. When it does not fit, put one element per line there too.
+Everywhere else (a local, an argument, a return value), split the collection only when it does not fit on one line.
 
 ```csharp
 // write
@@ -334,7 +330,7 @@ public static IEnumerable<string> RequiredScopes => [
     InvoicesRead,
     InvoicesWrite,
     CustomersRead
-];   // more than 100 characters on one line
+];   // a long list
 private static readonly List<string> NoRoles = [];
 var statuses = await GetStatuses([userId, managerId]);
 
@@ -537,52 +533,28 @@ Why: a name helps only when it tells the reader something that the call does not
 
 Split a call or a `new` only where a reader would pause. The first line reads as a statement, and the rest follows below it.
 
-This rule does not decide two things. A call whose only argument is a lambda follows *Lambda bodies*, also when the call does not fit within the line length limit. Whether a chain splits follows *Method chains*, and the 25 characters in the first table do not apply to that.
+A call whose only argument is a lambda follows *Lambda bodies*. Whether a chain splits follows *Method chains*.
 
-**An argument that takes more than one line.** Handle it first:
+**Short enough: one line.** Put the whole call on one line when it fits or is only a little over the limit. Join it if it is split. Three cases are different:
 
-- A lambda with braces. Its parameters stay on the line of the call (`Call(first, x =>`). The braces align with the start of the line that opens the lambda, with no extra indent when a call is chained after the lambda. A later argument follows the `}` (`}, ct);`). Break before the lambda, one level deeper, only when an earlier argument is also a lambda, or when the first line does not fit within the line length limit.
-- A `new` with an initializer that takes more than one line, in a call with other arguments. Give it a local first. Where a statement can't go (an EF query lambda, a field initializer, a `: base(…)` call, an attribute), put one argument per line. When it is the only argument, it stays in the call: `Call(new Type` and then the initializer.
+- Four or more named arguments always go one per line, even when the call fits or is inside another call.
+- Three named arguments in a call that is a little over the limit can go on one line or one per line. Leave the form that is there.
+- A call that already breaks before its last lambda stays as it is.
 
-**A long `new` next to other arguments.** When a line gets too long, and creating an object with `new` takes up a large part of it, create the object in a local first. Leave a short `new` in the call, such as `new TimeSlot(start, end)`.
+**Too long: a local first.** Look for the argument that makes the line long: a `new`, a nested call, a built string. Create it in a local first. If the call is still too long, put one argument per line, one level deeper than the call. The `)` stays on the line of the last argument, and a call inside an argument stays on one line.
 
-**Whether to split.** The length is the length of the line with the whole call on one line. When the call is the body of an expression-bodied member and does not fit on the signature line, that line starts with `=>`. The limit is the line length limit. Use the first row that matches:
+- A long `new` next to other arguments gets a local even when the line is only a little over the limit. So does a `new` with an initializer that takes more than one line. A short `new` stays in the call, such as `new TimeSlot(start, end)`.
+- When the only argument is a `new`, it needs no local: `Call(new Type(` stays together, and the arguments or the initializer of the `new` split.
+- When the only argument is a long string, leave it, in the call or in a local.
 
-| The call | Do |
-|---|---|
-| has four or more named arguments | split, even if it fits, and also when it is inside another call |
-| is a log call (`Log.…`, `Logger.…`) on one line | leave it, at any length, also when it is the body of a lambda |
-| is more than 25 characters over the limit | split |
-| has a lambda as its last argument, and the lambda is on its own line | leave it |
-| is a log call that is split, and is over the limit | keep it split, in the split form below |
-| is over the limit by up to 25 characters, and has three named arguments | one line or one argument per line, both are fine. Leave the form that is there |
-| fits, or is up to 25 characters over the limit | one line. Join it if it is split |
+**Where a local goes.** It goes before the statement. When the long argument is inside a lambda, the local goes inside that lambda, and the lambda gets braces. Never move it out, because a lambda can run later and more than one time. Where a statement can't go (an EF query lambda, a field initializer, a `: base(…)` call, an attribute), use no local and split the call.
 
-**Where to split.** Use the first row that matches:
+**A log call** (`Log.…`, `Logger.…`). Leave it on one line at any length, also when it is the body of a lambda. When it is split and does not fit on one line, break it once, after the message template: the exception and the template stay on the first line, and all the values share the second line.
 
-| The call | Break |
-|---|---|
-| a log call | once, after the message template. The exception and the template stay on the first line, and all the values share the second line |
-| the last argument is a lambda, after other arguments | see *A lambda that leaves the line of the call* below |
-| one argument: a call | When that inner call has an argument that is not a plain name or a literal, give that argument a local, and use the tables again. Otherwise, or where a statement can't go, break once, after the `(`: the argument goes on the next line as a whole |
-| one argument: a `new` | `Call(new Type(` stays together, and the arguments of the `new` split |
-| one argument: anything else, such as a long string | no break, because it would still be long on the next line. A local for a long message is also fine, so leave one that is there |
-| any other | one argument per line. This includes a positional argument that comes before named ones |
+**A lambda as the last argument.** A lambda with braces starts on the line of the call (`Call(first, x =>`). Its braces align with the start of that line, and a later argument follows the `}` (`}, ct);`). Break before the lambda, one level deeper, in two cases:
 
-Continuation lines go one level deeper than the call. The `)` stays on the line of the last argument. Split only the outermost call: a call inside it stays on one line, unless a row above says otherwise.
-
-**A lambda that leaves the line of the call.** The last argument is a lambda with one expression, and the call must split.
-
-First look at the arguments before the lambda. Give a local to each one that is not a plain name (`userId`, `order.Id`) or a literal: a built string, a `new`, another call. The first line then holds only names, and each operation has its own line, in the order that it runs. If the first table now gives one line, the call goes on one line.
-
-If the call must still split, look at the call in the lambda:
-
-- It has an argument that is not a plain name or a literal. Give the lambda braces, and give each of these arguments a local inside the lambda. Never move them out of the lambda, because a lambda can run later and more than one time. The lambda now has braces, so it starts on the line of the call.
-- All its arguments are plain names or literals, or the body is a log call, or the lambda is an expression tree, such as an EF query. Break once, before the lambda.
-
-**A line that is still too long.** After the split, a line can still be more than 25 characters over the limit. Give the arguments that make it long a local each. Then use the tables again. A log call on one line and a lone long string stay as they are.
-
-**Where a local goes.** A local that this rule asks for goes before the statement. When the statement is the body of a lambda, the local goes inside that lambda, and the lambda gets braces. An expression tree, such as an EF query lambda, can't hold a local, so the argument stays where it is.
+- An earlier argument is also a lambda, or the line that opens the braces does not fit.
+- The lambda has no braces, and the call is still too long after the locals.
 
 **A `#pragma` between the arguments.** When the call fits, join it, and put the directives around the statement. When the call splits, the `)` stays on the line of the last argument, before `#pragma warning restore`.
 
@@ -597,10 +569,10 @@ await emailSvc.Send(
     replyTo: supportEmail);   // four named arguments
 await emailSvc.SendFromTemplate(user, template: welcomeTemplate, locale: user.Locale, trackOpens: false);   // three named arguments, and it fits
 
-// write: 134 characters on one line, up to 25 over the limit, so the call goes on one line. Its `new` is short, so it needs no local
+// write: 134 characters on one line, a little over the limit, so the call goes on one line. Its `new` is short, so it needs no local
 var reservation = await roomCalendar.Reserve(meetingRoom.Id, new TimeSlot(meeting.StartsAt, meeting.EndsAt), meeting.Organizer.Email);
 
-// write: 127 characters on one line, so one line. The same call stays as it is when it already breaks before its last lambda
+// write: 127 characters on one line, a little over the limit, so one line. The same call stays as it is when it already breaks before its last lambda
 scheduler.Every(outboxPollInterval, x => outbox.SendPendingEmails(x.TenantId, x.BatchSize, x.RetryLimit, x.CancellationToken));
 scheduler.Every(outboxPollInterval,
     x => outbox.SendPendingEmails(x.TenantId, x.BatchSize, x.RetryLimit, x.CancellationToken));
@@ -609,18 +581,18 @@ scheduler.Every(outboxPollInterval,
 Log.Warning(ex, "Payment {paymentId} for order {orderId} failed with provider code {providerCode} on attempt {attempt}",
     payment.Id, order.Id, providerCode, attempt);
 
-// write: 147 characters on one line, more than 25 over the limit. The only argument is a call with plain arguments, so it goes on the next line as a whole
-var estimatedShippingCost = Math.Round(
-    ShippingRates.Calculate(parcel.WeightKg, parcel.VolumeLiters, origin.CountryCode, destination.CountryCode));
+// write: with the calls nested, the line had 147 characters, which is too long. The inner call got a local
+var shippingCost = ShippingRates.Calculate(parcel.WeightKg, parcel.VolumeLiters, origin.CountryCode, destination.CountryCode);
+var estimatedShippingCost = Math.Round(shippingCost);
 
-// write: the only argument is a call with an argument that the reader must work out, so that argument gets a local
+// write: the built payload made the line long, so it got a local
 var payload = Encoding.UTF8.GetBytes($"{timestamp}.{requestBody}.{webhook.EndpointId}");
 var signature = Convert.ToBase64String(HMACSHA256.HashData(signingKey, payload));
 
 // write: the only argument is a long string, so it stays
 throw new InvalidOperationException($"Order {order.Id} can't move from {order.Status} to {nextStatus} because shipment {shipment.Id} is closed");
 
-// write: no pause in the list, so one argument per line. The inner call stays on one line
+// write: too long, but no single argument makes it long, so one argument per line. The inner call stays on one line
 var invoice = await invoiceSvc.CreateInvoice(
     customer.Id,
     order.Lines,
@@ -649,7 +621,7 @@ app.UseWhen(ctx => ctx.Request.Path.StartsWithSegments("/internal"),
         x.UseHealthChecks("/internal/health");
     });
 
-// write: the call in the lambda has arguments that the reader must work out, so each gets a local inside the lambda
+// write: the long arguments are inside the lambda, so their locals go there too
 await retryPolicy.Execute(maxAttempts, x =>
 {
     var captureUrl = $"/payments/{payment.Id}/capture?attempt={x}";
@@ -657,7 +629,7 @@ await retryPolicy.Execute(maxAttempts, x =>
     return paymentClient.PostAsJsonAsync(captureUrl, dto, ct);
 });
 
-// write: the argument before the lambda is a call, so it gets a local. In a lambda, the local goes inside the lambda
+// write: a nested call made the line too long, so it got a local. In a lambda, the local goes inside the lambda
 var cacheKey = CacheKeys.ForTenant(tenant.Id, CacheRegions.RecentOrders);
 var recentOrders = await cache.GetOrCreate(cacheKey, x => orderRepo.LoadRecent(tenant.Id, x.PageSize, x.CancellationToken));
 svc.AddScoped(sp =>
@@ -666,7 +638,7 @@ svc.AddScoped(sp =>
     return CircuitBreaker.Create(paymentClient, failureThreshold, breakDuration, x => metrics.RecordBreakerState(x));
 });
 
-// write: one line was still too long after the split, so its long arguments got locals. Now the call fits
+// write: the long arguments of the first call got locals, so now everything goes on one line
 var range = DateRange.Between(period.Start.StartOfMonth(), period.End.EndOfMonth());
 var format = ExportFormat.For(tenant.Locale, tenant.Plan);
 await Task.WhenAll(exportSvc.Export(tenant.Id, range, format, ct), notifier.NotifyExportStarted(tenant.Id, ct));
@@ -712,7 +684,7 @@ await emailSvc.SendFromTemplate(
 var reservation = await roomCalendar.Reserve(
     meetingRoom.Id,
     new TimeSlot(meeting.StartsAt, meeting.EndsAt),
-    meeting.Organizer.Email);   // 134 characters on one line, up to 25 over the limit, so it does not split
+    meeting.Organizer.Email);   // 134 characters on one line, a little over the limit, so it does not split
 var distance = Geo.Distance(
     from.Latitude,
     from.Longitude,
@@ -755,6 +727,8 @@ await storage.Upload(avatarPath, file.Stream, new UploadOptions
     ContentType = file.ContentType,
     MaxSizeBytes = MaxAvatarSizeBytes,
 }, ct);
+var estimatedShippingCost = Math.Round(
+    ShippingRates.Calculate(parcel.WeightKg, parcel.VolumeLiters, origin.CountryCode, destination.CountryCode));   // the inner call needs a local
 var signature = Convert.ToBase64String(
     HMACSHA256.HashData(signingKey, Encoding.UTF8.GetBytes($"{timestamp}.{requestBody}.{webhook.EndpointId}")));   // three calls deep
 svc.AddScoped(sp => CircuitBreaker.Create(sp.GetRequiredService<PaymentClient>(), failureThreshold, breakDuration,
@@ -781,12 +755,9 @@ When a condition or method chain wraps, start each continuation line with its op
 
 This includes the `=>` of an expression-bodied member: when the body doesn't fit on the signature line, start the body line with `=>`, one level deeper. A lambda's `=>` stays after its parameter (`x =>`), because the parameter is short and the arrow belongs to it.
 
-Three kinds of body keep the `=>` on the signature line:
-- A collection expression with one element per line. The `[` follows the `=>` (see *Collection expressions: one line, or one element per line*).
-- One `new` expression with an initializer, when `=> new()` or `=> new Type(…)` fits there. The `{` starts the next line, at the indent of the member.
-- One call or one `new` whose arguments all start on the next line (one argument per line, or an only argument that is a call), when `=> Call(` or `=> new(` fits there. The arguments go one level deeper than the member, and the `)` stays on the line of the last argument. When `=> Call(` does not fit on the signature line, start the next line with `=> Call(`, and put the arguments one level deeper than that line. This does not cover a chain, or a call whose arguments stay on one line: those bodies start with `=>` on their own line.
+Keep the `=>` on the signature line only when the body is one collection, one `new` or one call that opens its list there (`[`, `{` or `(`), with the items below it, one per line. When the opening does not fit on the signature line, it goes on the next line, after the `=>`. A chain that wraps starts on the next line, after the `=>`.
 
-A call whose first line ends in the middle of the argument list (`Call(first,` or `Call(first, x =>`), such as a split log call or a call with a lambda after other arguments, does not go in an expression body. Use a block body, and split the call there as *Argument lists: break where the sentence breaks* says.
+A call that breaks after its first arguments (`Call(first,` or `Call(first, x =>`), such as a split log call, does not go in an expression body. Use a block body.
 
 ```csharp
 // write

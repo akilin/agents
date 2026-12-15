@@ -6,6 +6,8 @@ Fewer lines is not the goal; easier comprehension is.
 
 The line length limit, wherever a rule mentions it, is `max_line_length` in the repo's `.editorconfig`. When that is `off` or not set, use 120.
 
+Some rules let a line go a little over the limit. "A little over" means up to 25 characters, and "too long" means more than that. When a rule mentions neither, the line must fit within the limit.
+
 ## Use descriptive names, even when they get long
 
 A name says what something does or holds, so the reader doesn't have to open the method or trace the value. It names the purpose, not every detail: errors and edge cases stay out of it.

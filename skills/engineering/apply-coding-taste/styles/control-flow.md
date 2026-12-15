@@ -144,20 +144,13 @@ Why: the shape tells the reader which case it is. A lone `if` means a preconditi
 
 ## Two-way endings: no negation
 
-A guard is an early exit with the main path after it, and a guard can have a negation. But when a body (of a method, a lambda or a loop) ends with a one-line `if` that exits (`return`, `throw`, `continue`) and exactly one more statement follows, there is no main path. The two statements are the two ways the body can end. Write such an ending without a negation (`!`, `!=`, `!==`, `is not`).
+When a body (of a method, a lambda or a loop) ends with two one-line outcomes, an `if` that exits (`return`, `throw`, `continue`) and one last statement, write the condition without a negation (`!`, `!=`, `!==`, `is not`). `is null` is not a negation.
 
-To remove the negation, use the first step that applies:
+- Swap the two outcomes if needed. When the `if` exits with a bare `return;` or `continue;`, the last statement moves into the `if` and the exit goes away.
+- When both outcomes are `return`s and *Ternaries* allows a one-line ternary, write the ternary instead of the swap.
+- When the swap does not remove a negation, as in `a && !b`, leave the ending as it is.
 
-1. If both statements are `return`s and they make a one-line ternary that *Ternaries* allows, write the ternary.
-2. Otherwise flip the condition and swap the two statements. If the `if` exits with a bare `return;` or `continue;`, the last statement moves into the `if` and the exit goes away.
-
-Leave the ending as it is when:
-
-- the condition has no negation. `is null` is not a negation.
-- the flipped condition would have as many negations as before, as in `a && !b`.
-- one of the two statements does not fit on one line. The swap would put the main result in a block.
-- the `if` throws or returns a value and the last statement is not a `return` or a `throw`. There is nothing to swap.
-- the `if` is the whole body, or more than one statement follows it. That is a guard.
+A guard keeps its negation, because the main path follows it. An `if` is a guard when more than one statement follows it, when it is the whole body, or when it throws or returns a value and the last statement only does work, such as `Send(message);`.
 
 ```csharp
 // write: a result or nothing
@@ -231,7 +224,7 @@ foreach (var item in items)
     Process(item);
 }
 
-// not: the two returns differ in one argument, so step 1 gives a ternary
+// not: the two returns differ in one argument, so they make a ternary
 if (!isSignedIn) return Redirect(signInFailedUrl);
 return Redirect(homeUrl);
 ```
