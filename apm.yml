@@ -3,5 +3,4 @@ version: 0.0.0
 targets: [claude]
 dependencies:
   apm:
-    - ./skills/general/grilling
-    - ./instructions/general/communication-style.instructions.md
+    - ./packs/general

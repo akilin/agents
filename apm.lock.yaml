@@ -1,29 +1,76 @@
 lockfile_version: '1'
 apm_version: 0.35.0
 dependencies:
+- repo_url: _local/general
+  name: general
+  version: 1.0.0
+  package_type: apm_package
+  source: local
+  local_path: ./packs/general
+  content_hash: sha256:d6ae7d5c9e419cce2d6fe4a6fa6d2675208e5c655c685db9967302a319c6bfd9
+- repo_url: _local/ask-questions
+  name: ask-questions
+  version: unknown
+  depth: 2
+  resolved_by: _local/general
+  package_type: claude_skill
+  deployed_files:
+  - .claude/skills/ask-questions
+  - .claude/skills/ask-questions/SKILL.md
+  deployed_file_hashes:
+    .claude/skills/ask-questions/SKILL.md: sha256:cc2f3b6b506b7e9e647aa9466a7a2ef9841ee492a584a2d7b24fd7e79a7b0a1b
+  source: local
+  local_path: ../../skills/general/ask-questions
+  declaring_parent: ./packs/general
+  anchored_local_path: skills/general/ask-questions
+  content_hash: sha256:05cd0670f5f455e6238f160a5a994f608a0c0d446b2f8cca794fb4e27a644559
 - repo_url: _local/communication-style.instructions.md
   name: communication-style.instructions.md
   version: 1.0.0
+  depth: 2
+  resolved_by: _local/general
   package_type: apm_package
   deployed_files:
   - .claude/rules/communication-style.md
   deployed_file_hashes:
     .claude/rules/communication-style.md: sha256:b5dd2ecb61302c3a0a481f744ac09ab2bb2a1541ec7ee5785cdacba4d3814608
   source: local
-  local_path: ./instructions/general/communication-style.instructions.md
+  local_path: ../../instructions/general/communication-style.instructions.md
+  declaring_parent: ./packs/general
+  anchored_local_path: instructions/general/communication-style.instructions.md
   content_hash: sha256:96bca1648705608352686bb18937c6f103bd5a5d92f71b9484cdb652c246b7e4
 - repo_url: _local/grilling
   name: grilling
   version: unknown
+  depth: 2
+  resolved_by: _local/general
   package_type: claude_skill
   deployed_files:
   - .claude/skills/grilling
   - .claude/skills/grilling/SKILL.md
   deployed_file_hashes:
-    .claude/skills/grilling/SKILL.md: sha256:f22ebc5ad91eba187f3f0ba5d82b2067d2bc576d73ac835c0f7035d77165cdcb
+    .claude/skills/grilling/SKILL.md: sha256:1e5901c807709aefb55db880bbeeb16a8fc4fd6cc3bed6805d544de5e4f1b0ff
   source: local
-  local_path: ./skills/general/grilling
-  content_hash: sha256:0f17fdaa8ee8018481583bd3d8957a0f359286e073716ddf986e31875fe528af
+  local_path: ../../skills/general/grilling
+  declaring_parent: ./packs/general
+  anchored_local_path: skills/general/grilling
+  content_hash: sha256:7f05c8de78e2c7f9b39f24c1f2beac54f0ed9820d39b83ca10652eb56b7f51b5
+- repo_url: _local/handoff
+  name: handoff
+  version: unknown
+  depth: 2
+  resolved_by: _local/general
+  package_type: claude_skill
+  deployed_files:
+  - .claude/skills/handoff
+  - .claude/skills/handoff/SKILL.md
+  deployed_file_hashes:
+    .claude/skills/handoff/SKILL.md: sha256:42e3bee670d030ee7a82cac4ff89dbc9a6db2498a1248d7d2e0e721ee2f50289
+  source: local
+  local_path: ../../skills/general/handoff
+  declaring_parent: ./packs/general
+  anchored_local_path: skills/general/handoff
+  content_hash: sha256:3f1ddce28f361ce80f3ea5015390417c7560a3dda8f4e6bcd39486550a5bb2d1
 deployments:
 - kind: project-relative
   target: claude
@@ -31,17 +78,35 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - ./instructions/general/communication-style.instructions.md
-  active_owner: ./instructions/general/communication-style.instructions.md
+  - local:instructions/general/communication-style.instructions.md
+  active_owner: local:instructions/general/communication-style.instructions.md
   content_hash: sha256:b5dd2ecb61302c3a0a481f744ac09ab2bb2a1541ec7ee5785cdacba4d3814608
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ask-questions
+  runtime: null
+  scope: project
+  owners:
+  - local:skills/general/ask-questions
+  active_owner: local:skills/general/ask-questions
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ask-questions/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - local:skills/general/ask-questions
+  active_owner: local:skills/general/ask-questions
+  content_hash: sha256:cc2f3b6b506b7e9e647aa9466a7a2ef9841ee492a584a2d7b24fd7e79a7b0a1b
 - kind: project-relative
   target: claude
   value: .claude/skills/grilling
   runtime: null
   scope: project
   owners:
-  - ./skills/general/grilling
-  active_owner: ./skills/general/grilling
+  - local:skills/general/grilling
+  active_owner: local:skills/general/grilling
   content_hash: null
 - kind: project-relative
   target: claude
@@ -49,6 +114,24 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - ./skills/general/grilling
-  active_owner: ./skills/general/grilling
-  content_hash: sha256:f22ebc5ad91eba187f3f0ba5d82b2067d2bc576d73ac835c0f7035d77165cdcb
+  - local:skills/general/grilling
+  active_owner: local:skills/general/grilling
+  content_hash: sha256:1e5901c807709aefb55db880bbeeb16a8fc4fd6cc3bed6805d544de5e4f1b0ff
+- kind: project-relative
+  target: claude
+  value: .claude/skills/handoff
+  runtime: null
+  scope: project
+  owners:
+  - local:skills/general/handoff
+  active_owner: local:skills/general/handoff
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/handoff/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - local:skills/general/handoff
+  active_owner: local:skills/general/handoff
+  content_hash: sha256:42e3bee670d030ee7a82cac4ff89dbc9a6db2498a1248d7d2e0e721ee2f50289
