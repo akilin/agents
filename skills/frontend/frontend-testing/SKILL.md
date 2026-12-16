@@ -39,7 +39,7 @@ Test at the lowest level that can verify the behavior:
    - an expired session leads to the login page;
    - the login flow itself.
 
-Every other error and edge case is a component or unit test. Do not add an E2E test for behavior that a component test can verify.
+Do not add an E2E test for behavior that a component test can verify. Before you add one, name which of the three rules it falls under. If none applies, write a component or unit test.
 
 ## Test Cases
 

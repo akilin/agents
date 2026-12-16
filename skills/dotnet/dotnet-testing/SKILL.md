@@ -18,27 +18,29 @@ description: Writes and reviews .NET unit and integration tests. Test level sele
 
 A test is a claim about what users of the code can observe through its interface: return values, errors, state they can read back, and effects on outside systems. Private helpers, internal call order, and intermediate data are implementation.
 
+## Test Type Selection
+
+Test at the lowest level that can verify the behavior:
+- **Unit tests**: pure domain logic, field validation, permission checks, and branches and error paths, including those in endpoint and authentication handlers. Stub the database reads that lead to each branch.
+- **Integration tests**: API happy paths, handwritten SQL, errors that originate in the database, middleware and config wiring, behavior that could differ between a real database and in-memory objects/mocks, and our wrappers around external systems (e.g. test an object store wrapper against a real MinIO).
+
+Do not add integration tests for behavior that can be covered by unit tests.
+
 ## Test Cases
 
 Always cover:
 - Happy path first.
-- Every branch and error path.
+- Every branch and error path, at the lowest level that can verify it.
 - Edge cases **only where the code treats them differently** or the input's domain makes them likely, e.g.:
   - strings → `null`, empty, whitespace;
   - numeric limits → just below / at / just above the boundary;
   - collections → empty, single element, duplicates.
 
-## Test Type Selection
-
-Test at the lowest level that can verify the behavior:
-- **Unit tests**: pure domain logic, field validation, permission checks, branching behavior that does not require real infrastructure.
-- **Integration tests**: API happy paths, database-backed flows, errors that originate in the database, and behavior that could differ between a real database and in-memory objects/mocks.
-
 ## Integration tests
 
-- Do not add integration tests for behavior that can be covered by unit tests.
 - Each new API endpoint needs one happy-path API integration test, even if its logic is unit-tested. This verifies routing, serialization, DI and middleware wiring.
 - For writes, assert the persisted state by reading it back, not only the status code or return value. Read back at the level under test: repository methods in a repository test, a `GET` endpoint in an API test. If that level has no read, go one level down. Unit tests never verify persistence, so this is the only place it is checked.
+- If the only way to see a behavior is to look in the database, it needs an integration test. E.g. a repeated request does not add a second email to the outbox table.
 - Do not test framework-guaranteed behavior, such as global authorization, unless the feature adds custom behavior.
 
 ### Repository tests

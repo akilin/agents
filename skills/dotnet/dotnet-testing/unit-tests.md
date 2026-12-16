@@ -10,7 +10,7 @@ Testing style: classicist (Detroit) by default.
 ### Never unit test
 - Trivial properties, auto-properties, records/DTOs without logic.
 - Auto-generated code.
-- Framework/library behavior (ASP.NET Core, EF Core, serializers, DI container).
+- Framework/library behavior (ASP.NET Core, EF Core, serializers, DI container). But do test our own logic in endpoints and authentication handlers.
 - DI registrations, `Program.cs`, EF Core configurations or queries.
 - Thin pass-through code without logic.
 - Private methods (directly).

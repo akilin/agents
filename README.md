@@ -131,7 +131,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 | `dotnet-csharp` | `**/*.cs` | NodaTime types for dates and times by default; BCL types where a library requires them. No null-forgiving operator (`!`) in production code: use a guard or throw. Allowed in tests, on `DbSet` properties and in lambdas that EF Core translates. |
 | `dotnet-csproj` | `**/*.{csproj,props}` | Central package management for multi-project solutions, `Directory.Build.props`, `$(RepoRoot)` references. |
 | `dotnet-efcore` | `**/*.cs` | Entity configuration via `IEntityTypeConfiguration<T>` classes instead of attributes. Explicit `Cascade`/`SetNull` over a `ClientNoAction` default. |
-| `dotnet-testing` | `**` (every file) | Load the `dotnet-testing` skill before writing, changing or reviewing C# tests, also when `tdd` is already loaded. |
+| `dotnet-testing` | `**` (every file) | Load the `dotnet-testing` skill before writing, changing or reviewing C# tests, also when `tdd` is already loaded. Unit tests by default; integration tests only to check how the code works with a real database, another external system or the ASP.NET Core pipeline. |
 
 The pack also installs the whole [engineering pack](#engineering-pack), and through it the [general pack](#general-pack).
 
