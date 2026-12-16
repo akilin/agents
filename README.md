@@ -128,7 +128,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 | Name | Applies to | What it covers |
 |---|---|---|
 | `dotnet-aspnet` | `**/*.cs` | API endpoints accept and return DTOs, never entities. `record` types for DTOs. |
-| `dotnet-csharp` | `**/*.cs` | NodaTime types for dates and times by default; BCL types where a library requires them. |
+| `dotnet-csharp` | `**/*.cs` | NodaTime types for dates and times by default; BCL types where a library requires them. No null-forgiving operator (`!`) in production code: use a guard or throw. Allowed in tests, on `DbSet` properties and in lambdas that EF Core translates. |
 | `dotnet-csproj` | `**/*.{csproj,props}` | Central package management for multi-project solutions, `Directory.Build.props`, `$(RepoRoot)` references. |
 | `dotnet-efcore` | `**/*.cs` | Entity configuration via `IEntityTypeConfiguration<T>` classes instead of attributes. Explicit `Cascade`/`SetNull` over a `ClientNoAction` default. |
 | `dotnet-testing` | `**` (every file) | Load the `dotnet-testing` skill before writing, changing or reviewing C# tests, also when `tdd` is already loaded. |
