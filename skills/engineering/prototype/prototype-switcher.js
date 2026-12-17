@@ -19,10 +19,10 @@
 (() => {
   if (typeof window === 'undefined' || customElements.get('prototype-switcher')) return; // Server render, or loaded twice.
 
-  // ---- Style. It must be quiet: small grey text and no color. Dark text is the open variant, and a dot is a like.
+  // ---- Style. It must be quiet: small text and no color. The open variant is bold on a grey fill, and a dot is a like.
   // The bar is light on a light page and dark on a dark page. matchPage() adds the class "dark".
-  const LIGHT = '--bg: #fff; --text: #1c1c1c; --quiet: #707070; --line: #0000001c; --soft: #0000000f;';
-  const DARK = '--bg: #1d1f1e; --text: #ececec; --quiet: #969896; --line: #ffffff21; --soft: #ffffff17;';
+  const LIGHT = '--bg: #fff; --text: #141413; --quiet: #4a4a47; --line: #00000026; --soft: #00000014; --hover: #0000000a;';
+  const DARK = '--bg: #191919; --text: #f1f1f1; --quiet: #efefef; --line: #ffffff1a; --soft: #3b3b3b; --hover: #2a2a2a;';
 
   const CSS = `
     :host { all: initial !important; color-scheme: inherit !important; position: fixed !important; top: 0 !important; left: 0 !important; z-index: 2147483647 !important; }
@@ -41,7 +41,7 @@
     .bar { position: relative; flex: none; max-width: calc(100vw - 16px); height: 28px; padding: 0 3px; display: flex; align-items: center; background: var(--bg); color: var(--quiet); border-radius: 7px; box-shadow: 0 0 0 1px var(--line); }
     .keys { display: flex; min-width: 0; }
     .key, .filter, .help { display: grid; place-items: center; height: 22px; border-radius: 5px; }
-    .key:hover, .filter:hover, .help:hover { color: var(--text); }
+    .key:hover, .filter:hover, .help:hover { background: var(--hover); color: var(--text); }
     .key { position: relative; width: 22px; min-width: 0; }
     .key.open { background: var(--soft); color: var(--text); font-weight: 600; }
     .key.liked::after { content: ""; position: absolute; left: 50%; bottom: 1px; width: 3px; height: 3px; margin-left: -1.5px; border-radius: 50%; background: var(--text); }
