@@ -19,72 +19,47 @@
 (() => {
   if (typeof window === 'undefined' || customElements.get('prototype-switcher')) return; // Server render, or loaded twice.
 
-  // ---- Style. Change the theme here: everything below uses these tokens.
-  const THEME = `
-    --bar: #2d3037;        /* bar */
-    --channel: #0d0e11;    /* the darker part behind the keys */
-    --open: #3c404a;       /* fill of an open key without a like */
-    --text: #fafbfc;
-    --text-quiet: #c0c4ce;
-    --like: #ffe14d;       /* yellow always means "liked" */
-    --like-text: #17181c;
-    --line: #ffffff33;
-    --hover: #ffffff24;
-    --faint: .42;          /* opacity of keys that are not important now */
-    --radius: 8px;
-    --radius-key: 5px;
-    --size: 26px;
-    --edge: inset 0 1px 0 #ffffff1f, 0 0 0 1px #ffffff2e, 0 0 0 2px #00000059;
-    --shadow: 0 10px 26px -8px #000000a6;`;
+  // ---- Style. It must be quiet: small grey text and no color. Dark text is the open variant, and a dot is a like.
+  // The bar is light on a light page and dark on a dark page. matchPage() adds the class "dark".
+  const LIGHT = '--bg: #fff; --text: #1c1c1c; --quiet: #707070; --line: #0000001c; --soft: #0000000f;';
+  const DARK = '--bg: #1d1f1e; --text: #ececec; --quiet: #969896; --line: #ffffff21; --soft: #ffffff17;';
 
   const CSS = `
     :host { all: initial !important; color-scheme: inherit !important; position: fixed !important; top: 0 !important; left: 0 !important; z-index: 2147483647 !important; }
     @media print { :host { display: none !important; } }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     button { all: unset; box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    :focus-visible { outline: 2px solid #4c93ff; outline-offset: 2px; }
-    svg { display: block; flex: none; }
+    :focus-visible { outline: 1.5px solid var(--text); outline-offset: -1px; }
 
-    .root { ${THEME}
-      --ring: inset 0 0 0 2px var(--text);
-      /* The ring is light, so a liked key needs a dark gap between the ring and the yellow. */
-      --ring-like: inset 0 0 0 2px var(--text), inset 0 0 0 3.5px var(--channel);
-      /* 100vw includes the scrollbar. So the bar does not jump when only some variants have a scrollbar. */
-      position: fixed; inset: auto auto 20px 0; width: 100vw; max-width: none; height: 0; border: 0; overflow: visible; background: none; display: flex; justify-content: center; align-items: flex-end;
-      font: 500 12px/1.3 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; text-align: left; user-select: none; -webkit-user-select: none; -webkit-font-smoothing: antialiased; }
+    /* 100vw includes the scrollbar. So the bar does not jump when only some variants have a scrollbar. */
+    .root { ${LIGHT} position: fixed; inset: auto auto 14px 0; width: 100vw; max-width: none; height: 0; border: 0; overflow: visible; background: none; display: flex; justify-content: center; align-items: flex-end;
+      font: 400 12px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; user-select: none; -webkit-user-select: none; }
+    .root.dark { ${DARK} }
     .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .canvas { display: none; background-color: Canvas; } /* For matchPage(). */
 
-    /* Bar */
-    .bar { position: relative; flex: none; width: max-content; max-width: calc(100vw - 16px); display: flex; align-items: center; gap: 2px; padding: 3px; background: var(--bar); color: var(--text); border-radius: var(--radius); box-shadow: var(--edge), var(--shadow); }
-    .keys { display: flex; gap: 2px; min-width: 0; background: var(--channel); border-radius: var(--radius-key); box-shadow: inset 0 1px 3px #000; }
-    .key, .filter, .help { display: grid; place-items: center; height: var(--size); border-radius: var(--radius-key); transition: background .14s, color .14s, opacity .14s; }
-    .key:hover, .filter:hover, .help:hover { background: var(--hover); color: var(--text); }
-
-    .key { width: var(--size); min-width: 0; font-weight: 600; color: var(--text-quiet); }
-    .key.open { background: var(--open); color: var(--text); box-shadow: var(--ring); }
-    .key.liked { background: var(--like); color: var(--like-text); font-weight: 750; }
-    .key.liked.open { box-shadow: var(--ring-like); }
-    .key.faint:not(:hover) { opacity: var(--faint); }
+    .bar { position: relative; flex: none; max-width: calc(100vw - 16px); height: 28px; padding: 0 3px; display: flex; align-items: center; background: var(--bg); color: var(--quiet); border-radius: 7px; box-shadow: 0 0 0 1px var(--line); }
+    .keys { display: flex; min-width: 0; }
+    .key, .filter, .help { display: grid; place-items: center; height: 22px; border-radius: 5px; }
+    .key:hover, .filter:hover, .help:hover { color: var(--text); }
+    .key { position: relative; width: 22px; min-width: 0; }
+    .key.open { background: var(--soft); color: var(--text); font-weight: 600; }
+    .key.liked::after { content: ""; position: absolute; left: 50%; bottom: 1px; width: 3px; height: 3px; margin-left: -1.5px; border-radius: 50%; background: var(--text); }
+    .key.faint:not(:hover) { opacity: .4; }
 
     /* All names are in the same cell, so the bar is as wide as the longest name and never changes width. */
-    .names { display: grid; align-items: center; min-width: 0; padding: 0 4px; }
-    .names > * { grid-area: 1 / 1; visibility: hidden; width: max-content; max-width: 210px; padding: 3px 7px; border-radius: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
+    .names { display: grid; align-items: center; min-width: 0; padding: 0 8px; color: var(--text); line-height: 1.4; }
+    .names > * { grid-area: 1 / 1; visibility: hidden; width: max-content; max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .names > .shown { visibility: visible; }
-    .names > .liked { background: var(--like); color: var(--like-text); }
-    .divider { flex: none; width: 1px; height: 16px; margin: 0 5px; background: var(--line); }
-    .filter { grid-auto-flow: column; align-content: center; justify-content: center; gap: 4px; min-width: 44px; padding: 0 7px; font-weight: 750; font-variant-numeric: tabular-nums; }
-    .filter.none { color: var(--text-quiet); }
-    .filter[aria-pressed=true] { background: var(--like); color: var(--like-text); }
-    .help { width: var(--size); font-weight: 650; color: var(--text-quiet); }
-    /* The list is above the bar, so it does not change the size of the bar. It has no shadow, because that would fall on the bar. */
-    .hotkeys { position: absolute; right: 0; bottom: calc(100% + 8px); display: grid; grid-template-columns: auto auto auto; align-items: center; gap: 6px 10px; padding: 10px 12px; white-space: nowrap; background: var(--bar); border-radius: var(--radius); box-shadow: var(--edge); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .14s, visibility .14s; }
-    .help:is(:hover, :focus-visible) + .hotkeys { opacity: 1; visibility: visible; }
-    .hotkeys > span { display: flex; gap: 3px; }
-    kbd { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 4px; background: var(--channel); font: inherit; font-weight: 650; line-height: 20px; text-align: center; }
-    @media (max-width: 700px) { .names, .divider, .filter, .help, .hotkeys { display: none; } }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }`;
-
-  const FILTER_ICON = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 3.500h11L9.500 8.500v4l-3 1v-5Z"/></svg>';
+    .filter { min-width: 56px; padding: 0 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .filter[aria-pressed=true] { background: var(--soft); color: var(--text); }
+    .help { width: 20px; }
+    /* The list is above the bar, so it does not change the size of the bar. */
+    .hotkeys { position: absolute; right: 0; bottom: calc(100% + 6px); display: grid; grid-template-columns: auto auto auto; gap: 7px 12px; padding: 10px 12px; white-space: nowrap; background: var(--bg); border-radius: 7px; box-shadow: 0 0 0 1px var(--line); visibility: hidden; pointer-events: none; }
+    .help:is(:hover, :focus-visible) + .hotkeys { visibility: visible; }
+    .hotkeys > span { display: flex; gap: 6px; }
+    kbd { font: inherit; color: var(--text); }
+    @media (max-width: 700px) { .names, .filter, .help, .hotkeys { display: none; } }`;
 
   // ---- Keys
   const MOVE = { a: -1, arrowleft: -1, d: 1, arrowright: 1 };
@@ -94,6 +69,15 @@
   const OWNS_KEYS = 'input, textarea, select, [contenteditable]:not([contenteditable=false]), [role=textbox], [role=combobox], [role=slider], [role=separator], [role=listbox], [role=menu], [role=tablist], [role=grid], [role=tree], [role=radiogroup]';
   const isForPage = (e) => e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || !e.key
     || e.composedPath().some((n) => n instanceof Element && n.matches(OWNS_KEYS));
+
+  // Any CSS color as [red, green, blue, alpha], from 0 to 255.
+  const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const rgba = (color) => {
+    pixel.clearRect(0, 0, 1, 1);
+    pixel.fillStyle = color;
+    pixel.fillRect(0, 0, 1, 1);
+    return pixel.getImageData(0, 0, 1, 1).data;
+  };
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -207,15 +191,14 @@
       shadow.innerHTML = `<style>${CSS}</style><div class="root">
         <div class="bar" role="toolbar" aria-label="Prototype variants">
           <div class="keys">${this.list.map(({ key }) => `<button class="key" data-key="${esc(key)}">${esc(key)}</button>`).join('')}</div>
-          <div class="names">${this.list.map(({ key, name }) => `<span data-name="${esc(key)}">${esc(key)}&ensp;${esc(name)}</span>`).join('')}</div>
-          <span class="divider"></span>
-          <button class="filter">${FILTER_ICON}<span></span></button>
+          <div class="names">${this.list.map(({ key, name }) => `<span data-name="${esc(key)}">${esc(name)}</span>`).join('')}</div>
+          <button class="filter"></button>
           <button class="help" aria-label="Hotkeys" aria-describedby="hotkeys">?</button>
           <div class="hotkeys" id="hotkeys" role="tooltip">${HOTKEYS.map(([letters, arrows, text]) => `${[letters, arrows].map((keys) => `<span>${keys && keys.split(' ').map((k) => `<kbd>${k}</kbd>`).join('')}</span>`).join('')}<div>${text}</div>`).join('')}</div>
         </div>
-        <div class="live" aria-live="polite"></div></div>`;
+        <div class="live" aria-live="polite"></div><i class="canvas"></i></div>`;
       const $ = (s) => shadow.querySelector(s);
-      this.ui = { root: $('.root'), filter: $('.filter'), live: $('.live'), keys: [...shadow.querySelectorAll('.key')], names: [...shadow.querySelectorAll('[data-name]')] };
+      this.ui = { root: $('.root'), bar: $('.bar'), canvas: $('.canvas'), filter: $('.filter'), live: $('.live'), keys: [...shadow.querySelectorAll('.key')], names: [...shadow.querySelectorAll('[data-name]')] };
       // The top layer keeps the bar in place when a parent in the page has a transform.
       try { this.ui.root.popover = 'manual'; this.ui.root.showPopover(); } catch {}
 
@@ -228,6 +211,29 @@
         else if (b.dataset.key !== undefined) this.go(b.dataset.key);
       };
       window.addEventListener('keydown', (e) => { if (!isForPage(e) && this.press(e.key, e.shiftKey)) e.preventDefault(); }, { signal: this.listeners.signal });
+
+      // The page can change its theme while the bar is open.
+      const { signal } = this.listeners, again = () => this.matchPage();
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', again, { signal });
+      const theme = new MutationObserver(again);
+      for (const el of [document.documentElement, document.body]) theme.observe(el, { attributes: true });
+      signal.addEventListener('abort', () => { theme.disconnect(); clearTimeout(this.later); });
+    }
+
+    // Makes the bar light or dark, as the page behind it. Small elements such as buttons and cards do not count.
+    matchPage() {
+      const look = () => {
+        if (!this.isConnected) return;
+        const { root, bar, canvas } = this.ui, box = bar.getBoundingClientRect();
+        const behind = document.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+          .filter((el) => el !== this && el.getBoundingClientRect().width >= innerWidth / 2);
+        const colors = [...behind, document.body, document.documentElement, canvas].map((el) => rgba(getComputedStyle(el).backgroundColor));
+        const [r, g, b] = colors.find((c) => c[3] > 127) ?? [255, 255, 255];
+        root.classList.toggle('dark', r * .299 + g * .587 + b * .114 < 128);
+      };
+      requestAnimationFrame(() => requestAnimationFrame(look)); // A framework renders the new variant after the event.
+      clearTimeout(this.later);
+      this.later = setTimeout(look, 400); // The page can fade to its new color.
     }
 
     say(text) { if (this.ui) this.ui.live.textContent = text; }
@@ -243,15 +249,12 @@
         b.setAttribute('aria-label', `${this.fullName(k)}${liked ? ', liked' : ''}`);
         b.title = `${this.fullName(k)}\nW likes the open variant, S removes the like`;
       }
-      for (const n of ui.names) {
-        n.classList.toggle('shown', n.dataset.name === this.current);
-        n.classList.toggle('liked', this.likes.has(n.dataset.name));
-      }
-      ui.filter.classList.toggle('none', !count);
+      for (const n of ui.names) n.classList.toggle('shown', n.dataset.name === this.current);
       ui.filter.setAttribute('aria-pressed', this.onlyLiked);
-      ui.filter.lastElementChild.textContent = count;
+      ui.filter.textContent = `${count} liked`;
       ui.filter.title = this.onlyLiked ? 'Go through all variants (F)' : 'Go through liked variants only (F)';
       ui.filter.setAttribute('aria-label', `${ui.filter.title}, ${count} liked`);
+      this.matchPage();
     }
   }
 
