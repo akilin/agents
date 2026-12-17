@@ -37,7 +37,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 7. Once all tickets are complete, finish the integration branch with these steps. `<base>` is the branch the integration branch was created from.
    1. Call the Skill tool with `apply-coding-taste`, scope `<base>...HEAD`, commit instructions "commit each pass on its own".
-   2. Call the Skill tool with `code-review`, fixed point `<base>`, passing only the spec, so that the review covers all of it.
+   2. Call the Skill tool with `code-review`, fixed point `<base>`, passing the spec.
    3. Note the `HEAD` SHA. Fix all issues raised by the code review in a single fresh **implementer subagent**.
    4. Call the Skill tool with `apply-coding-taste` again, scope `<noted SHA>...HEAD`, so that it covers only the fixes, commit instructions "commit each pass on its own".
 
