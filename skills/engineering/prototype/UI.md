@@ -53,43 +53,55 @@ Draft each variant. Hold each one to:
 
 Variants must be **structurally different**: different layout, different information hierarchy, different primary affordance, not just different colours. Three slightly-tweaked card grids isn't a UI prototype, it's wallpaper. If two drafts come out too similar, redo one with explicit "do not use a card grid" guidance.
 
-### 3. Wire them together
+### 3. Add the switcher
 
-Create a single switcher component on the route:
+Use the ready-made switcher, which sits next to this file. **Do not write your own switcher, and do not restyle this one.** The user knows its keys and its look, so it must be the same in every prototype.
+
+Copy the files with `cp` into the prototype's folder. Do not retype them.
+
+- **React**: [PrototypeSwitcher.tsx](PrototypeSwitcher.tsx) and [prototype-switcher.js](prototype-switcher.js).
+- **Plain HTML, or another framework**: only [prototype-switcher.js](prototype-switcher.js).
+
+It has no other dependencies, and it contains its own styles. It handles the bar, the hotkeys, the likes and the `?variant=` URL param.
+
+Give each variant a short name that says what is different about it, e.g. `Sidebar layout`. The variants have the letters `A`, `B`, `C`, … as keys.
+
+### 4. Wire the variants
+
+**React.** Pass the variants by name. The component gives them the letters in order, shows only the open one, and leaves the bar out of production builds. It needs React 19.2 or later.
 
 ```tsx
-// pseudo-code, adapt to the project's framework
-const variant = searchParams.get('variant') ?? 'A';
-return (
-  <>
-    {variant === 'A' && <VariantA {...data} />}
-    {variant === 'B' && <VariantB {...data} />}
-    {variant === 'C' && <VariantC {...data} />}
-    <PrototypeSwitcher variants={['A','B','C']} current={variant} />
-  </>
-);
+import { PrototypeSwitcher } from './PrototypeSwitcher';
+
+export function JobsPage() {
+  const jobs = useJobs(); // Existing data fetching stays here, above the variants.
+
+  return (
+    <PrototypeSwitcher
+      variants={{
+        'Table': <JobsTable jobs={jobs} />,
+        'Board': <JobsBoard jobs={jobs} />,
+      }}
+    />
+  );
+}
 ```
 
-For sub-shape A (existing page): keep all the existing data fetching above the switcher; only the rendered subtree changes per variant.
+Each variant keeps its own state while another one is open. State that the user wants to see in every variant, such as filters, a selected row or form input, belongs above the switcher: keep it in the page and pass it to each variant as props.
 
-For sub-shape B (new page): the throwaway route under `/prototype/<name>` mounts the same switcher.
+**Plain HTML.** Put `data-variant` and `data-name` on each variant, and `hidden` on all but the first. The switcher shows one and hides the rest. The page also works when the user double-clicks the file.
 
-### 4. Build the floating switcher
+```html
+<main data-variant="A" data-name="Table">…</main>
+<main data-variant="B" data-name="Board" hidden>…</main>
 
-A small fixed-position bar at the bottom-centre of the screen with three pieces:
+<prototype-switcher></prototype-switcher>
+<script src="prototype-switcher.js"></script>
+```
 
-- **Left arrow**: cycles to the previous variant (wraps around).
-- **Variant label**: shows the current variant key and, if the variant exports a name, that name too. e.g. `B (Sidebar layout)`.
-- **Right arrow**: cycles forward (wraps around).
+**Another framework.** Put a `<prototype-switcher>` element on the page, with a `variants` attribute that contains JSON: `[{"key":"A","name":"Table"}]`. Render the variant that is in `?variant=`, and render again on the `variantchange` event on `window` (`event.detail.key`). Leave the element out of production builds, so a stray prototype merge can't ship the bar to users.
 
-Behaviour:
-
-- Clicking an arrow updates the URL search param (use the framework's router, e.g. `router.replace` on Next, `navigate` on React Router, etc) so the variant is shareable and reload-stable.
-- Keyboard: `←` and `→` arrow keys also cycle. Don't intercept arrow keys when an `<input>`, `<textarea>`, or `[contenteditable]` is focused.
-- Visually distinct from the page (e.g. high-contrast pill, subtle shadow) so it's obviously not part of the design being evaluated.
-- Hidden in production builds: gate on `process.env.NODE_ENV !== 'production'` or an equivalent check, so a stray prototype merge can't ship the bar to users.
-
-Put the switcher in a single shared component so both sub-shapes can reuse it. Locate it wherever shared UI lives in the project.
+For sub-shape A (existing page), keep all the existing data fetching above the variants, so only the rendered subtree changes. For sub-shape B (new page), the throwaway route mounts the variants in the same way.
 
 ### 5. Hand it over
 
@@ -99,8 +111,8 @@ Surface the URL (and the `?variant=` keys). The user will flip through whenever 
 
 Once a variant has won, capture the answer (which variant and why), then capture the prototype the way the [SKILL](SKILL.md) describes. Fold the winner into the real code and move the rest onto the throwaway branch, not into main:
 
-- **Sub-shape A**: fold the winner into the existing page; drop the losing variants and the switcher from main.
-- **Sub-shape B**: promote the winning variant to a real route; drop the throwaway route and the switcher from main.
+- **Sub-shape A**: fold the winner into the existing page; drop the losing variants and the switcher files from main.
+- **Sub-shape B**: promote the winning variant to a real route; drop the throwaway route and the switcher files from main.
 
 The full set of variants is the primary source, so it lands on the throwaway branch, not the bin, since variant components and the switcher left in the main branch rot fast and confuse the next reader.
 
