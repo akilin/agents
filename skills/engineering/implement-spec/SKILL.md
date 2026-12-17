@@ -28,8 +28,10 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 4. Use a fresh **implementer subagent** for each ticket, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
-   - calls the Skill tool with `tdd` to build the ticket;
-   - merges the integration branch tip into its own branch before reporting done
+   - reads its ticket and the spec, then calls the Skill tool with `tdd` to build the ticket, and commits;
+   - calls the Skill tool with `code-review`, fixed point the integration branch, passing its ticket and the spec;
+   - fixes the issues raised itself, reruns the tests and commits. It does this once, with no second review;
+   - merges the integration branch tip into its own branch before reporting done. If the merge brought in changes, it reruns the tests and fixes what broke.
 
 5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.
 
@@ -37,7 +39,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 7. Once all tickets are complete, finish the integration branch with these steps. `<base>` is the branch the integration branch was created from.
    1. Call the Skill tool with `apply-coding-taste`, scope `<base>...HEAD`, commit instructions "commit each pass on its own".
-   2. Call the Skill tool with `code-review`, fixed point `<base>`.
+   2. Call the Skill tool with `code-review`, fixed point `<base>`, passing only the spec, so that the review covers all of it.
    3. Note the `HEAD` SHA. Fix all issues raised by the code review in a single fresh **implementer subagent**.
    4. Call the Skill tool with `apply-coding-taste` again, scope `<noted SHA>...HEAD`, so that it covers only the fixes, commit instructions "commit each pass on its own".
 
