@@ -152,7 +152,7 @@ The pack also installs the whole [engineering pack](#engineering-pack), and thro
 
 | Name | Applies to | What it covers |
 |---|---|---|
-| `frontend-testing` | `**` (every file) | Load the `frontend-testing` skill before writing, changing or reviewing React web app tests, also when `tdd` is already loaded. |
+| `frontend-testing` | `**` (every file) | Load the `frontend-testing` skill before writing, changing or reviewing React web app tests, also when `tdd` is already loaded. Component and unit tests by default; Playwright E2E tests only to check a happy path for each API endpoint the UI calls, behavior that needs a real browser or backend, or code wired once for the whole app. |
 
 The pack also installs the whole [engineering pack](#engineering-pack), and through it the [general pack](#general-pack).
 

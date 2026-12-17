@@ -31,7 +31,7 @@ Test at the lowest level that can verify the behavior:
 
 ### What gets an E2E test
 
-1. **A happy path per endpoint.** At least one happy-path E2E test exercises each API endpoint the frontend calls. Write the tests as user flows. One flow can cover several endpoints: "create a group, then see it in the list" covers the `POST` and the `GET`. This proves what the MSW handlers only assume: the route and the shape of the response.
+1. **A happy path per endpoint.** At least one happy-path E2E test exercises each API endpoint the frontend calls. Write the tests as user flows. One flow can cover several endpoints: "create a group, then see it in the list" covers the `POST` and the `GET`. This proves what the MSW handlers only assume: the route and the shape of the response. When a change makes the frontend call an endpoint that no E2E test covers, add a flow or extend an existing one.
 2. **Behavior that needs the real thing.** A behavior gets an E2E test when it needs a real browser or the real backend to happen at all: file upload and download, behavior that depends on layout, browser features jsdom lacks.
 3. **Wired once, tested once.** Code that the app wires in one place and every feature then uses gets one E2E test, through one representative feature. Other features cover their use of it with component tests. E.g.:
    - a deep link survives a full page reload (the server's fallback to `index.html`);
