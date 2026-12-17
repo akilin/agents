@@ -1,3 +1,5 @@
+/* eslint-disable */
+// @ts-nocheck
 // PROTOTYPE ONLY. <prototype-switcher>: a bar to switch between UI variants and like the good ones.
 // One file with no dependencies and no build step. Copy it next to the prototype and do not edit the copy.
 //
@@ -15,7 +17,8 @@
 //
 //   <prototype-switcher variants='[{"key":"A","name":"Table"},{"key":"B","name":"Board"}]'></prototype-switcher>
 //
-// Keys: A D or left right = move. W or up = like, S or down = remove the like. F = go through liked variants only.
+// Keys: A D or left right = move. W or up = like, S or down = remove the like. F = go through liked variants only. H = hide or show the bar.
+// A click on the open letter also adds or removes its like. The likes stay after a reload, and reset when the list of variants changes.
 (() => {
   if (typeof window === 'undefined' || customElements.get('prototype-switcher')) return; // Server render, or loaded twice.
 
@@ -39,6 +42,7 @@
     .canvas { display: none; background-color: Canvas; } /* For matchPage(). */
 
     .bar { position: relative; flex: none; max-width: calc(100vw - 16px); height: 28px; padding: 0 3px; display: flex; align-items: center; background: var(--bg); color: var(--quiet); border-radius: 7px; box-shadow: 0 0 0 1px var(--line); }
+    .bar[inert] { opacity: 0; } /* Hidden with H. It keeps its place, because matchPage() needs it. */
     .keys { display: flex; min-width: 0; }
     .key, .filter, .help { display: grid; place-items: center; height: 22px; border-radius: 5px; }
     .key:hover, .filter:hover, .help:hover { background: var(--hover); color: var(--text); }
@@ -64,7 +68,7 @@
   // ---- Keys
   const MOVE = { a: -1, arrowleft: -1, d: 1, arrowright: 1 };
   const LIKE = { w: true, arrowup: true, s: false, arrowdown: false };
-  const HOTKEYS = [['A D', '← →', 'Previous or next variant'], ['W', '↑', 'Like'], ['S', '↓', 'Remove the like'], ['F', '', 'Liked variants only']]; // For the list on "?".
+  const HOTKEYS = [['A D', '← →', 'Previous or next variant'], ['W', '↑', 'Like'], ['S', '↓', 'Remove the like'], ['F', '', 'Liked variants only'], ['H', '', 'Hide or show the bar']]; // For the list on "?".
   // These elements need the keys for themselves.
   const OWNS_KEYS = 'input, textarea, select, [contenteditable]:not([contenteditable=false]), [role=textbox], [role=combobox], [role=slider], [role=separator], [role=listbox], [role=menu], [role=tablist], [role=grid], [role=tree], [role=radiogroup]';
   const isForPage = (e) => e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || !e.key
@@ -101,8 +105,12 @@
 
       this.onlyLiked = false;
       this.store = `prototype-likes:${location.pathname}`;
+      this.round = JSON.stringify(this.list); // Another list of variants is a new round, and its likes start empty.
       this.likes = new Set();
-      try { this.likes = new Set(JSON.parse(sessionStorage.getItem(this.store)) ?? []); } catch {}
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(this.store));
+        if (saved?.round === this.round) this.likes = new Set(saved.likes);
+      } catch {}
 
       const asked = new URLSearchParams(location.search).get('variant');
       this.current = null;
@@ -165,7 +173,7 @@
       if (on === this.likes.has(key)) return;
       on ? this.likes.add(key) : this.likes.delete(key);
       if (!this.liked.length) this.onlyLiked = false;
-      try { sessionStorage.setItem(this.store, JSON.stringify([...this.likes])); } catch {}
+      try { sessionStorage.setItem(this.store, JSON.stringify({ round: this.round, likes: [...this.likes] })); } catch {}
       this.say(`${key} ${on ? 'liked' : 'not liked'}`);
       this.render();
     }
@@ -176,11 +184,18 @@
       this.render();
     }
 
+    toggleBar() {
+      const { bar } = this.ui;
+      bar.inert = !bar.inert;
+      this.say(bar.inert ? 'Bar hidden' : 'Bar shown');
+    }
+
     press(key, shift) { // Returns true if the key did something.
       const k = key.toLowerCase();
       if (k in MOVE) this.move(MOVE[k], this.onlyLiked || shift);
       else if (k in LIKE) this.like(this.current, LIKE[k]);
       else if (k === 'f') this.filter(!this.onlyLiked);
+      else if (k === 'h') this.toggleBar();
       else return false;
       return true;
     }
@@ -208,6 +223,7 @@
         const b = e.target.closest('button');
         if (!b) return;
         if (b === this.ui.filter) this.filter(!this.onlyLiked);
+        else if (b.dataset.key === this.current) this.like(this.current, !this.likes.has(this.current));
         else if (b.dataset.key !== undefined) this.go(b.dataset.key);
       };
       window.addEventListener('keydown', (e) => { if (!isForPage(e) && this.press(e.key, e.shiftKey)) e.preventDefault(); }, { signal: this.listeners.signal });
@@ -247,7 +263,7 @@
         b.classList.toggle('faint', !open && !liked && this.onlyLiked);
         b.setAttribute('aria-pressed', open);
         b.setAttribute('aria-label', `${this.fullName(k)}${liked ? ', liked' : ''}`);
-        b.title = `${this.fullName(k)}\nW likes the open variant, S removes the like`;
+        b.title = this.fullName(k) + (open ? `\nClick or press ${liked ? 'S to remove the like' : 'W to like'}` : '');
       }
       for (const n of ui.names) n.classList.toggle('shown', n.dataset.name === this.current);
       ui.filter.setAttribute('aria-pressed', this.onlyLiked);

@@ -57,7 +57,7 @@ Variants must be **structurally different**: different layout, different informa
 
 Use the ready-made switcher, which sits next to this file. **Do not write your own switcher, and do not restyle this one.** The user knows its keys and its look, so it must be the same in every prototype.
 
-Copy the files with `cp` into the prototype's folder. Do not retype them.
+Copy the files with `cp` into the prototype's folder. Do not retype them. You do not need to read them: step 4 shows all that you need.
 
 - **React**: [PrototypeSwitcher.tsx](PrototypeSwitcher.tsx) and [prototype-switcher.js](prototype-switcher.js).
 - **Plain HTML, or another framework**: only [prototype-switcher.js](prototype-switcher.js).
@@ -65,6 +65,8 @@ Copy the files with `cp` into the prototype's folder. Do not retype them.
 It has no other dependencies, and it contains its own styles. It handles the bar, the hotkeys, the likes and the `?variant=` URL param.
 
 Give each variant a short name that says what is different about it, e.g. `Sidebar layout`. The variants have the letters `A`, `B`, `C`, … as keys.
+
+Do not rename, reorder, add or remove variants while the user is still choosing. The switcher sees a changed list as a new round and clears the user's likes.
 
 ### 4. Wire the variants
 
