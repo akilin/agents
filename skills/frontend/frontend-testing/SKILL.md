@@ -88,8 +88,22 @@ test('when the server returns 409, shows the email-taken error', …)
 - **Arrange / Act / Assert separated by blank lines**
 - **Exactly one Act** per unit or component test. An E2E test is one flow of several steps.
 - Multiple assertions are fine when they verify **one behavior**.
+- **No unproven changes.** When the name claims that an action changes something, don't check only the state after the action. If that state was already there, the test passes without the change. Make Arrange guarantee a different starting state, or assert the starting state before the action. Seeing the test fail first does not always expose this: it can fail only because the button does not exist yet. For the starting state, assert something visible, not only that the new state is absent: an absence check also passes on a page that has not loaded yet.
 - **No `if`, loops, `switch`, or `try/catch`** in tests.
 - The same test with several inputs is a `test.each`.
+
+```tsx
+// Proves the starting state: without the first assertion, a page that is always Ukrainian passes.
+test('when the language changes, shows the welcome message in the new language', async () => {
+  const user = userEvent.setup();
+  render(<HomePage />);
+  expect(await screen.findByRole('heading', { name: 'Good afternoon' })).toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Ukrainian' }));
+
+  expect(await screen.findByRole('heading', { name: 'Доброго дня' })).toBeInTheDocument();
+});
+```
 
 ## Test Data
 - **Define a happy-path object** at the top of the test file, typed with the real type. A test changes only the property its name is about, with spread syntax. No builder functions.

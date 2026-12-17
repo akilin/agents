@@ -31,7 +31,7 @@ A test is a claim about what users of the code can observe through its interface
 
 A **seam** is the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
 
-**Test only at pre-agreed seams.** Before writing any test, propose the seams to the user, each with a one-line note on what it catches and what it misses, and get them confirmed. Agreeing seams up front puts the testing effort on critical paths and complex logic instead of every edge case.
+**Choose the seams before writing any test.** Use the seams that the spec or ticket names. Otherwise, use the existing seam when the code already has tests at one. When the work needs a new seam or the choice is unclear, propose the seams to the user, each with a one-line note on what it catches and what it misses, and get them confirmed. If you can't ask, e.g. as a subagent, pick the seam yourself and name it in your report. Choosing seams up front puts the testing effort on critical paths and complex logic instead of every edge case.
 
 When the shape of the interface itself is in question (how deep the module is, where the seam belongs), call the Skill tool with "codebase-design" for the vocabulary. It is a reference to consult, not a session to run.
 
@@ -39,6 +39,7 @@ When the shape of the interface itself is in question (how deep the module is, w
 
 - **Implementation-coupled**: mocks internal collaborators, tests private methods, or verifies through a side channel (querying the database instead of using the interface). The tell: the test breaks on a refactor that didn't change behavior.
 - **Tautological**: the assertion recomputes the expected value the way the code does (`expect(add(a, b)).toBe(a + b)`), so it can never disagree with the code. Take expected values from an independent source: a known-good literal, a worked example, the spec.
+- **Unproven change**: the name claims that an action changes something, but the test checks only the state after the action. If that state was already there, the test passes without the change. Make Arrange guarantee a different starting state, or assert the starting state before the action. Red does not always expose this: the test can fail only because the button or method does not exist yet.
 - **Horizontal slicing**: writing all tests first, then all implementation. Bulk tests verify _imagined_ behavior and lock in test structure before you understand the implementation. Work in vertical slices instead: one test, one implementation, repeat, each cycle informed by the last.
 
 ## Rules of the loop

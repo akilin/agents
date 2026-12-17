@@ -1,14 +1,15 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along three axes: Standards (does the code follow this repo's documented coding standards?), Spec (does the code match what the originating issue/spec asked for?) and Tests (would the tests fail if the behavior broke, and are they at the right level?). Runs the reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
-Two-axis review of the changes since a fixed point the user supplies, including uncommitted work:
+Three-axis review of the changes since a fixed point the user supplies, including uncommitted work:
 
 - **Standards**: does the code conform to this repo's documented coding standards?
 - **Spec**: does the code faithfully implement the originating issue / spec?
+- **Tests**: does each behavior have a test that fails when the behavior breaks, at the lowest level that can verify it?
 
-Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
+The axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
 The issue tracker should have been provided to you. If not, tell the user to run `/setup-akilin-skills`.
 
@@ -20,7 +21,7 @@ Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main
 
 The changes are `git diff --merge-base <fixed-point>` (committed, staged and unstaged) plus the untracked files, listed with `git ls-files --others --exclude-standard` from the repo root. List the commits with `git log <fixed-point>..HEAD --oneline`.
 
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and there are changes to review. A bad ref or an empty change set should fail here, not inside two parallel sub-agents.
+Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and there are changes to review. A bad ref or an empty change set should fail here, not inside the parallel sub-agents.
 
 ### 2. Identify the spec source
 
@@ -55,15 +56,15 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
-### 4. Spawn both sub-agents in parallel
+### 4. Spawn the sub-agents in parallel
 
-Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
+Issue all sub-agent calls together, in the foreground, and aggregate the reports they return.
 
 **Standards sub-agent prompt** should include:
 
 - Both commands (the diff and the untracked files) and the commit list.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides them. Skip anything tooling enforces. Keep each finding to a line or two, and report every finding."
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides them. Skip anything tooling enforces. Skip testing rules, such as missing tests, test level, test naming and assertions: the Tests axis covers them. Keep each finding to a line or two, and report every finding."
 
 **Spec sub-agent prompt** should include:
 
@@ -73,17 +74,28 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
+**Tests sub-agent prompt** should include:
+
+- Both commands (the diff and the untracked files) and the commit list.
+- The path or fetched contents of the spec, if there is one.
+- The paths of the standards-source files from step 3 that cover testing, if any. They override the skills below.
+- The instruction to load the testing skill for each stack in the diff before reviewing (e.g. `dotnet-testing` for C#, `frontend-testing` for React), and the files that skill tells it to read. If no testing skill fits the stack, load `tdd` and `test-data`.
+- The brief: "Change no files. Work through three questions. (a) **Missing tests**: list each behavior that the diff adds or changes, including the ones the spec names. For each, find the test that fails if the behavior breaks, also among existing tests outside the diff. If there is none, report it with the realistic bug that would go unnoticed. Don't report what the testing rules say not to test, and don't ask for tests just to raise coverage. (b) **Tests that don't prove their name**: for each new or changed test, look for a plausible broken implementation that still passes it, including one that does nothing. If you find one, describe it. Typical causes: the asserted state was already there before the action, the assertion is weaker than the name, the expected value comes from production code, a test double returns a default. (c) **Wrong level**: check each new or changed test in both directions. *Too high*: an integration or E2E test of something that a unit or component test can check. The testing skill lists the valid reasons to use the real database, server or browser. If none applies to the test, report it and the level it belongs at, e.g. an E2E test of a required-field error belongs in a component test. *Too low*: a test that fakes the very thing its name claims to check. Report the test and the level it needs, e.g. a unit test with a mocked repository can't show that a query skips deleted users, so it needs an integration test. Then report any other breach of the testing rules in new or changed tests: cite the rule. Quote the test name or the hunk for each finding. Keep each finding to a line or two, and report every finding."
+
+If the diff changes no behavior and no tests (e.g. only docs, formatting or renames), skip the Tests sub-agent and note this in the final report.
+
 ### 5. Aggregate
 
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+Present the reports under `## Standards`, `## Spec` and `## Tests` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the axes are deliberately separate (see _Why three axes_).
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
-## Why two axes
+## Why three axes
 
-A change can pass one axis and fail the other:
+A change can pass two axes and fail the third:
 
 - Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
 - Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
+- Code that is correct today, with tests that stay green when it breaks → **Standards and Spec pass, Tests fail.**
 
-Reporting them separately stops one axis from masking the other.
+Reporting them separately stops one axis from masking the others.
