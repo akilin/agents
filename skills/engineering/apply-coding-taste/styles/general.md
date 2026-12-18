@@ -41,7 +41,7 @@ if (ownerId is -1) ...
 Test code (test projects, `*.test.*` and `*.spec.*` files) has its own rules:
 
 - Never replace a literal with a constant from production code.
-- Leave a constant from production code where it is in Arrange. There it only brings the test to its start: the route of the page that the test opens, the login of a seeded user, a configuration key. Everywhere else, replace such a constant with a literal: in the URL of the endpoint under test, in a boundary value and in an expected value. Enum members (`OrderStatus.Cancelled`) are not such constants: keep them everywhere.
+- Replace a constant from production code with a literal where the test claims something about the value: in the URL of the endpoint under test, in a boundary value (also when Arrange builds it) and in an expected value. Leave the constant where it only brings the test to its start: the route of the page that the test opens, the login of a seeded user, a configuration key. Enum members (`OrderStatus.Cancelled`) are not such constants: keep them everywhere.
 - Do not give a name to a literal that the file uses one time: an input value, an expected value, message text, a URL or a boundary value.
 - Keep each name that the test code owns, and never put its value back inline. Such a name is a local, a const or a happy-path object that the test file declares with a literal value. Two cases are common. A test asserts a value through the input that holds it (`dto.Email`). Many tests in a file share one value, such as the URL of the endpoint that they all call.
 - When many tests in a file repeat one literal, move it into a const in that file.
@@ -60,7 +60,7 @@ await act.Should().ThrowAsync<EmailTakenException>().WithMessage(ErrorMessages.E
 await act.Should().ThrowAsync<EmailTakenException>().WithMessage("Email alice@example.com is already taken.");
 ```
 
-Why: a test states the expected result a second time, independently of the code. A test that reads the constant the code reads compares the code with itself, so it stays green when the constant changes by mistake. A constant that the test file declares has its own literal value, so the test stays independent. A value that is used one time is easiest to read inline.
+Why: a test states the expected result a second time, independently of the code. A test that reads the constant the code reads compares the code with itself, so it stays green when the constant changes by mistake. A boundary value that is built from the constant moves with it, so the test passes for any limit. A value that only brings the test to its start is not a claim, so a second copy of it protects nothing. A constant that the test file declares has its own literal value, so the test stays independent. A value that is used one time is easiest to read inline.
 
 Some prefixes carry fixed meanings:
 - `ThrowIf…` throws if the check fails, and returns the value so checks can chain.

@@ -54,6 +54,8 @@ Always cover:
 
 **Input that the frontend can check is checked on the frontend**, before any request: required fields, formats, lengths, ranges. Test each such rule, even if the form does not check it yet. If the form leaves it to the server, the frontend validation is missing: add it when you are building or changing the form, otherwise report it to the user. The server still checks every rule, and it alone checks those that need its data, such as a taken email.
 
+Validate a value the same way the server validates it (for example, trimmed only if the server trims it), and show the message at the field.
+
 A feature's tests cover the logic that lives in the feature. Behavior that app-wide code gives to every feature, such as a global error handler or a session redirect, gets its own tests once, not once per feature.
 
 ### Never test
