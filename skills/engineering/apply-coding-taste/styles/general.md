@@ -1,10 +1,8 @@
 # General style preferences
 
-Readability is more important than brevity.
-Explicit code is better than compact code when the compact version requires a mental pause to parse.
-Fewer lines is not the goal; easier comprehension is.
+Readability is more important than brevity. Explicit code is better than compact code when the compact version requires a mental pause to parse. Fewer lines is not the goal; easier comprehension is.
 
-The line length limit, wherever a rule mentions it, is `max_line_length` in the repo's `.editorconfig`. When that is `off` or not set, use 120.
+The line length limit, wherever a rule mentions it, is `max_line_length` in the repo's `.editorconfig`. When that is `off` or not set, use 120. The limit applies to code only. Do not break lines of markdown or other prose to fit it.
 
 Some rules let a line go a little over the limit. "A little over" means up to 25 characters, and "too long" means more than that. When a rule mentions neither, the line must fit within the limit.
 

@@ -55,8 +55,7 @@ Decision question: **"Could this code behave differently against a real database
 
 ### File Structure
 - Folder per class under test, file per method under test
-- Put tests under `{Layer}/{SUT}Tests/`
-e.g. `Services/UserServiceTests/CreateUserTests.cs` or `Entities/UserTests/UserConstructorTests.cs` or `Controllers/UserControllerTests/DeleteUserTests.cs`.
+- Put tests under `{Layer}/{SUT}Tests/` e.g. `Services/UserServiceTests/CreateUserTests.cs` or `Entities/UserTests/UserConstructorTests.cs` or `Controllers/UserControllerTests/DeleteUserTests.cs`.
 
 ### Test method naming
 
