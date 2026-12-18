@@ -7,6 +7,7 @@
 // The variants get the letters A, B, C in this order. ?variant=B in the URL opens the second one.
 // A hidden variant keeps its state, but its effects stop until you open it again.
 // A production build shows the variant without the bar.
+// A test (NODE_ENV is "test") renders only the open variant, without the bar, so the tests of the page see one variant.
 import { Activity, createElement, useSyncExternalStore, type ReactNode } from 'react';
 import './prototype-switcher.js';
 
@@ -22,6 +23,8 @@ export function PrototypeSwitcher({ variants }: { variants: Record<string, React
   const list = Object.entries(variants).map(([name, view], i) => ({ key: String.fromCharCode(65 + i), name, view }));
   const key = useSyncExternalStore(onChange, keyInUrl, () => null);
   const open = list.find((v) => v.key === key) ?? list[0];
+
+  if (process.env.NODE_ENV === 'test') return <>{open.view}</>; // The tests of the page then find each element one time.
 
   return (
     <>

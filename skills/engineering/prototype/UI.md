@@ -17,7 +17,7 @@ A UI prototype is much easier to judge when it's **butting up against the rest o
 
 ### Sub-shape A: adjustment to an existing page (preferred)
 
-The route already exists. Variants are rendered **on the same route**, gated by a `?variant=` URL search param. The existing data fetching, params, and auth all stay. Only the rendering swaps. This is the default; pick it unless there's a specific reason not to.
+The route already exists. Variants are rendered **on the same route**, gated by a `?variant=` URL search param. The existing data fetching, params, auth and submit handlers all stay. Only the rendering swaps. This is the default; pick it unless there's a specific reason not to.
 
 If the prototype is for something that doesn't yet have a page but *would naturally live inside one* (a new section of the dashboard, a new card on the settings screen, a new step in an existing flow), it's still sub-shape A. Mount the variants inside the host page.
 
@@ -37,6 +37,8 @@ In both sub-shapes the floating bottom bar is identical.
 
 Default to **3-5 variants**.
 
+For a redesign of an existing page, make the current design the first variant and name it `Current`. It is extra: it does not count toward the default of 3-5, or toward the number of variants that the user asked for.
+
 Write down the plan in one line, in the prototype's location or a top-of-file comment:
 
 > "Three variants of the settings page, switchable via `?variant=`, on the existing `/settings` route."
@@ -52,6 +54,8 @@ Draft each variant. Hold each one to:
 - A clear exported component name, e.g. `VariantA`, `VariantB`, `VariantC`.
 
 Variants must be **structurally different**: different layout, different information hierarchy, different primary affordance, not just different colours. Three slightly-tweaked card grids isn't a UI prototype, it's wallpaper. If two drafts come out too similar, redo one with explicit "do not use a card grid" guidance.
+
+The switcher bar from step 3 floats above the bottom of the page. Design each variant as if the bar is not there. Do not add padding or move content to keep the page clear of it: the user can hide the bar with `H`.
 
 ### 3. Add the switcher
 
@@ -70,7 +74,7 @@ Do not rename, reorder, add or remove variants while the user is still choosing.
 
 ### 4. Wire the variants
 
-**React.** Pass the variants by name. The component gives them the letters in order, shows only the open one, and leaves the bar out of production builds. It needs React 19.2 or later.
+**React.** Pass the variants by name. The component gives them the letters in order, shows only the open one, and leaves the bar out of production builds. In a test (`NODE_ENV` is `test`) it renders only the open variant, without the bar. It needs React 19.2 or later.
 
 ```tsx
 import { PrototypeSwitcher } from './PrototypeSwitcher';
@@ -122,5 +126,5 @@ The full set of variants is the primary source, so it lands on the throwaway bra
 
 - **Variants that differ only in colour or copy.** That's a tweak, not a prototype. Real variants disagree about structure.
 - **Sharing too much code between variants.** A shared `<Header>` is fine; a shared `<Layout>` defeats the point. Each variant should be free to throw out the layout.
-- **Wiring variants to real mutations.** Read-only prototypes are fine. If a variant needs to mutate, point it at a stub: the question is "what should this look like", not "does the backend work".
+- **Wiring variants to new real mutations.** Keep the submit handler that the page already has, and pass it to each variant. If a variant needs a mutation that the page does not have, point it at a stub: the question is "what should this look like", not "does the backend work".
 - **Promoting the prototype directly to production.** The variant code was written under prototype constraints (no tests, minimal error handling). Rewrite it properly when you fold it in.

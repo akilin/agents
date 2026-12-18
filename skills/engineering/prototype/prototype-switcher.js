@@ -75,8 +75,9 @@
     || e.composedPath().some((n) => n instanceof Element && n.matches(OWNS_KEYS));
 
   // Any CSS color as [red, green, blue, alpha], from 0 to 255.
-  const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  let pixel; // Made on first use. A component test loads this file in jsdom, which has no canvas and logs an error for getContext().
   const rgba = (color) => {
+    pixel ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     pixel.clearRect(0, 0, 1, 1);
     pixel.fillStyle = color;
     pixel.fillRect(0, 0, 1, 1);
@@ -230,7 +231,7 @@
 
       // The page can change its theme while the bar is open.
       const { signal } = this.listeners, again = () => this.matchPage();
-      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', again, { signal });
+      window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', again, { signal }); // Old jsdom does not have it.
       const theme = new MutationObserver(again);
       for (const el of [document.documentElement, document.body]) theme.observe(el, { attributes: true });
       signal.addEventListener('abort', () => { theme.disconnect(); clearTimeout(this.later); });
@@ -238,6 +239,7 @@
 
     // Makes the bar light or dark, as the page behind it. Small elements such as buttons and cards do not count.
     matchPage() {
+      if (!document.elementsFromPoint) return; // jsdom does not have it. In a component test the bar stays light.
       const look = () => {
         if (!this.isConnected) return;
         const { root, bar, canvas } = this.ui, box = bar.getBoundingClientRect();
