@@ -1,6 +1,6 @@
 'use client';
 // PROTOTYPE ONLY. Shows one UI variant at a time, with the bar from prototype-switcher.js to switch between them.
-// Copy this file and prototype-switcher.js next to the prototype. Do not edit the copies. Needs React 19.2 or later.
+// Copy this file and prototype-switcher.js next to the prototype. Do not edit the copies.
 //
 //   <PrototypeSwitcher variants={{ 'Table': <JobsTable jobs={jobs} />, 'Board': <JobsBoard jobs={jobs} /> }} />
 //

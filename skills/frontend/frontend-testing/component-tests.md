@@ -13,7 +13,7 @@ Testing style: classicist (Detroit) by default.
 A component test may fake only these boundaries:
 - **The network**, with MSW at the HTTP level. The app's fetch code, API module, data-fetching library and error mapping stay real.
 - **Time and randomness** (`vi.useFakeTimers`, `vi.setSystemTime`).
-- **Browser features jsdom lacks**, e.g. `matchMedia`, `IntersectionObserver`, the clipboard.
+- **Browser features jsdom lacks**, e.g. `IntersectionObserver`, the clipboard.
 - **A third-party SDK**, through your own small adapter module. `vi.mock` is allowed for that adapter only. Don't mock what you don't own.
 
 Never `vi.mock` your own components, hooks, stores, router or API module.
