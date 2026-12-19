@@ -9,7 +9,9 @@ cd "$(dirname "$0")"
 
 # IDE0130 is excluded because dotnet format has no fix for it and crashes on it
 # (https://github.com/dotnet/format/issues/1623). The build still reports it. Drop the exclusion once that issue is fixed.
-dotnet format --exclude-diagnostics IDE0130 -v q
+# RunAnalyzersDuringBuild is the same switch as in the build below, as an environment variable because dotnet format has no -p.
+# Without it, dotnet format skips the CA rules where the repo's build removes them for agents.
+RunAnalyzersDuringBuild=true dotnet format --exclude-diagnostics IDE0130 -v q
 
 # --no-incremental: an up-to-date project isn't recompiled, so its violations would go unreported.
 # The -p switches turn the rules on even where the repo's build turns them off for agents.
