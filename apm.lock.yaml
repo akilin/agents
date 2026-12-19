@@ -1,5 +1,7 @@
-lockfile_version: '1'
-apm_version: 0.35.0
+lockfile_version: '4'
+apm_version: 0.42.0
+manifest_targets:
+- claude
 dependencies:
 - repo_url: _local/general
   name: general
@@ -7,7 +9,7 @@ dependencies:
   package_type: apm_package
   source: local
   local_path: ./packs/general
-  content_hash: sha256:d6ae7d5c9e419cce2d6fe4a6fa6d2675208e5c655c685db9967302a319c6bfd9
+  content_hash: sha256:20df046f3d8d26384bfd61ec953c131de97c092346503c8dd8868e5bf23a9306
 - repo_url: _local/ask-questions
   name: ask-questions
   version: unknown
@@ -23,7 +25,7 @@ dependencies:
   local_path: ../../skills/general/ask-questions
   declaring_parent: ./packs/general
   anchored_local_path: skills/general/ask-questions
-  content_hash: sha256:05cd0670f5f455e6238f160a5a994f608a0c0d446b2f8cca794fb4e27a644559
+  content_hash: sha256:ef71c3160406dd6d3a30648ce6c137b0d3aaa34183f670931e7424974f8bf9de
 - repo_url: _local/communication-style.instructions.md
   name: communication-style.instructions.md
   version: 1.0.0
@@ -33,12 +35,12 @@ dependencies:
   deployed_files:
   - .claude/rules/communication-style.md
   deployed_file_hashes:
-    .claude/rules/communication-style.md: sha256:b5dd2ecb61302c3a0a481f744ac09ab2bb2a1541ec7ee5785cdacba4d3814608
+    .claude/rules/communication-style.md: sha256:4f7da6addd85fff641e70614789cfa9212cdc4bf4ecb6cf7af150acdbbb39bc3
   source: local
   local_path: ../../instructions/general/communication-style.instructions.md
   declaring_parent: ./packs/general
   anchored_local_path: instructions/general/communication-style.instructions.md
-  content_hash: sha256:96bca1648705608352686bb18937c6f103bd5a5d92f71b9484cdb652c246b7e4
+  content_hash: sha256:2c8eece006c48b4e375d33b85f90017a436533d4883fc0109026878a75a32276
 - repo_url: _local/grilling
   name: grilling
   version: unknown
@@ -54,7 +56,7 @@ dependencies:
   local_path: ../../skills/general/grilling
   declaring_parent: ./packs/general
   anchored_local_path: skills/general/grilling
-  content_hash: sha256:7f05c8de78e2c7f9b39f24c1f2beac54f0ed9820d39b83ca10652eb56b7f51b5
+  content_hash: sha256:c2b8eda921ce8c03bab05fe7704b312418deb88160879ccd6d8d0887db8a24cb
 - repo_url: _local/handoff
   name: handoff
   version: unknown
@@ -70,7 +72,7 @@ dependencies:
   local_path: ../../skills/general/handoff
   declaring_parent: ./packs/general
   anchored_local_path: skills/general/handoff
-  content_hash: sha256:3f1ddce28f361ce80f3ea5015390417c7560a3dda8f4e6bcd39486550a5bb2d1
+  content_hash: sha256:12732f36d169017de66a9649eda1eade60d8708538238c85aa2c23400c926132
 deployments:
 - kind: project-relative
   target: claude
@@ -80,7 +82,7 @@ deployments:
   owners:
   - local:instructions/general/communication-style.instructions.md
   active_owner: local:instructions/general/communication-style.instructions.md
-  content_hash: sha256:b5dd2ecb61302c3a0a481f744ac09ab2bb2a1541ec7ee5785cdacba4d3814608
+  content_hash: sha256:4f7da6addd85fff641e70614789cfa9212cdc4bf4ecb6cf7af150acdbbb39bc3
 - kind: project-relative
   target: claude
   value: .claude/skills/ask-questions

@@ -4,4 +4,4 @@ applyTo: '**/*.cs'
 ---
 ### EF Core
 - Configure entities via `IEntityTypeConfiguration<T>` classes, never via attributes on the entity class.
-- Default DeleteBehavior is set to `ClientNoAction`. Configure `Cascade` or `SetNull` explicitly when they are needed.
+- The default `DeleteBehavior` is `ClientNoAction`. Configure `Cascade` or `SetNull` on each relationship that needs it.
