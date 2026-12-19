@@ -74,7 +74,7 @@ Do not rename, reorder, add or remove variants while the user is still choosing.
 
 ### 4. Wire the variants
 
-**React.** Pass the variants by name. The component gives them the letters in order, shows only the open one, and leaves the bar out of production builds. In a test (`NODE_ENV` is `test`) it renders only the open variant, without the bar. It needs React 19.2 or later.
+**React.** Pass the variants by name. The component gives them the letters in order, shows only the open one, and leaves the bar out of production builds. In a test (`NODE_ENV` is `test`) it renders only the open variant, without the bar.
 
 ```tsx
 import { PrototypeSwitcher } from './PrototypeSwitcher';

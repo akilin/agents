@@ -231,7 +231,7 @@
 
       // The page can change its theme while the bar is open.
       const { signal } = this.listeners, again = () => this.matchPage();
-      window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', again, { signal }); // Old jsdom does not have it.
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', again, { signal });
       const theme = new MutationObserver(again);
       for (const el of [document.documentElement, document.body]) theme.observe(el, { attributes: true });
       signal.addEventListener('abort', () => { theme.disconnect(); clearTimeout(this.later); });

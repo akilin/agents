@@ -13,3 +13,7 @@ After adding, renaming or moving anything under `skills/`, `instructions/` or `p
 # Instruction file headings
 
 Start the body of every `*.instructions.md` file, right after the frontmatter, with a `###` heading naming its topic, e.g. `### EF Core`. Use `###`, not `##`: `apm compile` merges instruction files that share an `applyTo` glob into one `AGENTS.md` under a generated `## Files matching <glob>` heading, and the file's heading is the only thing that separates it from the others there.
+
+# Latest versions only
+
+Assume the latest version of every language, framework, library and tool, both in the content you write under `skills/` and `instructions/` and in the work you do in this repo. State only the current way to do something. Do not add backwards compatibility notes: no fallback for an older version, such as "if on an older version, use `api.foo()`", and no note on when a feature became available, such as "(C# 12+)".
