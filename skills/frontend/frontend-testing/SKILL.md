@@ -1,6 +1,6 @@
 ---
 name: frontend-testing
-description: Writes and reviews tests for React web apps. Unit tests, component tests with React Testing Library and Playwright E2E tests. Test level selection, naming, file structure, fakes, test data and assertions. Use when adding, changing, or reviewing tests in TypeScript React web apps, or when the user asks for tests for a frontend feature or bug fix.
+description: Writes and reviews tests for React web apps. Unit tests, component tests with React Testing Library and Playwright E2E tests. Test level selection, naming, file structure, helpers, fakes, test data and assertions. Use when adding, changing, or reviewing tests in TypeScript React web apps, or when the user asks for tests for a frontend feature or bug fix.
 ---
 
 # Frontend testing
@@ -11,6 +11,7 @@ For React web apps tested with Vitest, React Testing Library, MSW and Playwright
 - Before writing or reviewing unit or component tests, read [component-tests.md](component-tests.md).
 - Before writing or reviewing playwright E2E tests, read [e2e-tests.md](e2e-tests.md).
 - If `package.json` lists `@akilin/api-kit`, also read [api-kit.md](api-kit.md).
+- Before writing a test, read the helpers that the app's tests already share (`src/test/`, `e2e/utils/`). Do not write by hand what one of them already does, and do not add a second helper for it.
 
 ## Core Rules
 
@@ -70,7 +71,7 @@ A feature's tests cover the logic that lives in the feature. Behavior that app-w
 ### File Structure
 - Unit and component tests sit next to the source: `UserForm.tsx` → `UserForm.test.tsx`, `parseDuration.ts` → `parseDuration.test.ts`.
 - E2E tests sit in a top-level `e2e/` folder, one `*.spec.ts` file per flow, in one subfolder per feature area, named like the feature's folder in the source: `e2e/groups/create-group.spec.ts`. Tests of code wired once for the whole app (login, expired session, deep link, error handling) go in `e2e/app/`.
-- Helpers that several E2E specs share go in `e2e/utils/`, one file per subject: `e2e/utils/users.ts`. A helper that only one spec uses stays in that spec.
+- Helpers that several test files share go in a shared folder, one file per subject: `src/test/expectations.ts` for unit and component tests, `e2e/utils/users.ts` for E2E tests. A helper that only one file uses stays in that file.
 
 ### Test naming
 
@@ -101,12 +102,33 @@ test('when the server returns 409, shows the email-taken error', …)
 test('when the language changes, shows the welcome message in the new language', async () => {
   const user = userEvent.setup();
   render(<HomePage />);
-  expect(await screen.findByRole('heading', { name: 'Good afternoon' })).toBeInTheDocument();
+  await expectHeading('Good afternoon');
 
   await user.click(screen.getByRole('button', { name: 'Ukrainian' }));
 
-  expect(await screen.findByRole('heading', { name: 'Доброго дня' })).toBeInTheDocument();
+  await expectHeading('Доброго дня');
 });
+```
+
+## Helpers
+
+A test body reads as a short description of the behavior. How the app renders an element, and the setup and steps that tests repeat, go behind named functions.
+
+- **Extract on the second use** of the same setup, the same user steps, or an assertion that shows how the app renders something. When a second file needs the helper, move it to the shared folder and replace the copies in the same change.
+- **A check that already reads well in one line stays inline**: `expect(saveButton).toBeDisabled()`, `await expect(page).toHaveURL('/login')`.
+- **Name it after what the user sees or does**: `expectErrorToast`, `expectFieldError`, `expectLoginPage`, `saveNewPassword`. Never after the mechanism: `expectAlertRole`.
+- **The values that the test is about are arguments**: the message, the label, the input. A helper never hides the Act, or the detail that makes this scenario different.
+- **Expected text inside a helper is a literal**, never a production constant.
+- **A helper matches how this app renders the element.** `expectErrorToast` can find `role="alert"` only in an app where nothing but a toast has that role. The names here are examples: each app gets the helpers that its own UI needs.
+
+```ts
+// ❌ Each test repeats how the app renders a toast and a field error.
+expect(await screen.findByRole('alert')).toHaveTextContent('This organization is archived. You cannot add users to it.');
+await waitFor(() => expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Enter a valid email address'));
+
+// ✅ Each test says what the user sees.
+await expectErrorToast('This organization is archived. You cannot add users to it.');
+await expectFieldError('Email', 'Enter a valid email address');
 ```
 
 ## Test Data

@@ -146,7 +146,7 @@ The pack also installs the whole [engineering pack](#engineering-pack), and thro
 
 | Name | What it does |
 |---|---|
-| `frontend-testing` | Writes and reviews tests for React web apps: unit tests, component tests with the network faked by MSW, and Playwright E2E tests against the real backend. Covers test level selection (E2E only for a happy path per endpoint, behavior that needs a real browser or backend, and code wired once for the whole app), naming, file structure, fakes, test data and assertions. Has extra rules for apps that use `@akilin/api-kit`. Follows `test-data` from the engineering pack, which this pack installs. |
+| `frontend-testing` | Writes and reviews tests for React web apps: unit tests, component tests with the network faked by MSW, and Playwright E2E tests against the real backend. Covers test level selection (E2E only for a happy path per endpoint, behavior that needs a real browser or backend, and code wired once for the whole app), naming, file structure, helpers, fakes, test data and assertions. Has extra rules for apps that use `@akilin/api-kit`. Follows `test-data` from the engineering pack, which this pack installs. |
 
 **Instructions** (install path: `akilin/agents/instructions/frontend/<name>.instructions.md`)
 

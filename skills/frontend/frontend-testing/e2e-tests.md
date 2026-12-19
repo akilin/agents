@@ -44,13 +44,29 @@ export default defineConfig({
 ## Finding elements
 
 - `getByRole` with a name and `getByLabel` first, then `getByText`. `getByTestId` is the last resort. No CSS or XPath selectors.
-- No page objects by default. When the same steps repeat across files, extract a helper function.
+
+## Helpers
+
+- No page objects by default. A helper is a plain function with `page` as its first parameter, because one test can use several pages.
+- No fixture that only passes `page` to the helpers. A fixture is for setup and cleanup that many specs repeat.
+
+```ts
+// e2e/utils/groups.ts: the steps that several group specs share
+import type { Page } from '@playwright/test';
+
+export async function searchGroups(page: Page, name: string) {
+  await page.goto('/groups');
+  await page.getByRole('searchbox', { name: 'Search groups' }).fill(name);
+}
+```
 
 ## Example
 
 ```ts
 // e2e/groups/create-group.spec.ts
 import { expect, test } from '@playwright/test';
+import { searchGroups } from '../utils/groups';
+import { expectSuccessToast } from '../utils/toasts';
 
 test('with a new group, shows it in the group list', async ({ page }) => {
   const name = `Reading Group ${crypto.randomUUID()}`;
@@ -59,9 +75,8 @@ test('with a new group, shows it in the group list', async ({ page }) => {
   await page.getByLabel('Name').fill(name);
   await page.getByRole('button', { name: 'Create group' }).click();
 
-  await expect(page.getByRole('status')).toHaveText(`${name} was created`);
-  await page.goto('/groups');
-  await page.getByRole('searchbox', { name: 'Search groups' }).fill(name);
+  await expectSuccessToast(page, `${name} was created`);
+  await searchGroups(page, name);
   await expect(page.getByRole('link', { name })).toBeVisible();
 });
 ```

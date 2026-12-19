@@ -20,7 +20,7 @@ Never `vi.mock` your own components, hooks, stores, router or API module.
 
 ## Setting up the happy path
 
-- **A request without a handler fails the test.** The shared MSW server listens with `onUnhandledFrame: 'error'` (MSW 2: `onUnhandledRequest: 'error'`) and resets its handlers after each test. Otherwise a missing or mistyped handler lets a test pass for the wrong reason.
+- **A request without a handler fails the test.** The shared MSW server listens with `onUnhandledFrame: 'error'` and resets its handlers after each test. Otherwise a missing or mistyped handler lets a test pass for the wrong reason.
 - **Happy-path handlers are set in the file's `beforeEach`**, with the file's happy-path objects as responses. A test overrides only the handler its name is about, with `server.use(…)`.
 - **One helper per file renders the subject and performs the action**, taking the input as an argument. The Arrange section of a test then reads as "what's different about this scenario".
 - **The first test in each file is the happy path** using the defaults unchanged. It proves the defaults are valid, so every other test's override is the only thing that differs.
@@ -50,7 +50,30 @@ Never `vi.mock` your own components, hooks, stores, router or API module.
 - For async results, use `findBy…`. Never a fixed sleep.
 - For "is not shown", use `queryBy…` with `not.toBeInTheDocument()`.
 
+## Helpers
+
+- `screen` is a global import. A helper does not take it as a parameter.
+- **Wrap an assertion helper in `vi.defineHelper`.** A failure then points at the line of the test, not at a line inside the helper.
+
 ## Example
+
+```ts
+// src/test/expectations.ts: the assertions that several test files share
+import { screen, waitFor } from '@testing-library/react';
+import { expect, vi } from 'vitest';
+
+export const expectSuccessToast = vi.defineHelper(async (message: string) => {
+  expect(await screen.findByRole('status')).toHaveTextContent(message);
+});
+
+export const expectErrorToast = vi.defineHelper(async (message: string) => {
+  expect(await screen.findByRole('alert')).toHaveTextContent(message);
+});
+
+export const expectFieldError = vi.defineHelper(async (label: string, message: string) => {
+  await waitFor(() => expect(screen.getByLabelText(label)).toHaveAccessibleDescription(message));
+});
+```
 
 ```tsx
 // src/users/CreateUserForm.test.tsx
@@ -58,6 +81,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, expect, test } from 'vitest';
+import { expectErrorToast, expectFieldError, expectSuccessToast } from '../test/expectations';
 import { server } from '../test/server';
 import { CreateUserForm } from './CreateUserForm';
 import type { CreateUserRequest, User } from './types';
@@ -80,7 +104,7 @@ async function submitForm(input: CreateUserRequest) {
 test('with valid input, shows the created user', async () => {
   await submitForm(happyPathInput);
 
-  expect(await screen.findByRole('status')).toHaveTextContent(`${happyPathUser.name} was created`);
+  await expectSuccessToast(`${happyPathUser.name} was created`);
 });
 
 test.each(['   ', 'alice.example.com'])(
@@ -88,18 +112,18 @@ test.each(['   ', 'alice.example.com'])(
   async (email) => {
     await submitForm({ ...happyPathInput, email });
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Enter a valid email address');
+    await expectFieldError('Email', 'Enter a valid email address');
   },
 );
 
-test('when the email is taken, shows the email-taken error', async () => {
+test('when the organization is archived, shows the archived error', async () => {
   server.use(
-    http.post('/api/users', () => HttpResponse.json({ code: 'users.email-taken' }, { status: 409 })),
+    http.post('/api/users', () => HttpResponse.json({ code: 'organizations.archived' }, { status: 409 })),
   );
 
   await submitForm(happyPathInput);
 
-  expect(await screen.findByRole('alert')).toHaveTextContent(`Email ${happyPathInput.email} is already taken`);
+  await expectErrorToast('This organization is archived. You cannot add users to it.');
 });
 
 test('with spaces around the name, sends the trimmed name', async () => {
@@ -113,7 +137,7 @@ test('with spaces around the name, sends the trimmed name', async () => {
 
   await submitForm({ ...happyPathInput, name: '  Alice Archer  ' });
 
-  await screen.findByRole('status');
+  await expectSuccessToast(`${happyPathUser.name} was created`);
   expect(body).toEqual({ email: happyPathInput.email, name: 'Alice Archer' });
 });
 ```
