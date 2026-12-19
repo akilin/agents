@@ -7,7 +7,8 @@ This file says **what** to test at which level.
 ## Component tests of a feature
 
 - Cover every handler the component registers on its own requests: `.on(code)`, `.onFieldError`, `.onStatus`, `.onAnyError`, `.finally`, and what `.onSuccess` does.
-- One field-error test per form is enough: the `.onFieldError` handler treats all fields the same. Assert that the message shows at the named field.
+- One field-error test per form is enough, for a field that the form shows: the `.onFieldError` handler treats all these fields the same. Assert that the message shows at the named field.
+- Do not test a field error that the form does not show. The app's form helper shows it in a toast, and the helper has its own tests.
 - Do not test errors the component does not handle. They fall through to the policies in `api.ts`, which have their own tests.
 
 ```tsx
@@ -19,16 +20,6 @@ test('when the email is taken, shows the email-taken error', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent(`Email ${happyPathInput.email} is already taken`);
 });
 ```
-
-## Component tests of the policies
-
-The three policies in `api.ts` (`onUnauthorized`, `onUnexpected`, `defaultErrorCodeHandler`) are wired once, so they get one test file, next to `api.ts`. Cover:
-- a problem that no call handles → the default message;
-- a 401 → the login page;
-- a 5xx → the unexpected-error message;
-- a network failure → the unexpected-error message. The handler returns `HttpResponse.error()`.
-
-Send the requests through the real `api`, with the app's real router and message display mounted. Assert what the user sees: the message text on screen, the content of the login page. Never spy on the toast function or on `router.navigate`.
 
 ## E2E tests, once per app
 
