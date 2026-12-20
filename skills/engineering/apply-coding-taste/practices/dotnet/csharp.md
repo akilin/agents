@@ -105,7 +105,7 @@ Why: an entity can't exist in an invalid state, and the code that builds a type 
 
 ### Input DTOs are fully nullable; entities validate them with `ThrowIf…` chains
 
-Make every input DTO property nullable, required ones included. The entity validates and normalizes each value in one chain. No DataAnnotations, FluentValidation or `[Required]`.
+Make every input DTO property nullable, required ones included. The entity validates and normalizes each value in one chain.
 
 ```csharp
 // write

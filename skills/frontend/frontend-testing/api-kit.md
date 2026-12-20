@@ -1,6 +1,6 @@
 # Apps that use `@akilin/api-kit`
 
-The kit's own `api-kit-ts-tests` instruction says **how** to fake the API: the MSW server in `test/server.ts`, the `problem(…)` helper for every error response, and never mocking `api`, `useApi` or `fetch`. Follow it; this file does not repeat it. If that instruction is not installed, follow the testing section of the kit's README.
+The kit's own `api-kit-ts-tests` instruction says **how** to fake the API: the MSW server in `test/server.ts` and the `problem(…)` helper for every error response. Follow it; this file does not repeat it. If that instruction is not installed, follow the testing section of the kit's README.
 
 This file says **what** to test at which level.
 

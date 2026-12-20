@@ -4,7 +4,7 @@
 
 ### Options class plus validator, validated on start
 
-Bind each section to a `sealed` options class with a `SectionName` const and `required init` properties. Validate it with an `IValidateOptions<T>` that checks every key and adds every error, not only the first. In the validator, alias the section name as `private const string S`. The short name keeps the key strings short, so each check fits on one line more often. Register it with `ValidateOnStart`. Inject `IOptions<T>`. No DataAnnotations on options.
+Bind each section to a `sealed` options class with a `SectionName` const and `required init` properties. Validate it with an `IValidateOptions<T>` that checks every key and adds every error, not only the first. In the validator, alias the section name as `private const string S`. The short name keeps the key strings short, so each check fits on one line more often. Register it with `ValidateOnStart`. Inject `IOptions<T>`.
 
 ```csharp
 // write
