@@ -39,7 +39,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
    1. Call the Skill tool with `apply-coding-taste`, scope `<base>...HEAD`.
    2. Call the Skill tool with `code-review`, fixed point `<base>`, passing the spec.
    3. Note the `HEAD` SHA. Fix all issues raised by the code review in a single fresh **implementer subagent**, which commits the fixes.
-   4. Call the Skill tool with `apply-coding-taste` again, scope `<noted SHA>...HEAD`, so that it covers only the fixes.
+   4. Call the Skill tool with `apply-coding-taste` again, scope `<noted SHA>...HEAD`, so that it covers only the fixes from previous step.
 
 8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
 
