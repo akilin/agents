@@ -19,7 +19,7 @@ Prefer a precise long name over a short, vague one explained by a comment. Give 
 while (!ct.IsCancellationRequested)
 {
     await ProcessPendingMessages();
-    await 5.Seconds(ct);
+    await 5.Seconds.WithCancellation(ct);
 }
 ```
 

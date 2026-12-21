@@ -86,7 +86,7 @@ public class Product
 
     public Product(CreateProductDto dto)
     {
-        Name = dto.Name.ThrowIfEmpty(nameof(dto.Name));
+        Name = dto.Name.ThrowIfNullOrWhiteSpace(nameof(dto.Name));
     }
 }
 
@@ -111,8 +111,8 @@ Make every input DTO property nullable, required ones included. The entity valid
 // write
 public record CreateRoleDto(string? Name, Permission? Permission, List<int?>? Ids);
 
-Name = dto.Name.ThrowIfNullOrWhiteSpace(nameof(dto.Name)).Trim().ThrowIfTooLong(nameof(dto.Name));
-Permission = dto.Permission.ThrowIfNull(nameof(dto.Permission)).ThrowIfInvalidEnum(nameof(dto.Permission));
+Name = dto.Name.ThrowIfNullOrWhiteSpace(nameof(dto.Name)).Trim().ThrowIfStringTooLong(nameof(dto.Name));
+Permission = dto.Permission.ThrowIfNull(nameof(dto.Permission)).ThrowIfInvalidEnumValue(nameof(dto.Permission));
 Ids = dto.Ids.EmptyIfNull().RemoveNulls();
 
 // not

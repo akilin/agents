@@ -48,7 +48,7 @@ private readonly int _iterationCount = iterationCount > 0
 
 public int RequiredUserId => UserId ?? throw new UnreachableException("...");
 
-public static T ThrowIfInvalidEnum<T>(this T val, string field) where T : struct, Enum
+public static T ThrowIfInvalidEnumValue<T>(this T val, string field) where T : struct, Enum
     => Enum.IsDefined(val) ? val : throw new FieldErrorException(ParamErrorCodes.InvalidValue, field);
 ```
 
@@ -228,7 +228,7 @@ Start each later call on a new line, one level deeper. When the first line opens
 ```csharp
 // write
 var userIds = users.Select(x => x.Id).ToList();
-Name = dto.Name.ThrowIfNullOrWhiteSpace(nameof(dto.Name)).Trim().ThrowIfTooLong(nameof(dto.Name));
+Name = dto.Name.ThrowIfNullOrWhiteSpace(nameof(dto.Name)).Trim().ThrowIfStringTooLong(nameof(dto.Name));
 var activeNames = users
     .Where(x => x.IsActive)
     .Select(x => x.Name)
