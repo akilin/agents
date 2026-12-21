@@ -10,6 +10,7 @@ Write a comment only when a reader would ask "why is it done this way?" and the 
 - a workaround for a dependency bug or limitation. Link the issue and say when to remove it: "workaround for <issue link>, remove once fixed"
 - external behavior that contradicts the types or docs: "the SDK declares this non-nullable, but the API returns null when <condition>"
 - an accepted limitation or shortcut: "loads every row, which is ok for now. Add paging if the table grows"
+- a suppressed compiler or analyzer check, such as `#pragma warning disable`, `eslint-disable` or `@ts-expect-error`. Say why the check does not apply here: "the container owns this instance and disposes it". Skip the comment when the reason is obvious from the surrounding code
 - a link to the source of copied code or a non-obvious constant
 
 Don't write doc comments such as XML docs, JSDoc or docstrings. Names and signatures are the documentation. The exception is the public API of a package that other repos consume. Document that API, and say what the signature does not.
