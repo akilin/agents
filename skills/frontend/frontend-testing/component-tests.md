@@ -16,7 +16,7 @@ A component test may fake only these boundaries:
 - **Browser features jsdom lacks**, e.g. `IntersectionObserver`, the clipboard.
 - **A third-party SDK**, through your own small adapter module. `vi.mock` is allowed for that adapter only. Don't mock what you don't own.
 
-Never `vi.mock` your own components, hooks, stores or router.
+Never `vi.mock` your own components, hooks, stores, router or API module.
 
 ## Setting up the happy path
 
