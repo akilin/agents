@@ -115,7 +115,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 `akilin/agents/packs/dotnet` installs all of the items below.
 
 > [!NOTE]
-> This pack assumes my own conventions: central package management via `Directory.Packages.props` in multi-project solutions, shared settings in `Directory.Build.props`, a `$(RepoRoot)` MSBuild property for project references, NodaTime for dates and times (BCL types at library boundaries), EF Core with `ClientNoAction` as the default delete behaviour, and xUnit, Moq and FluentAssertions-style assertions for tests. It also assumes the build setup of the `setup-dotnet-essentials` skill in `akilin/demo-app`: central package management and a banned API list (`BannedSymbols.txt`). The pack does not repeat a rule that the build already reports.
+> This pack assumes my own conventions: central package management via `Directory.Packages.props` in multi-project solutions, shared settings in `Directory.Build.props`, a `$(RepoRoot)` MSBuild property for project references, NodaTime for dates and times (BCL types at library boundaries), EF Core with `ClientNoAction` as the default delete behaviour, and xUnit, Moq and FluentAssertions-style assertions for tests. It also assumes the build setup of the `setup-dotnet-essentials` skill in `akilin/demo-app`: central package management and a banned API list (`BannedSymbols.txt`). The pack repeats a rule that the build reports only when the mistake is common or expensive to fix late.
 
 **Skills** (install path: `akilin/agents/skills/dotnet/<name>`)
 
@@ -140,7 +140,7 @@ The pack also installs the whole [engineering pack](#engineering-pack), and thro
 `akilin/agents/packs/frontend` installs all of the items below.
 
 > [!NOTE]
-> This pack is for React web apps, not React Native. It assumes Vitest, React Testing Library with `user-event` in jsdom, MSW and Playwright for tests, and a backend that E2E tests can run against. It also assumes the oxlint rules of the `setup-aspnet-api-structure` skill in `akilin/demo-app`. The pack does not repeat a rule that the lint already reports.
+> This pack is for React web apps, not React Native. It assumes Vitest, React Testing Library with `user-event` in jsdom, MSW and Playwright for tests, and a backend that E2E tests can run against. It also assumes the oxlint rules of the `setup-aspnet-api-structure` skill in `akilin/demo-app`. The pack repeats a rule that the lint reports only when the mistake is common or expensive to fix late.
 
 **Skills** (install path: `akilin/agents/skills/frontend/<name>`)
 
