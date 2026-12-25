@@ -35,12 +35,12 @@ dependencies:
   deployed_files:
   - .claude/rules/communication-style.md
   deployed_file_hashes:
-    .claude/rules/communication-style.md: sha256:4f7da6addd85fff641e70614789cfa9212cdc4bf4ecb6cf7af150acdbbb39bc3
+    .claude/rules/communication-style.md: sha256:a82f538d93c7c388c12ca5017a9eed31c0fb8ce1323f597985b92e37765c1551
   source: local
   local_path: ../../instructions/general/communication-style.instructions.md
   declaring_parent: ./packs/general
   anchored_local_path: instructions/general/communication-style.instructions.md
-  content_hash: sha256:2c8eece006c48b4e375d33b85f90017a436533d4883fc0109026878a75a32276
+  content_hash: sha256:17c686f611276320861fe2ced80eb75a99bbefc7a6df90c6d24253dd27c74fb1
 - repo_url: _local/grilling
   name: grilling
   version: unknown
@@ -82,7 +82,7 @@ deployments:
   owners:
   - local:instructions/general/communication-style.instructions.md
   active_owner: local:instructions/general/communication-style.instructions.md
-  content_hash: sha256:4f7da6addd85fff641e70614789cfa9212cdc4bf4ecb6cf7af150acdbbb39bc3
+  content_hash: sha256:a82f538d93c7c388c12ca5017a9eed31c0fb8ce1323f597985b92e37765c1551
 - kind: project-relative
   target: claude
   value: .claude/skills/ask-questions

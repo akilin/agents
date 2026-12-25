@@ -26,8 +26,8 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-Some of the instructions under `instructions/engineering/` (packaged in the `engineering` pack)
-are adapted from https://github.com/cursor/plugins/tree/main/pstack
+Some of the instructions under `instructions/engineering/` and `instructions/general/` (packaged in the
+`engineering` and `general` packs) are adapted from https://github.com/cursor/plugins/tree/main/pstack
 and are distributed under the following license:
 
 MIT License
