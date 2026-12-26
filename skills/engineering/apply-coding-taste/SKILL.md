@@ -1,16 +1,16 @@
 ---
 name: apply-coding-taste
-description: "Apply my coding preferences (design practices, then style) to a git range or files, and commit. Only run it when implement or implement-spec calls it, or when the user asks for it by name."
+description: "Apply my coding preferences (design practices, then conventions) to a git range or files, and commit. Only run it when implement or implement-spec calls it, or when the user asks for it by name."
 ---
 
-Apply the built-in preferences to code that already works, in two passes:
+Apply the built-in preferences to code that already works, in the two **deferred passes**:
 
-1. **Practices**: design preferences. Following one can change behaviour, so this pass needs judgement and passing tests.
-2. **Styles**: style preferences and, in repos with a root `format.sh`, the repo's `.editorconfig`. These never change behaviour.
+1. **Practice pass**: is this the right design? Following a practice can change behaviour, so this pass needs judgement and passing tests.
+2. **Conventions pass**: is this written our way? It makes only mechanical fixes, which never change what the app does. In repos with a root `format.sh`, it also fixes what that script reports.
 
-Practices run first, because the code they change needs styling too. Each pass runs in its own fresh sub-agent and makes its own commit, so either one can be reverted alone.
+The practice pass runs first, because the conventions also apply to the code it changes. Each pass runs in its own fresh sub-agent and makes its own commits, so either one can be reverted alone.
 
-Don't read `practice-pass.md`, `style-pass.md`, `practices/` or `styles/` yourself; the sub-agents own them. This keeps the preferences out of the agent that writes the code.
+Don't read `practice-pass.md`, `conventions-pass.md`, `practices/` or `conventions/` yourself; the sub-agents own them. This keeps the preferences out of the agent that writes the code.
 
 ## Process
 
@@ -25,15 +25,36 @@ If the user or calling skill gave no scope, ask for it. Confirm the scope resolv
 
 The working tree must be clean. If it isn't, stop and tell the user.
 
-### 2. Run the passes
+### 2. Choose the passes
 
-Run each pass in its own fresh general-purpose sub-agent, in the foreground, with this prompt: "Read `<absolute path to this skill>/<pass file>` and follow it. Scope: `<scope>`."
+List the files in the scope. For a git range, use `git diff --name-only <range>`. Don't start a pass that has nothing to check.
 
-1. **Practice pass**: `practice-pass.md`, on the default model.
-2. **Style pass**: `style-pass.md`, with `model: sonnet`.
+**Practice pass**: skip it if no row matches a file in the scope. Paths are relative to this file.
 
-If the outcome of a pass is anything but `done`, stop, relay its report and wait for the user.
+| Scope contains | Practices |
+|---|---|
+| `*.cs` | `practices/dotnet/` |
+| `*.js`, `*.jsx`, `*.ts`, `*.tsx`, `*.mjs`, `*.cjs` | `practices/javascript/` |
+| `*.jsx`, `*.tsx`, `*.html`, `*.css`, `*.scss` | `practices/frontend/` |
 
-### 3. Report
+**Conventions pass**: skip it only if every file in the scope is Markdown that `format.sh` does not format. Read `format.sh` to find out. Without a `format.sh`, no Markdown is formatted. Any other file type starts the pass, also one that you don't know.
 
-Relay both reports, shortened: the commits made, the files touched, and every edit that was skipped or reverted, with its reason.
+### 3. Run the passes
+
+Run each pass that you did not skip in its own fresh general-purpose sub-agent, in the foreground, one after the other:
+
+1. **Practice pass**, on the default model, with this prompt: "Read `<absolute path to this skill>/practice-pass.md` and follow it. Scope: `<scope>`. Practices: `<absolute path of each matching folder>`." If the user or calling skill gave a spec or ticket, add: "Spec or ticket: `<path or reference>`."
+2. **Conventions pass**, with `model: sonnet` and this prompt: "Read `<absolute path to this skill>/conventions-pass.md` and follow it. Scope: `<scope>`." Don't give it the spec or ticket.
+
+If the outcome of a pass is anything but `done`, stop, relay its report and wait for the user. Don't fix what it reports, and don't run it again unasked.
+
+### 4. Report
+
+Relay both reports, shortened. Keep:
+
+- the commits made and the files touched
+- each skipped pass, with the reason
+- every edit that was skipped or reverted, with its reason
+- every conflict between a practice and the spec or ticket
+- the applied practices, and the line for each rule that the conventions pass fixed by hand
+- every finding that is left after `format failed`, with its file, line, rule and message

@@ -1,0 +1,76 @@
+# Conventions pass
+
+Apply the conventions in `conventions/` to code that already works, so that they never come up in review. You edit and commit; you never report convention findings for someone else to apply. The one exception is a `format.sh` finding that you can't fix within your limits.
+
+## Scope
+
+You are given one of:
+
+- **A git range** (e.g. `main...HEAD`): apply conventions only to the lines the range adds or changes. Touch other lines only as far as a change needs, such as the call sites of a changed signature. Leave every other line alone, even in the same file.
+- **Paths or globs**: apply conventions to those files in full.
+
+Pick the convention files by the file types in scope. Paths are relative to this file. The top level of `conventions/` holds global rules; each subfolder holds the rules for one stack. Read every `.md` file in the selected locations:
+
+| Scope contains | Read |
+|---|---|
+| any file | every file directly in [conventions/](conventions/) (not its subfolders) |
+| `*.cs`, `*.csproj`, `*.props` | every file in [conventions/dotnet/](conventions/dotnet/) |
+| `*.js`, `*.jsx`, `*.ts`, `*.tsx`, `*.mjs`, `*.cjs` | every file in [conventions/javascript/](conventions/javascript/) |
+
+A documented repo standard (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`) overrides a convention where they disagree.
+
+## Limits
+
+Make only mechanical fixes. They apply to the convention files and to the findings of `format.sh`.
+
+- **You may change** signatures and their call sites, tests included. Example: turn a DTO into a `record`.
+- **You must not change** what the app does, or what a test expects or proves.
+- **Leave a fix that needs a design decision.** Skip the convention at that spot. A `format.sh` finding like that is a finding that is left (step 1).
+
+You may change how an assertion is written, but not which value it expects or what it proves. Replace a literal with the input (`dto.Name`) only if the two values are equal. If they differ, the code derived the value, so the literal stays.
+
+## Process
+
+The working tree must be clean when you start. If it isn't, stop and report without touching anything.
+
+Steps 1 and 3 apply only when the repo root has a `format.sh`. Its exit code 0 means nothing is left to fix.
+
+### 1. Format
+
+Run `format.sh`. Try to fix by hand every finding it reports, and rerun it until it exits 0 or only findings are left that you can't fix within your limits. Then run the tests (see *Test* below) and commit the result as `format: apply format.sh` (skip both if nothing changed).
+
+If findings are left, stop here with the outcome `format failed`, and report each one. Don't apply any conventions. The user decides what to do.
+
+### 2. Apply the conventions
+
+Apply every rule from the selected convention files to the scope. Where the rules allow more than one form, leave the form that is there. Leave comments where they are. Stage the result with `git add -A`.
+
+### 3. Format again
+
+Run `format.sh` again. The first run left the code clean, so anything it does now comes from your convention edits and means a convention conflicts with the repo's tooling. It is a **conflict** if the run changes anything at all (`git diff`, which shows the unstaged changes, is non-empty, whitespace included) or exits non-zero.
+
+On a conflict, stop. Leave your convention edits staged and `format.sh`'s changes unstaged, so that `git diff` shows exactly what it did. Don't try to resolve it; a human decides whether the convention or the tooling changes. Report it as described below.
+
+### 4. Test and commit
+
+Run the tests, then commit the convention edits as `refactor: apply conventions`. Skip both if nothing changed.
+
+## Test
+
+Run the unit tests of every stack that you changed, with the commands in the repo's agent instructions (`AGENTS.md` / `CLAUDE.md`). For example, an edit in a `.tsx` file needs the frontend tests. If they document none for a stack, build it instead.
+
+If anything fails, revert the uncommitted edits you suspect caused it and run the tests once more. If they still fail, discard all uncommitted edits, so that the working tree is clean again, and stop with the outcome `tests failed`. Never change the code under test or what a test expects to make a test pass: a convention is never worth a behaviour change.
+
+In step 1, a finding whose fix you reverted is a finding that is left.
+
+## Report
+
+Keep it short. Return:
+
+- **Outcome**: `done`, `conflict`, `format failed`, `tests failed` or `dirty tree`.
+- **Commits**: the SHAs and subjects you created.
+- **Files touched** by the convention edits.
+- **Fixed by hand**: one line for each rule, from `format.sh` or from a convention file: the rule, the number of fixes and the number of changed files. Leave out what `format.sh` fixed automatically.
+- **Findings left** (only for `format failed`): each with the file, the line, the rule and the message.
+- **Reverted edits**: each with the file, the rule and the failing test.
+- **Conflict** (if any): the convention, the hunk you wrote, and what `format.sh` changed or reported about it.
