@@ -12,12 +12,12 @@ Run the script with `bash <folder of this skill>/sync-configs.sh`. Its header li
 
 ## Sync
 
-1. Start with a clean working tree. If there are uncommitted changes other than those of `apm update`, ask the user what to do with them.
+1. Start with a clean working tree. If there are uncommitted changes other than those of `apm install` or `apm update`, ask the user what to do with them.
 2. Run the script:
    - **The repo has a `.sync-configs`**: run it without arguments. It updates each config in the list and adds no other.
    - **The repo has none, or the user wants another config**: run it with the paths of the configs that the user named. If the user named none, list the templates and ask. A path is relative to the repo root, and its file name selects the template.
    - **The script stops because the repo already has the config**: run the `--adopt` command that it prints. It keeps the file of the repo and prints the differences: `-` lines are only in the template, `+` lines only in the repo. Ask the user which `-` lines to take over, and edit the file. Every difference that stays is a local edit from then on.
-3. Review `git diff`, and commit the synced files with `.sync-configs` and the changes of `apm update`.
+3. Review `git diff`, and commit the synced files with `.sync-configs` and the changes of `apm install` or `apm update`.
 4. If the repo has a `format.sh`, run it. It checks the whole repo, so a new rule can also report old code. Put this cleanup in its own commit, so that it does not end up in the next feature branch.
 
 ## Resolve a conflict
