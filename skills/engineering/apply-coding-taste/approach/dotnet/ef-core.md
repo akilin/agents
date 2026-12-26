@@ -1,4 +1,4 @@
-# EF Core practices
+# EF Core approach rules
 
 ## Raw SQL
 

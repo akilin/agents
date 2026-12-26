@@ -1,4 +1,4 @@
-# UI practices
+# UI approach rules
 
 ## Color
 

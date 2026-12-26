@@ -1,4 +1,4 @@
-# C# practices
+# C# approach rules
 
 ## Exceptions
 

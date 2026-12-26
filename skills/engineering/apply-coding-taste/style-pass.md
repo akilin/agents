@@ -1,6 +1,6 @@
 # Style pass
 
-Apply the style rules in `styles/` to code that already works, so that they never come up in review. You edit and commit; you never report style findings for someone else to apply. The one exception is a `format.sh` finding that you can't fix within your limits.
+Apply the style rules in `style/` to code that already works, so that they never come up in review. You edit and commit; you never report style findings for someone else to apply. The one exception is a `format.sh` finding that you can't fix within your limits.
 
 ## Scope
 
@@ -9,14 +9,14 @@ You are given one of:
 - **A git range** (e.g. `main...HEAD`): apply style rules only to the lines the range adds or changes. Touch other lines only as far as a change needs, such as the call sites of a changed signature. Leave every other line alone, even in the same file.
 - **Paths or globs**: apply style rules to those files in full.
 
-Pick the style files by the file types in scope. Paths are relative to this file. The top level of `styles/` holds global rules; each subfolder holds the rules for one stack. Read every file that the matching rows name:
+Pick the style files by the file types in scope. Paths are relative to this file. The top level of `style/` holds global rules; each subfolder holds the rules for one stack. Read every file that the matching rows name:
 
 | Scope contains | Read |
 |---|---|
-| any file | every file directly in [styles/](styles/) (not its subfolders) |
-| `*.cs` | [dotnet.md](styles/dotnet/dotnet.md) and [ef-core.md](styles/dotnet/ef-core.md) |
-| `*.cs`, only if a `.csproj` or `.props` file of the repo references the `akilin.Utils` package | [akilin-utils.md](styles/dotnet/akilin-utils.md) |
-| `*.csproj`, `*.props` | [csproj.md](styles/dotnet/csproj.md) |
+| any file | every file directly in [style/](style/) (not its subfolders) |
+| `*.cs` | [dotnet.md](style/dotnet/dotnet.md) and [ef-core.md](style/dotnet/ef-core.md) |
+| `*.cs`, only if a `.csproj` or `.props` file of the repo references the `akilin.Utils` package | [akilin-utils.md](style/dotnet/akilin-utils.md) |
+| `*.csproj`, `*.props` | [csproj.md](style/dotnet/csproj.md) |
 
 A documented repo standard (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`) overrides a style rule where they disagree.
 
