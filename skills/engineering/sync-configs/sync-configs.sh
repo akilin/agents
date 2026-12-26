@@ -26,6 +26,8 @@ read_lf() { tr -d '\r' < "$1"; }
 
 template_file() { echo "$templates/${1##*/}"; }
 
+is_relative_to_root() { [[ /$1/ != *//* && /$1/ != */./* && /$1/ != */../* ]]; }
+
 load_template() {
   read_lf "$(template_file "$1")" > "$work/template"
   template_hash=$(git hash-object --stdin < "$work/template")
@@ -105,7 +107,7 @@ if (($# == 0)) && [[ $mode != adopt ]]; then set -- "${!synced[@]}"; fi
 (($# > 0)) || stop "no config to work on. Name the configs, for example: .editorconfig"
 
 for path in "$@"; do
-  [[ /$path/ != *//* && /$path/ != */./* && /$path/ != */../* ]] || stop "$path is not a path relative to the repo root, such as src/.editorconfig"
+  is_relative_to_root "$path" || stop "$path is not a path relative to the repo root, such as src/.editorconfig"
   [[ -f $(template_file "$path") ]] || stop "no template for $path. The templates are:
 $(ls -A "$templates")"
 done
