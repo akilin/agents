@@ -1,4 +1,4 @@
-# .NET conventions
+# .NET style
 
 ## Expressions and layout
 

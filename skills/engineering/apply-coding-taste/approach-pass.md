@@ -1,4 +1,4 @@
-# Practice pass
+# Approach pass
 
 Apply the given design practices to code that already works, so that they never come up in review. You edit and commit; you never report practice findings for someone else to apply.
 

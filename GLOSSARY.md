@@ -13,12 +13,13 @@ A coding rule that applies after implementation, in one of the **deferred passes
 _Avoid_: late rule
 
 **Deferred passes**:
-The **practice pass** and the **conventions pass** together. `apply-coding-taste` runs them after implementation, each with a fresh agent.
+The **approach pass** and the **style pass** together. `apply-coding-taste` runs them after implementation, each with a fresh agent.
 _Avoid_: late passes, review phase
 
-**Practice pass**:
-The first of the **deferred passes**. It asks if the code has the right design.
+**Approach pass**:
+The first of the **deferred passes**. It asks if the code solves the problem the right way.
+_Avoid_: practice pass
 
-**Conventions pass**:
+**Style pass**:
 The second of the **deferred passes**. It asks if the code is written our way, and makes only mechanical fixes.
-_Avoid_: style pass
+_Avoid_: conventions pass

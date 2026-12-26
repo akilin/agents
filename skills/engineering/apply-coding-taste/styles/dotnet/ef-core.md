@@ -1,4 +1,4 @@
-# EF Core conventions
+# EF Core style
 
 ## Entities
 
