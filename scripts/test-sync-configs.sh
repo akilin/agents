@@ -14,9 +14,9 @@ sync_ok() { sync "$@" || fail "'sync $*' failed: $(cat "$work/output")"; }
 
 sync_fails() { ! sync "$@" || fail "'sync $*' passed: $(cat "$work/output")"; }
 
-template() { printf '%s\n' "${@:2}" > "$skill/templates/$1"; }
+write_template() { printf '%s\n' "${@:2}" > "$skill/templates/$1"; }
 
-config() { printf '%s\n' "${@:2}" > "$1"; }
+write_config() { printf '%s\n' "${@:2}" > "$1"; }
 
 commit() { git add -A && git commit -qm "$1"; }
 
@@ -30,8 +30,8 @@ expect_config() {
 expect_output() { grep -qF -- "$1" "$work/output" || fail "the output has no '$1': $(cat "$work/output")"; }
 
 test_first_copy_adds_only_the_named_config() {
-  template .editorconfig 'indent = 4'
-  template BannedSymbols.txt 'ban clocks'
+  write_template .editorconfig 'indent = 4'
+  write_template BannedSymbols.txt 'ban clocks'
 
   sync_ok .editorconfig
 
@@ -41,7 +41,7 @@ test_first_copy_adds_only_the_named_config() {
 }
 
 test_a_config_goes_to_the_named_folder_of_the_repo_root() {
-  template oxlint.config.ts 'rules'
+  write_template oxlint.config.ts 'rules'
   mkdir -p docs
   cd docs || exit 1
 
@@ -51,11 +51,11 @@ test_a_config_goes_to_the_named_folder_of_the_repo_root() {
 }
 
 test_update_replaces_a_config_without_local_edits() {
-  template .editorconfig 'indent = 4'
-  template BannedSymbols.txt 'ban clocks'
+  write_template .editorconfig 'indent = 4'
+  write_template BannedSymbols.txt 'ban clocks'
   sync_ok .editorconfig
   commit 'first sync'
-  template .editorconfig 'indent = 2'
+  write_template .editorconfig 'indent = 2'
 
   sync_ok
 
@@ -65,11 +65,11 @@ test_update_replaces_a_config_without_local_edits() {
 }
 
 test_update_keeps_an_added_rule_and_a_removed_rule() {
-  template .editorconfig 'root = true' '' 'indent = 4' '' 'var = false' '' 'braces = false' '' 'eol = lf'
+  write_template .editorconfig 'root = true' '' 'indent = 4' '' 'var = false' '' 'braces = false' '' 'eol = lf'
   sync_ok .editorconfig
-  config .editorconfig 'root = true' '' 'indent = 4' '' 'braces = false' '' 'eol = lf' '' 'local = true'
+  write_config .editorconfig 'root = true' '' 'indent = 4' '' 'braces = false' '' 'eol = lf' '' 'local = true'
   commit 'local edits'
-  template .editorconfig 'root = true' '' 'indent = 2' '' 'var = false' '' 'braces = false' '' 'eol = lf'
+  write_template .editorconfig 'root = true' '' 'indent = 2' '' 'var = false' '' 'braces = false' '' 'eol = lf'
 
   sync_ok
 
@@ -77,11 +77,11 @@ test_update_keeps_an_added_rule_and_a_removed_rule() {
 }
 
 test_update_keeps_a_removed_ban_next_to_a_new_ban() {
-  template BannedSymbols.txt 'ban clocks' '' 'ban sleep' '' 'ban console'
+  write_template BannedSymbols.txt 'ban clocks' '' 'ban sleep' '' 'ban console'
   sync_ok BannedSymbols.txt
-  config BannedSymbols.txt 'ban clocks' '' '' 'ban console'
+  write_config BannedSymbols.txt 'ban clocks' '' '' 'ban console'
   commit 'remove a ban'
-  template BannedSymbols.txt 'ban clocks' '' 'ban sleep' '' 'ban newtonsoft' '' 'ban console'
+  write_template BannedSymbols.txt 'ban clocks' '' 'ban sleep' '' 'ban newtonsoft' '' 'ban console'
 
   sync_ok
 
@@ -89,11 +89,11 @@ test_update_keeps_a_removed_ban_next_to_a_new_ban() {
 }
 
 test_existing_config_without_a_recorded_hash_changes_nothing() {
-  template .editorconfig 'indent = 4'
-  template BannedSymbols.txt 'ban clocks'
-  config .editorconfig 'indent = 8'
+  write_template .editorconfig 'indent = 4'
+  write_template BannedSymbols.txt 'ban clocks'
+  write_config .editorconfig 'indent = 8'
   mkdir 'my app'
-  config 'my app/.editorconfig' 'indent = 3'
+  write_config 'my app/.editorconfig' 'indent = 3'
 
   sync_fails BannedSymbols.txt .editorconfig 'my app/.editorconfig'
 
@@ -103,8 +103,8 @@ test_existing_config_without_a_recorded_hash_changes_nothing() {
 }
 
 test_adopt_keeps_the_config_and_later_updates_merge() {
-  template .editorconfig 'root = true' '' 'indent = 4' '' 'eol = lf'
-  config .editorconfig 'root = true' '' 'indent = 4' '' 'eol = crlf'
+  write_template .editorconfig 'root = true' '' 'indent = 4' '' 'eol = lf'
+  write_config .editorconfig 'root = true' '' 'indent = 4' '' 'eol = crlf'
 
   sync_ok --adopt .editorconfig
 
@@ -112,7 +112,7 @@ test_adopt_keeps_the_config_and_later_updates_merge() {
   expect_output '-eol = lf'
   expect_output '+eol = crlf'
   commit 'adopt'
-  template .editorconfig 'root = false' '' 'indent = 4' '' 'eol = lf'
+  write_template .editorconfig 'root = false' '' 'indent = 4' '' 'eol = lf'
 
   sync_ok
 
@@ -120,9 +120,9 @@ test_adopt_keeps_the_config_and_later_updates_merge() {
 }
 
 test_update_without_a_new_template_does_not_need_the_old_one() {
-  template .editorconfig 'indent = 4'
+  write_template .editorconfig 'indent = 4'
   sync_ok .editorconfig
-  config .editorconfig 'indent = 8'
+  write_config .editorconfig 'indent = 8'
 
   sync_ok
 
@@ -130,12 +130,12 @@ test_update_without_a_new_template_does_not_need_the_old_one() {
 }
 
 test_config_with_crlf_merges_and_keeps_crlf() {
-  template .editorconfig 'root = true' '' 'indent = 4' '' 'eol = lf'
+  write_template .editorconfig 'root = true' '' 'indent = 4' '' 'eol = lf'
   sync_ok .editorconfig
   printf 'root = true\r\n\r\nindent = 4\r\n\r\neol = lf\r\n\r\nlocal = true\r\n' > .editorconfig
   sed -i $'s/$/\r/' .sync-configs
   commit 'crlf'
-  template .editorconfig 'root = true' '' 'indent = 2' '' 'eol = lf'
+  write_template .editorconfig 'root = true' '' 'indent = 2' '' 'eol = lf'
 
   sync_ok
 
@@ -144,7 +144,7 @@ test_config_with_crlf_merges_and_keeps_crlf() {
 }
 
 test_adopt_of_a_config_with_crlf_shows_only_the_local_edits() {
-  template .editorconfig 'root = true' 'indent = 4'
+  write_template .editorconfig 'root = true' 'indent = 4'
   printf 'root = true\r\nindent = 8\r\n' > .editorconfig
 
   sync_ok --adopt .editorconfig
@@ -154,13 +154,13 @@ test_adopt_of_a_config_with_crlf_shows_only_the_local_edits() {
 }
 
 test_conflict_stops_until_the_resolved_config_is_adopted() {
-  template .editorconfig 'root = true' '' 'indent = 4'
+  write_template .editorconfig 'root = true' '' 'indent = 4'
   sync_ok .editorconfig
-  config .editorconfig 'root = true' '' 'indent = 8'
+  write_config .editorconfig 'root = true' '' 'indent = 8'
   commit 'local edit'
   local old_hash
   old_hash=$(cat .sync-configs)
-  template .editorconfig 'root = true' '' 'indent = 2'
+  write_template .editorconfig 'root = true' '' 'indent = 2'
 
   sync_fails
 
@@ -170,21 +170,21 @@ test_conflict_stops_until_the_resolved_config_is_adopted() {
     fail "the config does not show both sides: $(cat .editorconfig)"
   expect_config .sync-configs "$old_hash"
 
-  config .editorconfig 'root = true' '' 'indent = 3'
+  write_config .editorconfig 'root = true' '' 'indent = 3'
   sync_ok --adopt .editorconfig
   commit 'resolve'
-  template .editorconfig 'root = false' '' 'indent = 2'
+  write_template .editorconfig 'root = false' '' 'indent = 2'
   sync_ok
 
   expect_config .editorconfig 'root = false' '' 'indent = 3'
 }
 
 test_unresolved_conflict_blocks_adopt_and_update() {
-  template .editorconfig 'root = true' '' 'indent = 4'
+  write_template .editorconfig 'root = true' '' 'indent = 4'
   sync_ok .editorconfig
-  config .editorconfig 'root = true' '' 'indent = 8'
+  write_config .editorconfig 'root = true' '' 'indent = 8'
   commit 'local edit'
-  template .editorconfig 'root = true' '' 'indent = 2'
+  write_template .editorconfig 'root = true' '' 'indent = 2'
   sync_fails
   local conflicted
   conflicted=$(cat .editorconfig)
@@ -210,29 +210,30 @@ test_old_template_comes_from_the_public_repo_when_local_git_does_not_have_it() {
 }
 
 test_old_template_in_neither_place_stops_and_changes_nothing() {
-  template .editorconfig 'indent = 2'
-  config .editorconfig 'indent = 4'
-  config .sync-configs '1234567890123456789012345678901234567890 .editorconfig'
+  write_template .editorconfig 'indent = 2'
+  write_config .editorconfig 'indent = 4'
+  local unknown_hash=1234567890123456789012345678901234567890
+  write_config .sync-configs "$unknown_hash .editorconfig"
 
   sync_fails
 
   expect_output 'cannot find the old template of .editorconfig'
-  expect_output '1234567890123456789012345678901234567890'
+  expect_output "$unknown_hash"
   expect_config .editorconfig 'indent = 4'
-  expect_config .sync-configs '1234567890123456789012345678901234567890 .editorconfig'
+  expect_config .sync-configs "$unknown_hash .editorconfig"
 }
 
 test_check_fails_only_when_the_installed_template_changed() {
-  template .editorconfig 'indent = 4'
-  template BannedSymbols.txt 'ban clocks'
+  write_template .editorconfig 'indent = 4'
+  write_template BannedSymbols.txt 'ban clocks'
   sync_ok .editorconfig BannedSymbols.txt
-  config .editorconfig 'indent = 8'
+  write_config .editorconfig 'indent = 8'
   commit 'local edit'
 
   sync_ok --check
 
-  template .editorconfig 'indent = 2'
-  template BannedSymbols.txt 'ban sleep'
+  write_template .editorconfig 'indent = 2'
+  write_template BannedSymbols.txt 'ban sleep'
   sync_fails --check
   expect_output '.editorconfig is not in sync'
   expect_output 'BannedSymbols.txt is not in sync'
@@ -240,19 +241,19 @@ test_check_fails_only_when_the_installed_template_changed() {
 }
 
 test_strict_check_also_fails_on_a_local_edit() {
-  template .editorconfig 'root = true' 'indent = 4'
+  write_template .editorconfig 'root = true' 'indent = 4'
   sync_ok .editorconfig
   sed -i $'s/$/\r/' .editorconfig
   sync_ok --check --strict
 
-  config .editorconfig 'root = true' 'indent = 8'
+  write_config .editorconfig 'root = true' 'indent = 8'
 
   sync_fails --check --strict
   expect_output '.editorconfig has local edits'
 }
 
 test_check_fails_when_a_synced_config_is_missing() {
-  template .editorconfig 'indent = 4'
+  write_template .editorconfig 'indent = 4'
   sync_ok .editorconfig
   rm .editorconfig
 
@@ -270,8 +271,8 @@ test_template_with_crlf_syncs_like_one_with_lf() {
 }
 
 test_unknown_config_changes_nothing_and_lists_the_templates() {
-  template .editorconfig 'indent = 4'
-  template BannedSymbols.txt 'ban clocks'
+  write_template .editorconfig 'indent = 4'
+  write_template BannedSymbols.txt 'ban clocks'
 
   sync_fails .editorconfig unknown.json
 
@@ -282,7 +283,7 @@ test_unknown_config_changes_nothing_and_lists_the_templates() {
 }
 
 test_run_without_any_synced_config_asks_for_a_name() {
-  template .editorconfig 'indent = 4'
+  write_template .editorconfig 'indent = 4'
 
   sync_fails
   expect_output 'Name the configs'
@@ -291,8 +292,8 @@ test_run_without_any_synced_config_asks_for_a_name() {
 }
 
 test_adopt_needs_named_configs_that_exist() {
-  template .editorconfig 'indent = 4'
-  template BannedSymbols.txt 'ban clocks'
+  write_template .editorconfig 'indent = 4'
+  write_template BannedSymbols.txt 'ban clocks'
   sync_ok .editorconfig
 
   sync_fails --adopt
@@ -302,7 +303,7 @@ test_adopt_needs_named_configs_that_exist() {
 }
 
 test_unknown_option_changes_nothing() {
-  template .editorconfig 'indent = 4'
+  write_template .editorconfig 'indent = 4'
 
   sync_fails --adpot .editorconfig
 
@@ -311,7 +312,7 @@ test_unknown_option_changes_nothing() {
 }
 
 test_run_outside_a_git_repo_changes_nothing() {
-  template .editorconfig 'indent = 4'
+  write_template .editorconfig 'indent = 4'
   cd "$work" || exit 1
 
   sync_fails .editorconfig

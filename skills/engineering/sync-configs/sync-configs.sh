@@ -46,7 +46,7 @@ check() { # <path>
   fi
 }
 
-adopt() { # <path>
+show_differences() { # <path>
   read_lf "$1" | diff -u --label "template $1" --label "repo $1" "$work/template" - || true
 }
 
@@ -129,7 +129,7 @@ fi
 for path in "$@"; do
   load_template "$path"
   if [[ $mode == adopt ]]; then
-    adopt "$path"
+    show_differences "$path"
   elif [[ ! -f $path ]]; then
     add "$path"
   elif [[ ${synced[$path]} != "$template_hash" ]]; then
