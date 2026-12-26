@@ -507,7 +507,7 @@ Why: a tuple assignment marks a plain copy at a glance, so any other statement s
 
 ### DTOs: `record` types
 
-Write DTOs as `record` types.
+Prefer `record` types for DTOs.
 
 ### Named arguments for unclear arguments
 
