@@ -9,13 +9,14 @@ You are given one of:
 - **A git range** (e.g. `main...HEAD`): apply conventions only to the lines the range adds or changes. Touch other lines only as far as a change needs, such as the call sites of a changed signature. Leave every other line alone, even in the same file.
 - **Paths or globs**: apply conventions to those files in full.
 
-Pick the convention files by the file types in scope. Paths are relative to this file. The top level of `conventions/` holds global rules; each subfolder holds the rules for one stack. Read every `.md` file in the selected locations:
+Pick the convention files by the file types in scope. Paths are relative to this file. The top level of `conventions/` holds global rules; each subfolder holds the rules for one stack. Read every file that the matching rows name:
 
 | Scope contains | Read |
 |---|---|
 | any file | every file directly in [conventions/](conventions/) (not its subfolders) |
-| `*.cs`, `*.csproj`, `*.props` | every file in [conventions/dotnet/](conventions/dotnet/) |
-| `*.js`, `*.jsx`, `*.ts`, `*.tsx`, `*.mjs`, `*.cjs` | every file in [conventions/javascript/](conventions/javascript/) |
+| `*.cs` | [dotnet.md](conventions/dotnet/dotnet.md) and [ef-core.md](conventions/dotnet/ef-core.md) |
+| `*.cs`, only if a `.csproj` or `.props` file of the repo references the `akilin.Utils` package | [akilin-utils.md](conventions/dotnet/akilin-utils.md) |
+| `*.csproj`, `*.props` | [csproj.md](conventions/dotnet/csproj.md) |
 
 A documented repo standard (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`) overrides a convention where they disagree.
 

@@ -103,25 +103,21 @@ var res = user.ToDto();
 
 Why: an entity can't exist in an invalid state, and the code that builds a type sits in that type, where a reader looks for it.
 
-### Input DTOs are fully nullable; entities validate them with `ThrowIf…` chains
+### Entities validate input with `ThrowIf…` chains
 
-Make every input DTO property nullable, required ones included. The entity validates and normalizes each value in one chain.
+The entity validates and normalizes each value in one chain.
 
 ```csharp
 // write
-public record CreateRoleDto(string? Name, Permission? Permission, List<int?>? Ids);
-
 Name = dto.Name.ThrowIfNullOrWhiteSpace(nameof(dto.Name)).Trim().ThrowIfStringTooLong(nameof(dto.Name));
 Permission = dto.Permission.ThrowIfNull(nameof(dto.Permission)).ThrowIfInvalidEnumValue(nameof(dto.Permission));
 Ids = dto.Ids.EmptyIfNull().RemoveNulls();
 
 // not
-public record CreateRoleDto([Required, MaxLength(64)] string Name, ...);
 public class CreateRoleValidator : AbstractValidator<CreateRoleDto> { ... }
 ```
 
 Why:
-- Nullable types honestly describe untrusted input.
 - There is one validation path, and it can't be skipped.
 - `nameof` gives each field its own error.
 
@@ -153,9 +149,7 @@ public static class AvatarExtensions { ... }  // an entity can't override it
 
 ## Observability
 
-### Logging: the static Serilog `Log`
-
-Log through the static `Log`, not an injected `ILogger<T>`. Exception: when the logging itself must be tested because it's core to that code, e.g. error-handling middleware.
+### Logging: message templates
 
 Use message templates with camelCase property names, never string interpolation.
 
@@ -164,9 +158,11 @@ Use message templates with camelCase property names, never string interpolation.
 Log.Information("Login for {email}", email);
 
 // not
-logger.LogInformation($"Login for {email}");
+Log.Information($"Login for {email}");
 Log.Information("Login for {Email}", email);
 ```
+
+Use an injected `ILogger<T>` only when the logging itself must be tested because it's core to that code, e.g. error-handling middleware. Disable RS0030 around the call, with a comment that says the logging is tested.
 
 ## Cancellation
 

@@ -53,6 +53,10 @@ public string Email { get; private set; } = null!;   // silences the warning ins
 
 ## Configuration
 
+### Entity configuration: its own class
+
+Configure entities via `IEntityTypeConfiguration<T>` classes.
+
 ### Entity type configurations: name the builder after the entity
 
 In `IEntityTypeConfiguration<T>.Configure`, name the `EntityTypeBuilder<T>` parameter after the entity, in camelCase. Keep a short entity name as it is: `user`, `order`. Abbreviate a long one, but only so far that a reader can still expand each part without stopping to think: `pwdResReq` for `PasswordResetRequest`, `notifSetting` for `NotificationSetting`.

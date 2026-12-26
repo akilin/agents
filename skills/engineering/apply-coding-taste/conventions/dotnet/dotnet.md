@@ -472,9 +472,9 @@ Why: a lambda parameter lives only a few lines, so a repeated long name only add
 
 ## Constructors
 
-### Primary constructors; tuple assignment when you can't use one
+### Constructor parameters: no copies into fields, tuple assignment into members
 
-Use a primary constructor for a type whose constructor only takes its dependencies. Use the parameters directly; don't copy them into fields.
+Use the parameters of a primary constructor directly; don't copy them into fields.
 
 When a primary constructor doesn't fit (it's `private`, there are several constructors, or EF needs a parameterless one), copy parameters into members in one tuple assignment, expression-bodied if nothing else happens. Tuple-assign only plain copies; a computed or validated value gets its own statement.
 
@@ -491,10 +491,9 @@ public Email(string to, string subject, IClock clock)
 }
 
 // not
-public class UserService
+public class UserService(IUserRepo repo)
 {
-    private readonly IUserRepo _repo;
-    public UserService(IUserRepo repo) { _repo = repo; }
+    private readonly IUserRepo _repo = repo;
 }
 
 private Point(int x, int y) { X = x; Y = y; }
@@ -505,6 +504,10 @@ private Point(int x, int y) { X = x; Y = y; }
 Why: a tuple assignment marks a plain copy at a glance, so any other statement stands out as real logic.
 
 ## Misc
+
+### DTOs: `record` types
+
+Prefer `record` types for DTOs.
 
 ### Named arguments for unclear arguments
 
@@ -598,13 +601,12 @@ var invoice = await invoiceSvc.CreateInvoice(
     order.Lines,
     billing.Currency,
     clock.UtcNow.AddDays(PaymentTermDays),
-    discounts.For(customer.Id, order.Total),
-    ct);
+    discounts.For(customer.Id, order.Total));
 
 // write: a lambda with braces starts on the line of the call, and a later argument follows the `}`
-app.MapPost("/orders", async (CreateOrderDto dto, OrderService orderSvc, CancellationToken ct) =>
+app.MapPost("/orders", async (CreateOrderDto dto, OrderService orderSvc) =>
 {
-    var order = await orderSvc.Create(dto, ct);
+    var order = await orderSvc.Create(dto);
     return TypedResults.Created($"/orders/{order.Id}", order);
 });
 await pipeline.ExecuteAsync(async pipelineCt =>
@@ -631,11 +633,11 @@ await retryPolicy.Execute(maxAttempts, x =>
 
 // write: a nested call made the line too long, so it got a local. In a lambda, the local goes inside the lambda
 var cacheKey = CacheKeys.ForTenant(tenant.Id, CacheRegions.RecentOrders);
-var recentOrders = await cache.GetOrCreate(cacheKey, x => orderRepo.LoadRecent(tenant.Id, x.PageSize, x.CancellationToken));
+var recentOrders = await cache.GetOrCreate(cacheKey, x => orderRepo.LoadRecent(tenant.Id, x.PageSize));
 svc.AddScoped(sp =>
 {
-    var paymentClient = sp.GetRequiredService<PaymentClient>();
-    return CircuitBreaker.Create(paymentClient, failureThreshold, breakDuration, x => metrics.RecordBreakerState(x));
+    var paymentClient = sp.GetRequiredService<PaymentGatewayClient>();
+    return CircuitBreaker.Create(paymentClient, failureThreshold, breakDuration, metrics.RecordBreakerState);
 });
 
 // write: the long arguments of the first call got locals, so now everything goes on one line
@@ -691,7 +693,7 @@ var distance = Geo.Distance(
     to.Latitude,
     to.Longitude);   // fits on one line
 var invoice = await invoiceSvc.CreateInvoice(customer.Id, order.Lines, billing.Currency,
-    clock.UtcNow.AddDays(PaymentTermDays), discounts.For(customer.Id, order.Total), ct);   // a break in the middle of the list
+    clock.UtcNow.AddDays(PaymentTermDays), discounts.For(customer.Id, order.Total));   // a break in the middle of the list
 Log.Warning(
     ex,
     "Payment {paymentId} for order {orderId} failed with provider code {providerCode} on attempt {attempt}",
@@ -717,9 +719,9 @@ await emailSvc.Send(
     body: body,
     replyTo: supportEmail);
 app.MapPost("/orders",
-    async (CreateOrderDto dto, OrderService orderSvc, CancellationToken ct) =>
+    async (CreateOrderDto dto, OrderService orderSvc) =>
     {
-        var order = await orderSvc.Create(dto, ct);
+        var order = await orderSvc.Create(dto);
         return TypedResults.Created($"/orders/{order.Id}", order);
     });
 await storage.Upload(avatarPath, file.Stream, new UploadOptions
@@ -731,8 +733,7 @@ var estimatedShippingCost = Math.Round(
     ShippingRates.Calculate(parcel.WeightKg, parcel.VolumeLiters, origin.CountryCode, destination.CountryCode));   // the inner call needs a local
 var signature = Convert.ToBase64String(
     HMACSHA256.HashData(signingKey, Encoding.UTF8.GetBytes($"{timestamp}.{requestBody}.{webhook.EndpointId}")));   // three calls deep
-svc.AddScoped(sp => CircuitBreaker.Create(sp.GetRequiredService<PaymentClient>(), failureThreshold, breakDuration,
-    x => metrics.RecordBreakerState(x)));   // `GetRequiredService` runs first, but it sits in the middle of the line
+svc.AddScoped(sp => CircuitBreaker.Create(sp.GetRequiredService<PaymentGatewayClient>(), failureThreshold, breakDuration, metrics.RecordBreakerState));   // `GetRequiredService` runs first, but it sits in the middle of the line
 await retryPolicy.Execute(maxAttempts,
     x => paymentClient.PostAsJsonAsync($"/payments/{payment.Id}/capture?attempt={x}", new CaptureDto(payment.Amount, idempotencyKey), ct));
 var dto = new CaptureDto(payment.Amount, idempotencyKey);   // outside the lambda: all the attempts now share one `dto`

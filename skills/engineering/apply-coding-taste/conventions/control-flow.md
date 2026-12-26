@@ -288,7 +288,7 @@ Use a ternary to pick one of two values, and only when the reader can take it in
 - **Never nest.** One ternary holds one decision. It has no second ternary and no `??` inside it.
 - **One test.** The condition is a name, one comparison, one pattern or one call. Give a compound condition a name in a local first, unless a branch uses a variable that the condition declares.
 - **Short branches.** Each branch is a value or one call, with no side effects.
-- **Branches of one kind.** Both branches are the same kind of thing: two URLs, two numbers, two results. A value that stands for the unsuccessful case (a failure URL, an error result) is still a value, and the ternary stays.
+- **Branches of one kind.** Both branches are the same kind of thing: two URLs, two numbers, two results. A value that stands for the unsuccessful case (a failure URL) is still a value, and the ternary stays.
 - **No nothing branch in a `return` statement.** A result and nothing (`null`, `undefined`) are not the same kind of thing. Write `if (condition) return result;` and then `return null;`. This applies to `return` statements only: an assignment, an argument of a call, an expression body and JSX keep the ternary.
 - **No `throw` branch.** When one branch throws, write the failure as an `if` guard. In C#, *Failure checks* in `dotnet/dotnet.md` lists the two places that keep `condition ? value : throw …`.
 
@@ -319,10 +319,14 @@ return subscription.IsActive
     : BuildExpiryNotice(subscription.Id, customer.Locale, includeInvoiceLink);
 
 // write: both forms are allowed, so leave the one that is there
-return user is null ? TypedResults.NotFound() : TypedResults.Ok(user);
+return order.IsPaid ? BuildReceipt(order) : BuildInvoice(order);
 
-if (user is null) return TypedResults.NotFound();
-return TypedResults.Ok(user);
+if (order.IsPaid) return BuildReceipt(order);
+return BuildInvoice(order);
+
+// write: a missing user is a failure, so it is a guard that throws
+if (user is null) throw new NotFoundException();
+return TypedResults.Ok(new UserDto(user));
 
 // write: outside a `return` statement, a `null` branch is fine
 var parent = isRoot ? null : node.Parent;
