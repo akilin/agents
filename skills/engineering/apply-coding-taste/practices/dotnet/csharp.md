@@ -162,7 +162,7 @@ Log.Information($"Login for {email}");
 Log.Information("Login for {Email}", email);
 ```
 
-Use an injected `ILogger<T>` only when the logging itself must be tested because it's core to that code, e.g. error-handling middleware. Disable RS0030 around the call, with a comment that says the logging is tested.
+The banned API list reports the `ILogger` extension methods as RS0030. Use an injected `ILogger<T>` only when the logging itself must be tested because it's core to that code, e.g. error-handling middleware. Disable RS0030 around the call, with a comment that says the logging is tested.
 
 ## Cancellation
 

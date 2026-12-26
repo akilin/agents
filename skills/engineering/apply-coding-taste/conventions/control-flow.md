@@ -321,8 +321,14 @@ return subscription.IsActive
 // write: both forms are allowed, so leave the one that is there
 return order.IsPaid ? BuildReceipt(order) : BuildInvoice(order);
 
-if (order.IsPaid) return BuildReceipt(order);
-return BuildInvoice(order);
+if (order.IsPaid)
+{
+    return BuildReceipt(order);
+}
+else
+{
+    return BuildInvoice(order);
+}
 
 // write: a missing user is a failure, so it is a guard that throws
 if (user is null) throw new NotFoundException();

@@ -507,7 +507,7 @@ Why: a tuple assignment marks a plain copy at a glance, so any other statement s
 
 ### DTOs: `record` types
 
-Prefer `record` types for DTOs.
+Write DTOs as `record` types.
 
 ### Named arguments for unclear arguments
 
@@ -606,8 +606,8 @@ var invoice = await invoiceSvc.CreateInvoice(
 // write: a lambda with braces starts on the line of the call, and a later argument follows the `}`
 app.MapPost("/orders", async (CreateOrderDto dto, OrderService orderSvc) =>
 {
-    var order = await orderSvc.Create(dto);
-    return TypedResults.Created($"/orders/{order.Id}", order);
+    var orderDto = await orderSvc.Create(dto);
+    return TypedResults.Created($"/orders/{orderDto.Id}", orderDto);
 });
 await pipeline.ExecuteAsync(async pipelineCt =>
 {
@@ -643,7 +643,7 @@ svc.AddScoped(sp =>
 // write: the long arguments of the first call got locals, so now everything goes on one line
 var range = DateRange.Between(period.Start.StartOfMonth(), period.End.EndOfMonth());
 var format = ExportFormat.For(tenant.Locale, tenant.Plan);
-await Task.WhenAll(exportSvc.Export(tenant.Id, range, format, ct), notifier.NotifyExportStarted(tenant.Id, ct));
+await Task.WhenAll(exportSvc.Export(tenant.Id, range, format, ct), notifier.NotifyExportStarted(tenant.Id));
 
 // write: the call fits, so the directives go around the statement
 #pragma warning disable CS0618
@@ -721,8 +721,8 @@ await emailSvc.Send(
 app.MapPost("/orders",
     async (CreateOrderDto dto, OrderService orderSvc) =>
     {
-        var order = await orderSvc.Create(dto);
-        return TypedResults.Created($"/orders/{order.Id}", order);
+        var orderDto = await orderSvc.Create(dto);
+        return TypedResults.Created($"/orders/{orderDto.Id}", orderDto);
     });
 await storage.Upload(avatarPath, file.Stream, new UploadOptions
 {
@@ -740,7 +740,7 @@ var dto = new CaptureDto(payment.Amount, idempotencyKey);   // outside the lambd
 await retryPolicy.Execute(maxAttempts, x => paymentClient.PostAsJsonAsync(captureUrl, dto, ct));
 await Task.WhenAll(
     exportSvc.Export(tenant.Id, DateRange.Between(period.Start.StartOfMonth(), period.End.EndOfMonth()), ExportFormat.For(tenant.Locale, tenant.Plan), ct),
-    notifier.NotifyExportStarted(tenant.Id, ct));
+    notifier.NotifyExportStarted(tenant.Id));
 await legacyStore.Archive(
     file.Id,
 #pragma warning disable CS0618

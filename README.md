@@ -115,7 +115,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 `akilin/agents/packs/dotnet` installs all of the items below.
 
 > [!NOTE]
-> This pack assumes my own conventions: central package management via `Directory.Packages.props` in multi-project solutions, shared settings in `Directory.Build.props`, a `$(RepoRoot)` MSBuild property for project references, NodaTime for dates and times (BCL types at library boundaries), EF Core with `ClientNoAction` as the default delete behaviour, and xUnit, Moq and FluentAssertions-style assertions for tests. It also assumes the build setup of the `setup-dotnet-essentials` skill in `akilin/demo-app`: central package management and a banned API list (`BannedSymbols.txt`). The pack repeats a rule that the build reports only when the mistake is common or expensive to fix after implementation.
+> This pack assumes my own conventions: central package management via `Directory.Packages.props` in multi-project solutions, shared settings in `Directory.Build.props`, a `$(RepoRoot)` MSBuild property for project references, NodaTime for dates and times (BCL types at library boundaries), EF Core with `ClientNoAction` as the default delete behaviour, and xUnit, Moq and FluentAssertions-style assertions for tests. It also assumes the build setup of the `setup-dotnet-essentials` skill in `akilin/demo-app`: central package management and a banned API list (`BannedSymbols.txt`). The pack repeats a rule that the build reports only when a fix after implementation would waste work, or when the mistake is common and its check must stop the implementer.
 
 **Skills** (install path: `akilin/agents/skills/dotnet/<name>`)
 
@@ -128,7 +128,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 | Name | Applies to | What it covers |
 |---|---|---|
 | `dotnet-aspnet` | `**/*.cs` | API endpoints accept and return DTOs, never entities. |
-| `dotnet-csharp` | `**/*.cs` | NodaTime types for dates and times by default; BCL types where a library requires them. No null-forgiving operator (`!`) in production code: use an `if` guard that throws. Allowed in tests, on `DbSet` properties and in lambdas that EF Core translates. Entities validate their own data. No `CancellationToken` in services, repositories and endpoint handlers, except in long-running work. |
+| `dotnet-csharp` | `**/*.cs` | NodaTime types for dates and times by default; BCL types where a library requires them. No null-forgiving operator (`!`) in production code: use a validation guard for input, and an `if` guard that throws `UnreachableException` for a bug. Allowed in tests, on `DbSet` properties and in lambdas that EF Core translates. Entities validate their own data. No `CancellationToken` in services, repositories and endpoint handlers, except in long-running work. |
 | `dotnet-efcore` | `**/*.cs` | Explicit `Cascade`/`SetNull` over a `ClientNoAction` default. Only CS8618 disabled around the private constructor that EF needs. |
 | `dotnet-testing` | `**` (every file) | Load the `dotnet-testing` skill before writing, changing or reviewing C# tests, also when `tdd` is already loaded. Unit tests by default; integration tests only to check how the code works with a real database, another external system or the ASP.NET Core pipeline. |
 
@@ -139,7 +139,7 @@ The pack also installs the whole [engineering pack](#engineering-pack), and thro
 `akilin/agents/packs/frontend` installs all of the items below.
 
 > [!NOTE]
-> This pack is for React web apps, not React Native. It assumes Vitest, React Testing Library with `user-event` in jsdom, MSW and Playwright for tests, and a backend that E2E tests can run against. It also assumes the oxlint rules of the `setup-aspnet-api-structure` skill in `akilin/demo-app`. The pack repeats a rule that the lint reports only when the mistake is common or expensive to fix after implementation.
+> This pack is for React web apps, not React Native. It assumes Vitest, React Testing Library with `user-event` in jsdom, MSW and Playwright for tests, and a backend that E2E tests can run against. It also assumes the oxlint rules of the `setup-aspnet-api-structure` skill in `akilin/demo-app`. The pack repeats a rule that the lint reports only when a fix after implementation would waste work, or when the mistake is common and its check must stop the implementer.
 
 **Skills** (install path: `akilin/agents/skills/frontend/<name>`)
 

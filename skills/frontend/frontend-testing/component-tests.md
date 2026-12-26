@@ -82,7 +82,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, expect, test } from 'vitest';
 import { expectErrorToast, expectFieldError, expectSuccessToast } from '../test/expectations';
-import { problem, server } from '../test/server';
+import { problem, server } from '../test/server'; // `problem` builds an error response as the backend sends it
 import { CreateUserForm } from './CreateUserForm';
 import type { CreateUserRequest, User } from './types';
 

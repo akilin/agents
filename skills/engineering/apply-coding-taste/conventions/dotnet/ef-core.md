@@ -53,7 +53,7 @@ public string Email { get; private set; } = null!;   // silences the warning ins
 
 ## Configuration
 
-### Entity configuration: its own class
+### Entity type configurations: a class for each entity
 
 Configure entities via `IEntityTypeConfiguration<T>` classes.
 
