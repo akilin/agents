@@ -4,8 +4,9 @@
 #
 #   sync-configs.sh                       update every synced config
 #   sync-configs.sh <path>...             add or update these configs
-#   sync-configs.sh --adopt <path>...     keep the files of the repo and record the current templates as synced
-#   sync-configs.sh --check [--strict]    fail on an old template, and with --strict also on a local edit
+#   sync-configs.sh --adopt <path>...     keep the files of the repo and record the installed templates as synced
+#   sync-configs.sh --check [--strict] [<path>...]
+#                                         fail if the installed template is not the last synced one, and with --strict also on a local edit
 #
 # .sync-configs in the repo root has one line for each synced config: the blob hash of its last synced template and its path.
 set -euo pipefail
@@ -23,20 +24,20 @@ adopt_command() { echo "bash$(printf ' %q' "$0" --adopt "$@")"; }
 
 read_lf() { tr -d '\r' < "$1"; }
 
-template_file() { echo "$templates/$(basename "$1")"; }
+template_file() { echo "$templates/${1##*/}"; }
 
-load_template() { # <path>
+load_template() {
   read_lf "$(template_file "$1")" > "$work/template"
-  template_hash=$(git hash-object --no-filters "$work/template")
+  template_hash=$(git hash-object --stdin < "$work/template")
 }
 
-record() { # <path>
+record() {
   local path
   synced[$1]=$template_hash
-  for path in "${!synced[@]}"; do echo "${synced[$path]} $path"; done | sort -k 2 > .sync-configs
+  for path in "${!synced[@]}"; do echo "${synced[$path]} $path"; done | LC_ALL=C sort -k 2 > .sync-configs
 }
 
-check() { # <path>
+print_finding() {
   if [[ ! -f $1 ]]; then
     echo "$1 is missing"
   elif [[ ${synced[$1]:-} != "$template_hash" ]]; then
@@ -46,18 +47,18 @@ check() { # <path>
   fi
 }
 
-show_differences() { # <path>
+show_differences() {
   read_lf "$1" | diff -u --label "template $1" --label "repo $1" "$work/template" - || true
 }
 
-read_old_template() { # <path>
+read_last_synced_template() {
   local hash=${synced[$1]}
   git cat-file blob "$hash" 2>/dev/null ||
     curl -fsSL -H 'Accept: application/vnd.github.raw+json' "https://api.github.com/repos/akilin/agents/git/blobs/$hash" ||
-    stop "cannot find the old template of $1 ($hash) in local git or in github.com/akilin/agents. $1 did not change."
+    stop "cannot find the last synced template of $1 ($hash) in local git or in github.com/akilin/agents. $1 did not change."
 }
 
-write_merged() { # <path>
+write_merged() {
   local content
   # the x keeps the empty lines at the end, which $() removes
   content=$(cat "$work/merged"; echo x)
@@ -66,32 +67,34 @@ write_merged() { # <path>
   printf '%s' "$content" > "$1"
 }
 
-merge() { # <path>
+merge() {
   local conflicts=0
   read_lf "$1" > "$work/merged"
-  read_old_template "$1" > "$work/base"
+  read_last_synced_template "$1" > "$work/base"
   git merge-file --diff3 -L repo -L 'last synced template' -L 'new template' "$work/merged" "$work/base" "$work/template" || conflicts=$?
+  # 255 is an error, not a number of conflicts: git counts at most 127
+  ((conflicts < 255)) || stop "git cannot merge $1. $1 did not change."
   write_merged "$1"
   ((conflicts == 0)) || stop "conflict in $1. Resolve the conflict markers in the file, then run:
 $(adopt_command "$1")"
 }
 
-add() { # <path>
+add() {
   mkdir -p "$(dirname "$1")"
-  cat "$work/template" > "$1"
+  cp "$work/template" "$1"
 }
 
 mode=sync
 strict=false
-while [[ ${1:-} == --* ]]; do
-  case $1 in
-    --adopt) mode=adopt ;;
-    --check) mode=check ;;
-    --strict) mode=check strict=true ;;
-    *) stop "unknown option $1" ;;
-  esac
-  shift
-done
+case ${1:-} in
+  --adopt) mode=adopt; shift ;;
+  --check)
+    mode=check
+    shift
+    if [[ ${1:-} == --strict ]]; then strict=true; shift; fi
+    ;;
+esac
+[[ ${1:-} != --* ]] || stop "unknown option $1"
 
 declare -A synced=()
 if [[ -f .sync-configs ]]; then
@@ -102,12 +105,13 @@ if (($# == 0)) && [[ $mode != adopt ]]; then set -- "${!synced[@]}"; fi
 (($# > 0)) || stop "no config to work on. Name the configs, for example: .editorconfig"
 
 for path in "$@"; do
+  [[ /$path/ != *//* && /$path/ != */./* && /$path/ != */../* ]] || stop "$path is not a path relative to the repo root, such as src/.editorconfig"
   [[ -f $(template_file "$path") ]] || stop "no template for $path. The templates are:
 $(ls -A "$templates")"
 done
 
 if [[ $mode == check ]]; then
-  findings=$(for path in "$@"; do load_template "$path"; check "$path"; done)
+  findings=$(for path in "$@"; do load_template "$path"; print_finding "$path"; done)
   [[ -z $findings ]] || stop "$findings"
   exit
 fi
@@ -122,7 +126,7 @@ for path in "$@"; do
   fi
 done
 if [[ $mode == sync ]] && ((${#unrecorded[@]} > 0)); then
-  stop "the repo already has a config that was never synced. Nothing changed. To keep it and start to sync it, run:
+  stop "the repo has these configs, but .sync-configs does not list them: ${unrecorded[*]}. Nothing changed. To keep the files and start to sync them, run:
 $(adopt_command "${unrecorded[@]}")"
 fi
 

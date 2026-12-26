@@ -26,15 +26,19 @@ On a conflict, the script writes conflict markers into the file, records nothing
 
 1. Compare `last synced template` with each of the other two, to see what each side changed. Keep the intent of both changes. If they contradict each other, ask the user.
 2. Remove the markers, and run the `--adopt` command that the script printed. It records the new template.
-3. Run the script again without arguments. It stopped at the first conflict, so other configs can still be old.
+3. Run the script again without arguments. It stopped at the first conflict, so other configs can still have an update. Then continue with step 3 of [Sync](#sync).
 
-If the script cannot find the old template, there is no base for a merge. First check that the network works. If it does, run the script with `--adopt` and the path, and take over the changes from the differences that it prints.
+If the script cannot find the last synced template, there is no base for a merge. First check that the network works. If it does, run the script with `--adopt` and the path, and take over the changes from the differences that it prints.
 
 ## Edit a config in this repo
 
-- Edit the file directly. To remove a ban from a `BannedSymbols` file, delete only its line and keep the empty lines around it. Without them, the next new ban in that place causes a conflict.
-- `--check` fails if an installed template is newer than the last sync. It allows local edits. `--check --strict` also fails on a local edit.
-- To leave out an upfront rule that a pack installs, list the wanted rules in `apm.yml`, not the whole pack.
+- Edit the file directly.
+- To stop the sync of a config, delete its line from `.sync-configs`. If you delete only the file, the next update adds it again.
+- `--check` fails if an installed template is not the last synced one, or if a synced config is missing. It allows local edits. `--check --strict` also fails on a local edit.
+
+## Leave out an upfront rule
+
+List the wanted rules in `apm.yml`, not the whole pack.
 
 ## Change a shared config for every repo
 
