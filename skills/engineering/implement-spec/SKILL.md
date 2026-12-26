@@ -36,13 +36,13 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
 7. Once all tickets are complete, finish the integration branch with these steps. `<base>` is the branch the integration branch was created from.
-   1. Call the Skill tool with `apply-coding-taste`, scope `<base>...HEAD`, passing the spec.
+   1. Call the Skill tool with `apply-coding-taste`, scope `<base>...HEAD`. Give it the spec.
    2. Call the Skill tool with `code-review`, fixed point `<base>`, passing the spec.
    3. Note the `HEAD` SHA. Fix all issues raised by the code review in a single fresh **implementer subagent**, which commits the fixes.
-   4. Call the Skill tool with `apply-coding-taste` again, scope `<noted SHA>...HEAD`, so that it covers only the fixes from previous step. Pass the spec again.
-   5. Run the full test suite one more time. If a test fails, a fresh **implementer subagent** fixes the cause and commits. If a target can't run, say so in your final report.
+   4. If step 3 made commits, call the Skill tool with `apply-coding-taste` again, scope `<noted SHA>...HEAD`, so that it covers only the fixes from previous step. Give it the spec again.
+   5. Run the full test suite one more time. If a test fails, a fresh **implementer subagent** fixes the cause and commits. If a part of the suite can't run, say so in your final report.
 
-   If `apply-coding-taste` stops with an outcome other than `done`, such as `format failed`, stop too. Relay its report and wait for the user. Don't fix what it reports, and don't run it again unasked.
+   If a pass of `apply-coding-taste` ends with an outcome other than `done`, such as `format failed`, stop too. Don't fix what it reports, and don't run it again. The user decides.
 
 8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
 

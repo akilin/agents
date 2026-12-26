@@ -46,12 +46,13 @@ Run each pass that you did not skip in its own fresh general-purpose sub-agent, 
 1. **Practice pass**, on the default model, with this prompt: "Read `<absolute path to this skill>/practice-pass.md` and follow it. Scope: `<scope>`. Practices: `<absolute path of each matching folder>`." If the user or calling skill gave a spec or ticket, add: "Spec or ticket: `<path or reference>`."
 2. **Conventions pass**, with `model: sonnet` and this prompt: "Read `<absolute path to this skill>/conventions-pass.md` and follow it. Scope: `<scope>`." Don't give it the spec or ticket.
 
-If the outcome of a pass is anything but `done`, stop, relay its report and wait for the user. Don't fix what it reports, and don't run it again unasked.
+If the outcome of a pass is anything but `done`, don't start the next pass. Report as in step 4, then wait for the user. Don't fix what the pass reports, and don't run it again unasked.
 
 ### 4. Report
 
-Relay both reports, shortened. Keep:
+Relay the report of each pass that ran, shortened. Keep:
 
+- the outcome of each pass
 - the commits made and the files touched
 - each skipped pass, with the reason
 - every edit that was skipped or reverted, with its reason

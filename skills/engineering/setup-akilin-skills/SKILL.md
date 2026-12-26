@@ -1,6 +1,6 @@
 ---
 name: setup-akilin-skills
-description: "Configure this repo for the engineering skills: set up its issue tracker and domain doc layout, and add a token-efficient test runner and a formatter for the deferred passes to .NET repos. Run once before first use of the other engineering skills."
+description: "Configure this repo for the engineering skills: set up its issue tracker and domain doc layout, and add a token-efficient test runner and a formatter for the conventions pass to .NET repos. Run once before first use of the other engineering skills."
 disable-model-invocation: true
 ---
 

@@ -25,7 +25,7 @@ Make only mechanical fixes. They apply to the convention files and to the findin
 
 - **You may change** signatures and their call sites, tests included. Example: turn a DTO into a `record`.
 - **You must not change** what the app does, or what a test expects or proves.
-- **Leave a fix that needs a design decision.** Skip the convention at that spot. A `format.sh` finding like that is a finding that is left (step 1).
+- **Don't make a fix that needs a design decision.** Skip the convention at that spot and report it. If `format.sh` reported it, it is a finding that is left (step 1).
 
 You may change how an assertion is written, but not which value it expects or what it proves. Replace a literal with the input (`dto.Name`) only if the two values are equal. If they differ, the code derived the value, so the literal stays.
 
@@ -37,9 +37,9 @@ Steps 1 and 3 apply only when the repo root has a `format.sh`. Its exit code 0 m
 
 ### 1. Format
 
-Run `format.sh`. Try to fix by hand every finding it reports, and rerun it until it exits 0 or only findings are left that you can't fix within your limits. Then run the tests (see *Test* below) and commit the result as `format: apply format.sh` (skip both if nothing changed).
+Run `format.sh`. Try to fix by hand every finding it reports, and rerun it until it exits 0 or you can't fix more within your limits. Then run the tests (see *Test* below) and commit the result as `format: apply format.sh` (skip both if nothing changed).
 
-If findings are left, stop here with the outcome `format failed`, and report each one. Don't apply any conventions. The user decides what to do.
+If the last run did not exit 0, or the tests made you revert a fix, stop here with the outcome `format failed`. Report each finding that is left, and each fix that you reverted. If the script itself failed, report its error. Don't apply any conventions. The user decides what to do.
 
 ### 2. Apply the conventions
 
@@ -59,9 +59,7 @@ Run the tests, then commit the convention edits as `refactor: apply conventions`
 
 Run the unit tests of every stack that you changed, with the commands in the repo's agent instructions (`AGENTS.md` / `CLAUDE.md`). For example, an edit in a `.tsx` file needs the frontend tests. If they document none for a stack, build it instead.
 
-If anything fails, revert the uncommitted edits you suspect caused it and run the tests once more. If they still fail, discard all uncommitted edits, so that the working tree is clean again, and stop with the outcome `tests failed`. Never change the code under test or what a test expects to make a test pass: a convention is never worth a behaviour change.
-
-In step 1, a finding whose fix you reverted is a finding that is left.
+If anything fails, revert the uncommitted edits you suspect caused it and run the tests once more. If they still fail, discard all uncommitted edits, so that the working tree is clean again, and stop with the outcome `tests failed`. Never change the code under test or what a test expects to make a test pass.
 
 ## Report
 
@@ -72,5 +70,6 @@ Keep it short. Return:
 - **Files touched** by the convention edits.
 - **Fixed by hand**: one line for each rule, from `format.sh` or from a convention file: the rule, the number of fixes and the number of changed files. Leave out what `format.sh` fixed automatically.
 - **Findings left** (only for `format failed`): each with the file, the line, the rule and the message.
+- **Skipped**: each with the file, the rule and why it needs a design decision.
 - **Reverted edits**: each with the file, the rule and the failing test.
 - **Conflict** (if any): the convention, the hunk you wrote, and what `format.sh` changed or reported about it.

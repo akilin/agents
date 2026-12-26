@@ -13,13 +13,13 @@ You are also given the folders with the practices for this scope. Read every `.m
 
 A documented repo standard (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`) overrides a practice where they disagree.
 
-If you are given a spec or ticket, read it before you edit. Where a practice disagrees with it, follow the spec or ticket, and report the conflict.
+If you are given a spec or ticket, read it before you edit. If a ticket names its spec, read that too. Where a practice disagrees with it, follow the spec or ticket, and report the conflict.
 
 Skip a practice at a spot, and report it, when applying it would need a change well beyond the scope: a new module, a schema migration, a public API change outside the scope, or edits across many unrelated files.
 
 ## Limits
 
-You may change the design, and the behaviour where a practice needs it. When a signature changes, update its call sites, also in tests.
+You may change the design, and the behaviour where a practice needs it. You may also update call sites in tests when a signature changes.
 
 You may change how an assertion is written, but not which value it expects or what it proves. Replace a literal with the input (`dto.Name`) only if the two values are equal. If they differ, the code derived the value, so the literal stays.
 
