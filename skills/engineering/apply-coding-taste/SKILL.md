@@ -27,15 +27,9 @@ The working tree must be clean. If it isn't, stop and tell the user.
 
 ### 2. Choose the passes
 
-List the files in the scope. For a git range, use `git diff --name-only <range>`. Don't start a pass that has nothing to check.
+List the files in the scope. For a git range, use `git diff --name-only <range>`. Skip a pass only in the cases below.
 
-**Approach pass**: skip it if no row matches a file in the scope. Paths are relative to this file.
-
-| Scope contains | Approach rules |
-|---|---|
-| `*.cs` | `approach/dotnet/` |
-| `*.js`, `*.jsx`, `*.ts`, `*.tsx`, `*.mjs`, `*.cjs` | `approach/javascript/` |
-| `*.jsx`, `*.tsx`, `*.html`, `*.css`, `*.scss` | `approach/frontend/` |
+**Approach pass**: skip it only if every file in the scope is Markdown. Any other file type starts the pass. The pass selects its own rules, and reports `done` with no commits if none match.
 
 **Style pass**: skip it only if every file in the scope is Markdown that `format.sh` does not format. Read `format.sh` to find out. Without a `format.sh`, no Markdown is formatted. Any other file type starts the pass, also one that you don't know.
 
@@ -43,7 +37,7 @@ List the files in the scope. For a git range, use `git diff --name-only <range>`
 
 Run each pass that you did not skip in its own fresh general-purpose sub-agent, in the foreground, one after the other:
 
-1. **Approach pass**, on the default model, with this prompt: "Read `<absolute path to this skill>/approach-pass.md` and follow it. Scope: `<scope>`. Approach rules: `<absolute path of each matching folder>`." If the user or calling skill gave a spec or ticket, add: "Spec or ticket: `<path or reference>`."
+1. **Approach pass**, on the default model, with this prompt: "Read `<absolute path to this skill>/approach-pass.md` and follow it. Scope: `<scope>`." If the user or calling skill gave a spec or ticket, add: "Spec or ticket: `<path or reference>`."
 2. **Style pass**, with `model: sonnet` and this prompt: "Read `<absolute path to this skill>/style-pass.md` and follow it. Scope: `<scope>`." Don't give it the spec or ticket.
 
 If the outcome of a pass is anything but `done`, don't start the next pass. Report as in step 4, then wait for the user. Don't fix what the pass reports, and don't run it again unasked.

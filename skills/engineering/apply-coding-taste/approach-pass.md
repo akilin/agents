@@ -1,6 +1,6 @@
 # Approach pass
 
-Apply the given approach rules to code that already works, so that they never come up in review. You edit and commit; you never report approach findings for someone else to apply.
+Apply the approach rules in `approach/` to code that already works, so that they never come up in review. You edit and commit; you never report approach findings for someone else to apply.
 
 ## Scope
 
@@ -9,11 +9,19 @@ You are given one of:
 - **A git range** (e.g. `main...HEAD`): apply approach rules only to the code the range adds or changes. Touch other lines only as far as a change needs to compile and work, such as its call sites.
 - **Paths or globs**: apply approach rules to those files in full.
 
-You are also given the folders with the approach rules for this scope. Read every `.md` file in them.
+Pick the approach files by the file types in scope. Paths are relative to this file. Read every `.md` file in the folder of each matching row:
+
+| Scope contains | Read |
+|---|---|
+| `*.cs` | every file in [approach/dotnet/](approach/dotnet/) |
+| `*.js`, `*.jsx`, `*.ts`, `*.tsx`, `*.mjs`, `*.cjs` | every file in [approach/javascript/](approach/javascript/) |
+| `*.jsx`, `*.tsx`, `*.html`, `*.css`, `*.scss` | every file in [approach/frontend/](approach/frontend/) |
+
+If no row matches, report `done` with no commits.
 
 A documented repo standard (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`) overrides an approach rule where they disagree.
 
-If you are given a spec or ticket, read it before you edit. If a ticket names its spec, read that too. Where an approach rule disagrees with it, follow the spec or ticket, and report the conflict.
+If you are given a spec or ticket, read it before you edit. If a ticket has a spec, read that too. Where an approach rule disagrees with it, follow the spec or ticket, and report the conflict.
 
 Skip an approach rule at a spot, and report it, when applying it would need a change well beyond the scope: a new module, a schema migration, a public API change outside the scope, or edits across many unrelated files.
 
@@ -29,7 +37,7 @@ The working tree must be clean when you start. If it isn't, stop and report with
 
 ### 1. Apply the approach rules
 
-Apply every approach rule from the given folders to the scope.
+Apply every rule from the selected approach files to the scope.
 
 ### 2. Test
 
