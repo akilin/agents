@@ -152,7 +152,9 @@ public static class AvatarExtensions { ... }  // an entity can't override it
 
 ## Observability
 
-### Logging: message templates
+### Logging: static `Log` and message templates
+
+Log through the static `Log`, not an injected `ILogger<T>`. Exception: when the logging itself must be tested because it's core to that code, e.g. error-handling middleware. There, disable RS0030 around the call, with a comment that says why the logging is tested.
 
 Use message templates with camelCase property names, never string interpolation.
 
@@ -161,11 +163,9 @@ Use message templates with camelCase property names, never string interpolation.
 Log.Information("Login for {email}", email);
 
 // not
-Log.Information($"Login for {email}");
+logger.LogInformation($"Login for {email}");
 Log.Information("Login for {Email}", email);
 ```
-
-The banned API list reports the `ILogger` extension methods as RS0030. Use an injected `ILogger<T>` only when the logging itself must be tested because it's core to that code, e.g. error-handling middleware. Disable RS0030 around the call, with a comment that says the logging is tested.
 
 ## Cancellation
 
