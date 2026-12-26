@@ -103,12 +103,14 @@ var res = user.ToDto();
 
 Why: an entity can't exist in an invalid state, and the code that builds a type sits in that type, where a reader looks for it.
 
-### Entities validate input with `ThrowIf…` chains
+### Input DTOs are fully nullable; entities validate them with `ThrowIf…` chains
 
-The entity validates and normalizes each value in one chain.
+Make every input DTO property nullable, required ones included. The entity validates and normalizes each value in one chain.
 
 ```csharp
 // write
+public record CreateRoleDto(string? Name, Permission? Permission, List<int?>? Ids);
+
 Name = dto.Name.ThrowIfNullOrWhiteSpace(nameof(dto.Name)).Trim().ThrowIfStringTooLong(nameof(dto.Name));
 Permission = dto.Permission.ThrowIfNull(nameof(dto.Permission)).ThrowIfInvalidEnumValue(nameof(dto.Permission));
 Ids = dto.Ids.EmptyIfNull().RemoveNulls();
@@ -118,6 +120,7 @@ public class CreateRoleValidator : AbstractValidator<CreateRoleDto> { ... }
 ```
 
 Why:
+- Nullable types honestly describe untrusted input.
 - There is one validation path, and it can't be skipped.
 - `nameof` gives each field its own error.
 
