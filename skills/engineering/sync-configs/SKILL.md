@@ -28,7 +28,7 @@ On a conflict, the script writes conflict markers into the file, records nothing
 2. Remove the markers, and run the `--adopt` command that the script printed. It records the new template.
 3. Run the script again without arguments. It stopped at the first conflict, so other configs can still have an update. Then continue with step 3 of [Sync](#sync).
 
-If the script cannot find the last synced template, there is no base for a merge. First check that the network works. If it does, run the script with `--adopt` and the path, and take over the changes from the differences that it prints.
+If the script cannot find the last synced template, there is no base for a merge. First read the `curl` error above the message. With error 403, GitHub blocks more downloads for up to an hour (60 calls per hour without a login), so try again later. With error 404, the template was never pushed: run the script with `--adopt` and the path, and take over the changes from the differences that it prints.
 
 ## Edit a config in this repo
 
