@@ -1,0 +1,282 @@
+﻿root = true
+
+# All files
+[*]
+indent_style = space
+indent_size = 4
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+end_of_line = lf
+max_line_length = off
+
+[*.md]
+max_line_length = off
+trim_trailing_whitespace = false
+
+
+# YAML indentation
+[*.{yml,yaml}]
+indent_size = 2
+
+# XML indentation
+[*.{csproj,props,targets}]
+indent_size = 2
+
+[*.cs]
+# Code-style options (only values that differ from the default)
+dotnet_style_prefer_collection_expression = when_types_exactly_match
+dotnet_style_prefer_foreach_explicit_cast_in_source = always
+csharp_prefer_braces = when_multiline
+csharp_prefer_static_anonymous_function = false
+# `true` flags tuples even if only a few values are used, and the auto-fix names them all
+csharp_style_deconstructed_variable_declaration = false
+csharp_style_expression_bodied_accessors = when_on_single_line
+csharp_style_expression_bodied_constructors = when_on_single_line
+csharp_style_expression_bodied_indexers = when_on_single_line
+csharp_style_expression_bodied_lambdas = when_on_single_line
+csharp_style_expression_bodied_local_functions = when_on_single_line
+csharp_style_expression_bodied_methods = when_on_single_line
+csharp_style_expression_bodied_operators = when_on_single_line
+csharp_style_expression_bodied_properties = when_on_single_line
+csharp_style_namespace_declarations = file_scoped
+csharp_style_prefer_top_level_statements = false
+csharp_style_var_elsewhere = true
+csharp_style_var_for_built_in_types = true
+csharp_style_var_when_type_is_apparent = true
+
+# Naming (IDE1006). Defining any rule drops Roslyn's built-in defaults (PascalCase types/members, I-prefixed interfaces), so every group is listed
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+
+# Namespaces, types, methods, local functions, properties, events and fields: .NET convention; no word_separator, so test names like Method_Condition_Result pass
+# Private fields are listed too but fall under the more specific private-field rules below, so this only constrains non-private ones (mostly static readonly and const; CA1051 forbids visible instance fields)
+dotnet_naming_symbols.pascal_case_symbols.applicable_kinds = namespace,class,struct,enum,delegate,method,local_function,property,event,field
+dotnet_naming_rule.pascal_case_symbols_pascal_case.symbols = pascal_case_symbols
+dotnet_naming_rule.pascal_case_symbols_pascal_case.style = pascal_case
+dotnet_naming_rule.pascal_case_symbols_pascal_case.severity = warning
+# No Async-suffix rule: app code has no sync twins to tell apart, and the rule only sees methods with the async keyword
+
+# Interfaces: .NET convention; CA1715 checks the I prefix only on public interfaces
+dotnet_naming_style.i_pascal_case.capitalization = pascal_case
+dotnet_naming_style.i_pascal_case.required_prefix = I
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_rule.interfaces_i_pascal_case.symbols = interfaces
+dotnet_naming_rule.interfaces_i_pascal_case.style = i_pascal_case
+dotnet_naming_rule.interfaces_i_pascal_case.severity = warning
+
+# Type parameters: .NET convention; CA1715 checks the T prefix only on public types and methods
+dotnet_naming_style.t_pascal_case.capitalization = pascal_case
+dotnet_naming_style.t_pascal_case.required_prefix = T
+dotnet_naming_symbols.type_parameters.applicable_kinds = type_parameter
+dotnet_naming_rule.type_parameters_t_pascal_case.symbols = type_parameters
+dotnet_naming_rule.type_parameters_t_pascal_case.style = t_pascal_case
+dotnet_naming_rule.type_parameters_t_pascal_case.severity = warning
+
+# Private fields, mutable static included (no s_ prefix, they are rare in DI code): .NET runtime convention; the prefix also separates a field from a same-named primary-constructor parameter
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+dotnet_naming_style.underscore_camel_case.required_prefix = _
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_rule.private_fields_underscore_camel_case.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore_camel_case.style = underscore_camel_case
+dotnet_naming_rule.private_fields_underscore_camel_case.severity = warning
+
+# Private static readonly fields: PascalCase, like constants (no ecosystem consensus, aspnetcore is split ~50/50)
+# They are almost always constants the compiler won't take as const (Duration, ActivitySource, JsonSerializerOptions), so _ is left to mark per-instance state
+dotnet_naming_symbols.private_static_readonly_fields.applicable_kinds = field
+dotnet_naming_symbols.private_static_readonly_fields.applicable_accessibilities = private
+dotnet_naming_symbols.private_static_readonly_fields.required_modifiers = static,readonly
+dotnet_naming_rule.private_static_readonly_fields_pascal_case.symbols = private_static_readonly_fields
+dotnet_naming_rule.private_static_readonly_fields_pascal_case.style = pascal_case
+dotnet_naming_rule.private_static_readonly_fields_pascal_case.severity = warning
+
+# Constants: .NET convention (BCL, runtime); without this rule private ones fall under the _camelCase private-fields rule
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.required_modifiers = const
+dotnet_naming_rule.constants_pascal_case.symbols = constants
+dotnet_naming_rule.constants_pascal_case.style = pascal_case
+dotnet_naming_rule.constants_pascal_case.severity = warning
+# No local-constant rule: the locals rule (camelCase) covers them, as the code already does
+
+# Locals and parameters: C# convention; positional record parameters are exempt (they become properties)
+dotnet_naming_style.camel_case.capitalization = camel_case
+dotnet_naming_symbols.locals_and_parameters.applicable_kinds = local,parameter
+dotnet_naming_rule.locals_and_parameters_camel_case.symbols = locals_and_parameters
+dotnet_naming_rule.locals_and_parameters_camel_case.style = camel_case
+dotnet_naming_rule.locals_and_parameters_camel_case.severity = warning
+
+# Analyzer options
+# CA1711 reserves type-name suffixes (Collection, Exception, ...); `Permission` was reserved for .NET Framework code-access security, which .NET Core dropped, and is our role-permission enum
+dotnet_code_quality.CA1711.allowed_suffixes = Permission
+
+# BannedApiAnalyzers (RS0030): generated code is out of our control; the generated xUnit entry point calls GetAwaiter().GetResult()
+dotnet_banned_api_analyzer.exclude_generated_code = true
+
+# Every analyzer rule, including package analyzers (ASP.NET Core, EF Core, xUnit, ...), at warning
+dotnet_analyzer_diagnostic.severity = warning
+
+# Rule severities (everything else is warning via AnalysisMode=All in Directory.Build.props)
+# CA1028: enums must use int as underlying type
+# Underlying type has no correctness impact; the only gain of int is minor, and smallint's storage saving is usually lost to column alignment anyway, so neither choice is worth enforcing
+dotnet_diagnostic.CA1028.severity = none
+# CA1031: no catch (Exception) without rethrow
+# Every catch-all is an error boundary (host Main, worker loops, health checks) where catching everything is correct
+dotnet_diagnostic.CA1031.severity = none
+# CA1032: custom exceptions must declare the (), (message) and (message, inner) constructors
+# Some of our exceptions always wrap a DB exception they delegate to; the standard constructors would create instances that can't answer their queries
+dotnet_diagnostic.CA1032.severity = none
+# CA1034: no public types nested inside public types
+# Nesting is deliberate: constant groups (Constants.AuthSchemes.Session) and DTOs kept next to their endpoint handler
+dotnet_diagnostic.CA1034.severity = none
+# CA1040: no empty interfaces (use an attribute instead)
+# Empty interfaces are deliberate: assembly anchors (ITypeFromMessageAssembly) and markers for generic constraints/`is` checks, which attributes can't express
+dotnet_diagnostic.CA1040.severity = none
+# CA1054: URL-named string parameters should be System.Uri
+# Every hit forwards to a string API (Playwright, HttpClient, Razor); same reasoning as CA1056/CA2234
+dotnet_diagnostic.CA1054.severity = none
+# CA1055: URL-named methods should return System.Uri, not string
+# The URLs go straight into string DTO properties/JSON; same reasoning as CA1056/CA2234
+dotnet_diagnostic.CA1055.severity = none
+# CA1056: URL-named string properties should be System.Uri
+# URLs here are opaque strings from SDKs/config passed to JSON/HTML; Uri.ToString() can un-escape and break pre-signed S3 signatures
+dotnet_diagnostic.CA1056.severity = none
+# CA1062: null-check every reference parameter of a public method before using it
+# Nullable reference types + TreatWarningsAsErrors already reject possible nulls at compile time
+dotnet_diagnostic.CA1062.severity = none
+# CA1304: pass a CultureInfo to culture-sensitive calls (ToLower, ToUpper, ...)
+# InvariantGlobalization=true (Directory.Build.props, always on) makes every culture invariant, so the argument changes nothing (same as CA1305)
+dotnet_diagnostic.CA1304.severity = none
+# CA1305: pass an IFormatProvider to Parse/ToString/string.Format
+# InvariantGlobalization=true in Directory.Build.props makes every process invariant, so the argument changes nothing
+dotnet_diagnostic.CA1305.severity = none
+# CA1307: pass StringComparison to string methods whose default is already ordinal (Replace, Contains, Equals)
+# Clarity only: the fix changes no behavior
+dotnet_diagnostic.CA1307.severity = none
+# CA1308: use ToUpperInvariant instead of ToLowerInvariant
+# Can't tell comparison from lowercase-as-format (emails, keys, slugs); CA1862 already catches ToLower-based comparisons
+dotnet_diagnostic.CA1308.severity = none
+# CA1309: use StringComparison.Ordinal instead of a culture-aware StringComparison
+# InvariantGlobalization=true (always on) already makes culture-aware comparison ordinal, so the fix changes nothing
+dotnet_diagnostic.CA1309.severity = none
+# CA1310: pass StringComparison to culture-sensitive StartsWith/EndsWith/Compare
+# InvariantGlobalization=true (always on) already makes culture-aware comparison ordinal, so the argument changes nothing
+dotnet_diagnostic.CA1310.severity = none
+# CA1311: ToLower/ToUpper without a culture: pass one or use ToLowerInvariant/ToUpperInvariant
+# InvariantGlobalization=true (Directory.Build.props, always on) makes every culture invariant, so the argument changes nothing (same as CA1305)
+dotnet_diagnostic.CA1311.severity = none
+# CA1716: no identifiers that are keywords in another .NET language (VB, mostly)
+# No VB consumers; every hit is VB's `Shared` (the Shared.* projects) or `To`
+dotnet_diagnostic.CA1716.severity = none
+# CA1720: identifiers must not be type names (String, Integer, Double, guid, ...)
+# Protects cross-language consumers we don't have (same as CA1716); `Guid guid` is idiomatic and aRandom.String/Random.String are a deliberate API style
+dotnet_diagnostic.CA1720.severity = none
+# CA1724: type names must not match any namespace name, including those of dependencies
+# The only harm is ambiguity, which the compiler reports at the call site (CS0104); new packages would make existing names fire
+dotnet_diagnostic.CA1724.severity = none
+# CA1725: override/implementation parameter names must match the base declaration
+# Only matters for named arguments; all callers are in-repo (EF calls Configure/OnModelCreating), and entity-named EF builders are deliberate
+dotnet_diagnostic.CA1725.severity = none
+# CA1812: internal classes never constructed with `new` are reported as dead code
+# Apps construct most classes through DI, EF (ApplyConfigurationsFromAssembly), JSON or model binding, which the rule can't see; nearly every hit is a false positive
+dotnet_diagnostic.CA1812.severity = none
+# CA1816: Dispose/DisposeAsync must call GC.SuppressFinalize(this)
+# Without a finalizer the call only guards against a future subclass adding one, which app code doesn't do; CA1063 still catches finalizers in unsealed types
+dotnet_diagnostic.CA1816.severity = none
+# CA1819: no public properties of array type (callers could mutate the elements)
+# Arrays here are EF bytea columns (Password/Salt) and JSON DTOs, where T[] is the idiomatic shape
+dotnet_diagnostic.CA1819.severity = none
+# CA1859: use the concrete type instead of an interface for private/internal members and locals (avoids interface dispatch)
+# Negligible gain in an app; it ignores default interface methods (its fix breaks build) and works against deliberate coding to interfaces
+dotnet_diagnostic.CA1859.severity = none
+# CA2007: append .ConfigureAwait(false) to every await
+# No SynchronizationContext anywhere (ASP.NET Core, generic host, xUnit), so the call is a no-op
+dotnet_diagnostic.CA2007.severity = none
+# CA2201: don't throw Exception/ApplicationException or runtime-reserved types (NullReferenceException, ...)
+# Nothing catches by type (catch-alls at boundaries, HTTP mapping only knows domain exceptions), so only an IDE nudge
+dotnet_diagnostic.CA2201.severity = suggestion
+# CA2234: call the System.Uri overload instead of the string one (e.g. HttpClient.GetAsync)
+# HttpClient's string overloads just construct the Uri themselves; wrapping each route is noise
+dotnet_diagnostic.CA2234.severity = none
+# CA5399: every hand-made HttpClientHandler must set CheckCertificateRevocationList = true
+# Revocation checking is an infrastructure policy, not a per-handler rule: it adds a CRL/OCSP round-trip per connection and stalls where CA endpoints are unreachable; .NET and the rule both default to off. CA5359 still catches always-true validation callbacks
+dotnet_diagnostic.CA5399.severity = none
+# IDE0002: drop a redundant qualifier from a member access (Constants.X.Y inside Constants -> X.Y)
+# Workaround for https://github.com/dotnet/roslyn/issues/85181: flags static extension properties (Random.String) and the fix rewrites them to object.String, which doesn't compile
+# TODO: remove once that issue is closed
+dotnet_diagnostic.IDE0002.severity = none
+# IDE0021: use expression body for constructors
+# Same as IDE0022: both styles are fine, and the 2-line tuple-assignment constructors read well
+dotnet_diagnostic.IDE0021.severity = silent
+# IDE0022: use expression body for methods
+# Not enforced: both styles are fine, and some short methods read better with braces
+dotnet_diagnostic.IDE0022.severity = silent
+# IDE0045: use a conditional expression (ternary) for assignment
+# Ternary only for short cases; the rule has no length limit, so we judge each one
+dotnet_diagnostic.IDE0045.severity = suggestion
+# IDE0046: use a conditional expression (ternary) for return
+# Enforcing it would force guard clauses and early returns into ternaries
+dotnet_diagnostic.IDE0046.severity = suggestion
+# IDE0058: expression value is never used (requires `_ =` to discard a return value)
+# Nearly every hit is a fluent/builder call (AddScoped, MapPost, activity.Event, Should()); `_ =` there is noise
+dotnet_diagnostic.IDE0058.severity = none
+# IDE0270: merge `if (x is null) throw` into the preceding assignment as `?? throw`
+# The separate if reads as a guard clause; flow analysis makes x non-null either way. IDE0029/IDE0030 stay at warning
+dotnet_diagnostic.IDE0270.severity = silent
+# IDE0305: use a collection expression for fluent chains (x.Select(...).ToList() -> [.. x.Select(...)])
+# Readability first: .ToList() at the end of a long chain reads left to right, [.. ] wraps it; pick per case. IDE0300/IDE0301/IDE0028/IDE0306 stay at warning
+dotnet_diagnostic.IDE0305.severity = silent
+# xUnit1004: test methods should not be skipped ([Fact(Skip = "...")])
+# Skip with a required reason is xUnit's mechanism for deliberate skips; an error only pushes tests into comments, hidden from the runner. xUnit's own default
+dotnet_diagnostic.xUnit1004.severity = suggestion
+
+[tests/**.cs]
+# Rule severities
+# CA1515: make public types in an exe/test project internal
+# Base classes and fixtures (TestBase, WebAppFactory) of public xUnit test classes must stay public; a suppression per new one isn't worth it
+dotnet_diagnostic.CA1515.severity = none
+# CA1707: no underscores in identifiers
+# Test methods are named Method_Condition_Result by convention
+dotnet_diagnostic.CA1707.severity = none
+# CA1861: hoist constant arrays passed as arguments into static readonly fields
+# Expected values read best inline next to the assertion, and per-test allocations don't matter
+dotnet_diagnostic.CA1861.severity = none
+# CA5394: do not use System.Random (predictable output)
+# Random only generates test values, where it has no security impact
+dotnet_diagnostic.CA5394.severity = none
+# IDE0200: replace a lambda that only forwards to a method with the method group
+# It rewrites `var act = () => Sut.Method();` to `var act = Sut.Method;`, which reads like a value rather than a deferred call, and only argument-free Act lines change shape
+dotnet_diagnostic.IDE0200.severity = none
+# SYSLIB1045: use [GeneratedRegex] instead of new Regex/Regex.* with a constant pattern
+# Test regexes are one-off assertions where perf doesn't matter; each conversion needs a partial class plus a member
+dotnet_diagnostic.SYSLIB1045.severity = none
+
+[**/Program.cs]
+# CA1515: make public types in an exe project internal
+# Program is the entry point and nothing calls it; Api's is the type argument of the public WebApplicationFactory<Program> test helper
+dotnet_diagnostic.CA1515.severity = none
+# CA1052: static holder types should be static
+# Api's Program can't be static: a static type can't be the WebApplicationFactory<Program> type argument
+dotnet_diagnostic.CA1052.severity = none
+
+# EF migrations: only the Designer and snapshot files carry an <auto-generated> header
+[**/Migrations/*.cs]
+generated_code = true
+
+[*.{js,json,html,hbs,less,css,ts,tsx}]
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+indent_style = space
+indent_size = 2
+
+[*.{js,jsx,ts,tsx}]
+ij_javascript_spaces_within_imports = true
+ij_typescript_spaces_within_imports = true
+
+# They have troubles with TABS. Use 2 spaces
+[{package.json,.travis.yml}]
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+indent_style = space
+indent_size = 2

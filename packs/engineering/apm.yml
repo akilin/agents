@@ -21,6 +21,7 @@ dependencies:
     - ../../skills/engineering/research
     - ../../skills/engineering/retro
     - ../../skills/engineering/setup-akilin-skills
+    - ../../skills/engineering/sync-configs
     - ../../skills/engineering/tdd
     - ../../skills/engineering/test-data
     - ../../skills/engineering/to-spec

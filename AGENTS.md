@@ -2,6 +2,8 @@
 
 After adding, renaming or moving anything under `skills/`, `instructions/` or `packs/`, run `bash scripts/check-names.sh`. It must exit 0.
 
+After a change to `skills/engineering/sync-configs/sync-configs.sh`, run `bash scripts/test-sync-configs.sh`. It must exit 0. It needs network access.
+
 # Placing rules
 
 Before you add or move a coding rule, read [docs/rule-placement.md](docs/rule-placement.md).

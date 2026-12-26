@@ -83,6 +83,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 | Name | What it does |
 |---|---|
 | `setup-akilin-skills` | Run `/setup-akilin-skills` to configure the repo's issue tracker and domain doc layout for this pack, and to add a token-efficient `test.sh` test runner and a `format.sh` formatter to .NET repos. |
+| `sync-configs` | Run `/sync-configs` to bring the shared configs into a repo, or to update them after `apm update`. The configs are `.editorconfig` for now. A script merges each update into the file of the repo, so rules that the repo added or removed stay that way. A repo gets only the configs that you name. |
 | `grill-with-docs` | Run `/grill-with-docs` to be interviewed about a plan or design, writing ADRs and glossary entries as you go. Runs `grilling` and `domain-modeling` together. `grilling` comes from the general pack, which this pack installs. |
 | `wayfinder` | Run `/wayfinder <idea>` to plan work too big for one session as a map of decision tickets on the issue tracker, then `/wayfinder <map>` to resolve them, usually one per session, until the way is clear. It plans and does not build. Uses `grilling` from the general pack, which this pack installs. |
 | `domain-modeling` | Builds and sharpens the domain model: codebase terminology, `GLOSSARY.md` and ADRs. |

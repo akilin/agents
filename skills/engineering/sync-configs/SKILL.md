@@ -1,0 +1,43 @@
+---
+name: sync-configs
+description: "Bring the shared configs, such as .editorconfig, into this repo or update them, and keep the local edits of the repo."
+disable-model-invocation: true
+---
+
+# Sync Configs
+
+[sync-configs.sh](./sync-configs.sh) merges the shared configs in [templates/](./templates/) into the repo of the current directory. The repo edits its copies directly, to add or to remove a rule, and an update keeps these edits. `.sync-configs` in the repo root lists the synced configs. Commit it.
+
+Run the script with `bash <folder of this skill>/sync-configs.sh`. Its header lists the options.
+
+## Sync
+
+1. Start with a clean working tree. If there are uncommitted changes other than the installed skills, ask the user what to do with them.
+2. Run the script:
+   - **The repo has a `.sync-configs`**: run it without arguments. It updates each config in the list and adds no other.
+   - **The repo has none, or the user wants another config**: run it with the paths of the configs that the user named. If the user named none, list the templates and ask. A path is relative to the repo root, and its file name selects the template.
+   - **The script stops because the repo already has the config**: run the `--adopt` command that it prints. It keeps the file of the repo and prints the differences: `-` lines are only in the template, `+` lines only in the repo. Ask the user which `-` lines to take over, and edit the file. Every difference that stays is a local edit from then on.
+3. Review `git diff`, and commit the synced files with `.sync-configs` and the installed skills.
+4. If the repo has a `format.sh`, run it. It checks the whole repo, so a new rule can also report old code. Put this cleanup in its own commit, so that it does not end up in the next feature branch.
+
+## Resolve a conflict
+
+On a conflict, the script writes conflict markers into the file, records nothing for it and stops. The markers show three versions: `repo`, `last synced template` and `new template`.
+
+1. Compare `last synced template` with each of the other two, to see what each side changed. Keep the intent of both changes. If they contradict each other, ask the user.
+2. Remove the markers, and run the `--adopt` command that the script printed. It records the new template.
+3. Run the script again without arguments. It stopped at the first conflict, so other configs can still be old.
+
+If the script cannot find the old template, there is no base for a merge. First check that the network works. If it does, run the script with `--adopt` and the path, and take over the changes from the differences that it prints.
+
+## Edit a config in this repo
+
+- Edit the file directly. To remove a ban from a `BannedSymbols` file, delete only its line and keep the empty lines around it. Without them, the next new ban in that place causes a conflict.
+- `--check` fails if an installed template is newer than the last sync. It allows local edits. `--check --strict` also fails on a local edit.
+- To leave out an upfront rule that a pack installs, list the wanted rules in `apm.yml`, not the whole pack.
+
+## Change a shared config for every repo
+
+1. Try the edit in `demo-app`. Until the last step, `--check --strict` fails there.
+2. Copy the file to `skills/engineering/sync-configs/templates/` in the `agents` repo, and push it.
+3. Run `apm update` in `demo-app`, then sync.
