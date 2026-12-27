@@ -40,7 +40,7 @@ If the source is a spec, review against the whole spec.
 
 Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list.
 
-`CODING_STANDARDS.md` can point to a folder of rule files with a `paths` header. Don't read these files or put them on the list. The sub-agents follow the pointer.
+`CODING_STANDARDS.md` can point to rule files with a `paths` header. Don't read these files or put them on the list. The sub-agents follow the pointer.
 
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 
@@ -70,7 +70,7 @@ Issue all sub-agent calls together, in the foreground, and aggregate the reports
 
 - Both commands (the diff and the untracked files) and the commit list.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- If `CODING_STANDARDS.md` is on the list, this line: "Follow `CODING_STANDARDS.md` to the folder that it points to, and read only the files whose `paths` match the changed files. They are documented standards too."
+- If `CODING_STANDARDS.md` is on the list, this line: "Read `CODING_STANDARDS.md`. If it points to files with a `paths` header, first read only the header of each file, for example with `head -n 5`. Then read the files whose `paths` match the changed files. They are documented standards too."
 - The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides them. Skip anything tooling enforces. Skip testing rules, such as missing tests, test level, test naming, test helpers and assertions: the Tests axis covers them. Keep each finding to a line or two, and report every finding."
 
 **Spec sub-agent prompt** should include:

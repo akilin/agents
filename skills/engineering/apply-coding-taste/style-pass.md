@@ -18,9 +18,9 @@ Pick the style files by the file types in scope. Paths are relative to this file
 | `*.cs`, only if a `.csproj` or `.props` file of the repo references the `akilin.Utils` package | [akilin-utils.md](style/dotnet/akilin-utils.md) |
 | `*.csproj`, `*.props` | [csproj.md](style/dotnet/csproj.md) |
 
-If the repo has a root `CODING_STANDARDS.md`, read it too. It holds the deferred rules of the repo, or points to a folder with them. In that folder, read only the files whose `paths` match a file in the scope. Their rules are style rules here, with the same limits.
+If the repo has a root `CODING_STANDARDS.md`, read it too. It has the deferred rules of the repo, or points to files with them. First read only the `paths` header of each of these files, for example with `head -n 5`. Then read the files whose `paths` match a file in the scope. The limits below also apply to these rules.
 
-A documented repo standard (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`) overrides a style rule where they disagree.
+A documented repo standard (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`) overrides a rule in `style/` where they disagree.
 
 ## Limits
 
