@@ -74,16 +74,18 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 > [!NOTE]
 > Run `/setup-akilin-skills` once per repo before using the other skills in this pack. It configures the issue tracker (GitHub or local files) and the domain doc layout they rely on.
 >
-> In .NET repos that use the Microsoft.Testing.Platform runner, it also writes a `test.sh` at the repo root and tells agents to run tests through it instead of `dotnet test`: a short command, no output on success and trimmed output on failure. In .NET repos with one solution file at the root, it also writes a `format.sh` that the `apply-coding-taste` style pass runs before and after applying the style rules: it applies the repo's `.editorconfig` and reports what's left to fix by hand, so style rules stay out of the implementing agent's loop.
+> In .NET repos that use the Microsoft.Testing.Platform runner, it also writes a `test.sh` at the repo root and tells agents to run tests through it instead of `dotnet test`: a short command, no output on success and trimmed output on failure.
 >
-> Re-run the skill to refresh these scripts after an update.
+> Re-run the skill to refresh this script after an update.
+>
+> In .NET repos, also run `/sync-configs format.sh`. The `apply-coding-taste` style pass runs this script before and after it applies the style rules. The script applies the `.editorconfig` of the repo and reports what is left to fix by hand, so style rules stay out of the implementing agent's loop.
 
 **Skills** (install path: `akilin/agents/skills/engineering/<name>`)
 
 | Name | What it does |
 |---|---|
-| `setup-akilin-skills` | Run `/setup-akilin-skills` to configure the repo's issue tracker and domain doc layout for this pack, and to add a token-efficient `test.sh` test runner and a `format.sh` formatter to .NET repos. |
-| `sync-configs` | Run `/sync-configs` to bring the shared configs into a repo, or to update them after `apm update`. The configs are `.editorconfig`, `Linting.props` and the ban files `BannedSymbols.txt` and `BannedSymbols.Deferred.txt`. A script merges each update into the file of the repo, so rules that the repo added or removed stay that way. A repo gets only the configs that you name. |
+| `setup-akilin-skills` | Run `/setup-akilin-skills` to configure the repo's issue tracker and domain doc layout for this pack, and to add a token-efficient `test.sh` test runner to .NET repos. |
+| `sync-configs` | Run `/sync-configs` to bring the shared configs into a repo, or to update them after `apm update`. The configs are `.editorconfig`, `Linting.props`, the ban files `BannedSymbols.txt` and `BannedSymbols.Deferred.txt`, and the formatter `format.sh`. A script merges each update into the file of the repo, so rules that the repo added or removed stay that way. A repo gets only the configs that you name. |
 | `grill-with-docs` | Run `/grill-with-docs` to be interviewed about a plan or design, writing ADRs and glossary entries as you go. Runs `grilling` and `domain-modeling` together. `grilling` comes from the general pack, which this pack installs. |
 | `wayfinder` | Run `/wayfinder <idea>` to plan work too big for one session as a map of decision tickets on the issue tracker, then `/wayfinder <map>` to resolve them, usually one per session, until the way is clear. It plans and does not build. Uses `grilling` from the general pack, which this pack installs. |
 | `domain-modeling` | Builds and sharpens the domain model: codebase terminology, `GLOSSARY.md` and ADRs. |

@@ -1,12 +1,12 @@
 ---
 name: sync-configs
-description: "Bring the shared configs, such as .editorconfig, into this repo or update them, and keep the local edits of the repo."
+description: "Bring the shared configs, such as .editorconfig and format.sh, into this repo or update them, and keep the local edits of the repo."
 disable-model-invocation: true
 ---
 
 # Sync Configs
 
-[sync-configs.sh](./sync-configs.sh) merges the shared configs in [templates/](./templates/) into the repo of the current directory. The repo edits its copies directly, to add or to remove a rule, and an update keeps these edits. `.sync-configs` in the repo root lists the synced configs. Commit it.
+[sync-configs.sh](./sync-configs.sh) merges the shared configs in [templates/](./templates/) into the repo of the current directory. The repo edits its copies directly, for example to add or to remove a rule, and an update keeps these edits. `.sync-configs` in the repo root lists the synced configs. Commit it.
 
 Run the script with `bash <folder of this skill>/sync-configs.sh`. Its header lists the options.
 
@@ -18,8 +18,9 @@ Run the script with `bash <folder of this skill>/sync-configs.sh`. Its header li
    - **The repo has none, or the user wants another config**: run it with the paths of the configs that the user named. If the user named none, list the templates and ask. A path is relative to the repo root, and its file name selects the template.
    - **The script stops because the repo already has the config**: run the `--adopt` command that it prints. It keeps the file of the repo and prints the differences: `-` lines are only in the template, `+` lines only in the repo. Ask the user which `-` lines to take over, and edit the file. Every difference that stays is a local edit from then on. If the first command also named other configs, run it again: it changed nothing.
 3. If the script added `Linting.props`, follow [First copy of `Linting.props`](#first-copy-of-lintingprops).
-4. Review `git diff`, and commit the synced files with `.sync-configs` and the changes of `apm install` or `apm update`.
-5. If the repo has a `format.sh`, run it. It checks the whole repo, so a new rule can also report old code. Put this cleanup in its own commit, so that it does not end up in the next feature branch.
+4. If the script added, updated or adopted a `*.sh` file, follow [Synced scripts](#synced-scripts).
+5. Review `git diff`, and commit the synced files with `.sync-configs` and the changes of `apm install` or `apm update`.
+6. If the repo has a `format.sh`, run it. It checks the whole repo, so a new rule can also report old code. Put this cleanup in its own commit, so that it does not end up in the next feature branch, and list the commit in `.git-blame-ignore-revs`. If many findings are left to fix by hand, report the count and ask the user before you fix them.
 
 ## First copy of `Linting.props`
 
@@ -32,13 +33,28 @@ Run the script with `bash <folder of this skill>/sync-configs.sh`. Its header li
 5. If a Dockerfile copies `Directory.Build.props`, copy `Linting.props` with it, before the restore. Copy both `BannedSymbols` files before the build.
 6. Prove the import with one deliberate violation: add `Thread.Sleep(1);` to a method and build. The build must fail with RS0030. Remove the violation, and don't commit it.
 
+## Synced scripts
+
+For each synced `*.sh` file:
+
+1. Make it executable: `chmod +x <path>`, or `git add --chmod=+x <path>` where the filesystem doesn't keep the bit.
+2. Make sure that `.gitattributes` gives shell scripts LF line endings. Add `*.sh text eol=lf` if it is missing.
+
+For `format.sh`, also look at the repo and set the settings at the top of the script. They are local edits, so a later update keeps them.
+
+- `has_dotnet`: `true` if the repo has a `.csproj` file, else `false`. The .NET tools need exactly one `*.sln` or `*.slnx` in the repo root. If a .NET repo has none, or more than one, ask the user what to do.
+
+The .NET tools enforce the rules of `.editorconfig`. If a .NET repo has no `.editorconfig`, offer to sync it too. Without it, `format.sh` enforces only the defaults of the SDK.
+
+Don't mention `format.sh` in `AGENTS.md` or `CLAUDE.md`. Only the style pass of `apply-coding-taste` runs it, and the implementer must not see the deferred rules.
+
 ## Resolve a conflict
 
 On a conflict, the script writes conflict markers into the file, records nothing for it and stops. The markers show three versions: `repo`, `last synced template` and `new template`.
 
 1. Compare `last synced template` with each of the other two, to see what each side changed. Keep the intent of both changes. If they contradict each other, ask the user.
 2. Remove the markers, and run the `--adopt` command that the script printed. It records the new template.
-3. Run the script again without arguments. It stopped at the first conflict, so other configs can still have an update. Then continue with step 4 of [Sync](#sync).
+3. Run the script again without arguments. It stopped at the first conflict, so other configs can still have an update. Then continue with step 3 of [Sync](#sync).
 
 If the script cannot find the last synced template, there is no base for a merge. First read the `curl` error above the message. With error 403, GitHub blocks more downloads for up to an hour (60 calls per hour without a login), so try again later. With error 404, the template was never pushed: run the script with `--adopt` and the path, and take over the changes from the differences that it prints.
 
