@@ -17,8 +17,20 @@ Run the script with `bash <folder of this skill>/sync-configs.sh`. Its header li
    - **The repo has a `.sync-configs`**: run it without arguments. It updates each config in the list and adds no other.
    - **The repo has none, or the user wants another config**: run it with the paths of the configs that the user named. If the user named none, list the templates and ask. A path is relative to the repo root, and its file name selects the template.
    - **The script stops because the repo already has the config**: run the `--adopt` command that it prints. It keeps the file of the repo and prints the differences: `-` lines are only in the template, `+` lines only in the repo. Ask the user which `-` lines to take over, and edit the file. Every difference that stays is a local edit from then on.
-3. Review `git diff`, and commit the synced files with `.sync-configs` and the changes of `apm install` or `apm update`.
-4. If the repo has a `format.sh`, run it. It checks the whole repo, so a new rule can also report old code. Put this cleanup in its own commit, so that it does not end up in the next feature branch.
+3. If the script added `Linting.props`, follow [First copy of `Linting.props`](#first-copy-of-lintingprops).
+4. Review `git diff`, and commit the synced files with `.sync-configs` and the changes of `apm install` or `apm update`.
+5. If the repo has a `format.sh`, run it. It checks the whole repo, so a new rule can also report old code. Put this cleanup in its own commit, so that it does not end up in the next feature branch.
+
+## First copy of `Linting.props`
+
+`Linting.props` does nothing until the repo imports it. Without the import, the build and `--check` still pass.
+
+1. Sync `BannedSymbols.txt` and `BannedSymbols.Deferred.txt` too. `Linting.props` reads them from its own folder, and the build fails if one is missing.
+2. Import it at the top of `Directory.Build.props`: `<Import Project="$(MSBuildThisFileDirectory)Linting.props" />`.
+3. Remove the old lint part from `Directory.Build.props`: each property and item that `Linting.props` also sets. A property that stays below the import overrides the shared value.
+4. Add the version of `Microsoft.CodeAnalysis.BannedApiAnalyzers` to `Directory.Packages.props`.
+5. If a Dockerfile copies `Directory.Build.props`, copy `Linting.props` with it, before the restore. Copy both `BannedSymbols` files before the build.
+6. Prove the import with one deliberate violation: add `Thread.Sleep(1);` to a method and build. The build must fail with RS0030. Remove the violation, and don't commit it.
 
 ## Resolve a conflict
 
@@ -26,13 +38,15 @@ On a conflict, the script writes conflict markers into the file, records nothing
 
 1. Compare `last synced template` with each of the other two, to see what each side changed. Keep the intent of both changes. If they contradict each other, ask the user.
 2. Remove the markers, and run the `--adopt` command that the script printed. It records the new template.
-3. Run the script again without arguments. It stopped at the first conflict, so other configs can still have an update. Then continue with step 3 of [Sync](#sync).
+3. Run the script again without arguments. It stopped at the first conflict, so other configs can still have an update. Then continue with step 4 of [Sync](#sync).
 
 If the script cannot find the last synced template, there is no base for a merge. First read the `curl` error above the message. With error 403, GitHub blocks more downloads for up to an hour (60 calls per hour without a login), so try again later. With error 404, the template was never pushed: run the script with `--adopt` and the path, and take over the changes from the differences that it prints.
 
 ## Edit a config in this repo
 
 - Edit the file directly.
+- Add a ban of this repo to the "Local" section at the top of a `BannedSymbols` file, with an empty line before and after it.
+- To remove a ban, delete only its line and keep the empty lines around it. Without them, an update that adds a ban in that place causes a conflict.
 - To stop the sync of a config, delete its line from `.sync-configs`. If you delete only the file, the next update adds it again.
 - `--check` fails if an installed template is not the last synced one, or if a synced config is missing. It allows local edits. `--check --strict` also fails on a local edit.
 

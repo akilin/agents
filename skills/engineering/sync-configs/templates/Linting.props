@@ -1,0 +1,35 @@
+<Project>
+	<PropertyGroup>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+		<!-- Every IDE and CA rule at warning; .editorconfig lists only the overrides. New rules also arrive at warning, so format.sh reports them:
+		     IDE rules with each SDK, CA rules with each TFM bump (AnalysisLevel isn't set, so it follows the TFM; `latest` would let an SDK update break the build).
+		     Needed next to .editorconfig's dotnet_analyzer_diagnostic.severity, which skips rules that are disabled by default (CA1515, CA2227, ...).
+		     No AnalysisModeStyle: it defaults to AnalysisMode. -->
+		<AnalysisMode>All</AnalysisMode>
+		<!-- Notice that the build skips IDE0005 without GenerateDocumentationFile (https://github.com/dotnet/roslyn/issues/41640). dotnet format
+		     (format.sh, CI) still reports IDE0005, and doc files would also mean suppressing CS1591 and the other XML-doc warnings.
+		     NoWarn, not .editorconfig: the notice has no source file. Remove once that issue is fixed. -->
+		<NoWarn>$(NoWarn);EnableGenerateDocumentationFile</NoWarn>
+	</PropertyGroup>
+
+	<PropertyGroup Label="Agents">
+		<!-- No standard marker exists yet. AGENT/AI_AGENT is a proposed cross-harness convention (an agents.md GitHub issue); the rest are what
+		     Claude Code (and Amp), Codex, Gemini CLI and Copilot CLI set today, and may change between releases. Copilot agent mode in VS Code
+		     sets nothing: set AI_AGENT=1 in the config of any harness that isn't detected. -->
+		<IsCodingAgent Condition="'$(AI_AGENT)$(AGENT)$(CLAUDECODE)$(CODEX_THREAD_ID)$(GEMINI_CLI)$(COPILOT_CLI)' != ''">true</IsCodingAgent>
+		<!-- Coding agents build without the deferred rules, so that these findings stay out of their loop. The deferred passes turn them back on with -p:RunAnalyzersDuringBuild=true. People, IDEs and CI get every rule.
+		     Not RunAnalyzersDuringBuild=false: it also turns off the analyzers of packages, such as the APIKIT rules, which mostly report mistakes. -->
+		<SkipDeferredRules Condition="'$(IsCodingAgent)' == 'true' And '$(RunAnalyzersDuringBuild)' != 'true'">true</SkipDeferredRules>
+		<EnableNETAnalyzers Condition="'$(SkipDeferredRules)' == 'true'">false</EnableNETAnalyzers>
+		<EnforceCodeStyleInBuild Condition="'$(SkipDeferredRules)' == 'true'">false</EnforceCodeStyleInBuild>
+		<!-- Deferred rules of package analyzers: xUnit1051 (pass a cancellation token in test calls) and SYSLIB1045 (use [GeneratedRegex]). -->
+		<NoWarn Condition="'$(SkipDeferredRules)' == 'true'">$(NoWarn);xUnit1051;SYSLIB1045</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+		<AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+		<AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Deferred.txt" Condition="'$(SkipDeferredRules)' != 'true'" />
+	</ItemGroup>
+</Project>

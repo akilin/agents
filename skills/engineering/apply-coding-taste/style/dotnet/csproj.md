@@ -1,5 +1,5 @@
 # .csproj and .props style
 
 - Use central package management via `Directory.Packages.props` for multi-project solutions.
-- Put shared compiler settings such as nullable, implicit usings, language version and warning policy in `Directory.Build.props`.
+- Put shared compiler settings such as nullable, implicit usings and language version in `Directory.Build.props`.
 - Use `$(RepoRoot)` for project references: `<ProjectReference Include="$(RepoRoot)\src\api\Api.csproj" />`
