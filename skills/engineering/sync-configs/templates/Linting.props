@@ -16,10 +16,13 @@
 		<!-- Keeps findings that can wait out of the agent's implementation loop. format.sh turns the rules back on with RunAnalyzersDuringBuild=true.
 		     Not RunAnalyzersDuringBuild=false: it also turns off package analyzers, such as APIKIT, which mostly report mistakes. -->
 		<SkipDeferredRules Condition="'$(IsCodingAgent)' == 'true' And '$(RunAnalyzersDuringBuild)' != 'true'">true</SkipDeferredRules>
-		<EnableNETAnalyzers Condition="'$(SkipDeferredRules)' == 'true'">false</EnableNETAnalyzers>
-		<EnforceCodeStyleInBuild Condition="'$(SkipDeferredRules)' == 'true'">false</EnforceCodeStyleInBuild>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(SkipDeferredRules)' == 'true'">
+		<EnableNETAnalyzers>false</EnableNETAnalyzers>
+		<EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
 		<!-- These package rules can wait too: each fix is a small edit. -->
-		<NoWarn Condition="'$(SkipDeferredRules)' == 'true'">$(NoWarn);xUnit1051;SYSLIB1045</NoWarn>
+		<NoWarn>$(NoWarn);xUnit1051;SYSLIB1045</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>
