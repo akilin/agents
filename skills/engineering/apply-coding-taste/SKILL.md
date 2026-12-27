@@ -25,17 +25,13 @@ If the user or calling skill gave no scope, ask for it. Confirm the scope resolv
 
 The working tree must be clean. If it isn't, stop and tell the user.
 
-### 2. Choose the passes
+### 2. Check for code
 
-List the files in the scope. For a git range, use `git diff --name-only <range>`. Skip a pass only in the cases below.
-
-**Approach pass**: skip it only if every file in the scope is Markdown. Any other file type starts the pass. The pass selects its own rules, and reports `done` with no commits if none match.
-
-**Style pass**: skip it only if every file in the scope is Markdown that `format.sh` does not format. Read `format.sh` to find out. Without a `format.sh`, no Markdown is formatted. Any other file type starts the pass, also one that you don't know.
+List the files in the scope. For a git range, use `git diff --name-only <range>`. Skip both passes only if every file in the scope is Markdown, because the rules are about code. Any other file type starts both passes, also one that you don't know. Each pass selects its own rules, and reports `done` with no commits if none match.
 
 ### 3. Run the passes
 
-Run each pass that you did not skip in its own fresh general-purpose sub-agent, in the foreground, one after the other:
+Run each pass in its own fresh general-purpose sub-agent, in the foreground, one after the other:
 
 1. **Approach pass**, on the default model, with this prompt: "Read `<absolute path to this skill>/approach-pass.md` and follow it. Scope: `<scope>`." If the user or calling skill gave a spec or ticket, add: "Spec or ticket: `<path or reference>`."
 2. **Style pass**, with `model: sonnet` and this prompt: "Read `<absolute path to this skill>/style-pass.md` and follow it. Scope: `<scope>`." Don't give it the spec or ticket.
@@ -48,7 +44,7 @@ Relay the report of each pass that ran, shortened. Keep:
 
 - the outcome of each pass
 - the commits made and the files touched
-- each skipped pass, with the reason
+- if you skipped the passes: that the scope has only Markdown
 - every edit that was skipped or reverted, with its reason
 - every conflict between an approach rule and the spec or ticket
 - the applied approach rules, and the line for each rule that the style pass fixed by hand
