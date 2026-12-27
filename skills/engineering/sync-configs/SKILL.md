@@ -20,7 +20,9 @@ Run the script with `bash <folder of this skill>/sync-configs.sh`. Its header li
 3. If the script added `Linting.props`, follow [First copy of `Linting.props`](#first-copy-of-lintingprops).
 4. If the script added, updated or adopted a `*.sh` file, follow [Synced scripts](#synced-scripts).
 5. Review `git diff`, and commit the synced files with `.sync-configs` and the changes of `apm install` or `apm update`.
-6. If the repo has a `format.sh`, run it. It checks the whole repo, so a new rule can also report old code. If it changes files or reports findings, report the counts and ask the user before you continue with the cleanup. Put the cleanup in its own commit, so that it does not end up in the next feature branch, and list the commit in `.git-blame-ignore-revs`.
+6. If the repo has a `format.sh`, run it. It checks the whole repo, so a new rule can also report old code. If it changes files or reports findings, report both counts and ask the user whether to do the cleanup now.
+   - **Yes**: commit the cleanup separately from the sync. Otherwise, the next style pass adds it to a feature branch.
+   - **No**: revert the changes of `format.sh`.
 
 ## First copy of `Linting.props`
 
