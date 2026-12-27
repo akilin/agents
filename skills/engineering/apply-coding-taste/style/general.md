@@ -28,7 +28,7 @@ while (!ct.IsCancellationRequested)
 await DeleteUploadsThatNeverCompleted();
 var isFirstLogin = existingUser is null;
 if (isFirstLogin && ...) ...
-const int OwnerIdOfUnownedItems = -1;
+const int ownerIdOfUnownedItems = -1;
 
 // not
 await Cleanup();   // deletes uploads that never completed
@@ -53,7 +53,7 @@ await act.Should().ThrowAsync<EmailTakenException>().WithMessage($"Email {dto.Em
 
 // not
 private const string Url = ApiUrls.Users;
-const int TooLongNameLength = 51;   // one test uses it one time
+const int tooLongNameLength = 51;   // one test uses it one time
 var name = new string('a', Limits.MaxNameLength + 1);
 await act.Should().ThrowAsync<EmailTakenException>().WithMessage(ErrorMessages.EmailTaken(dto.Email));
 await act.Should().ThrowAsync<EmailTakenException>().WithMessage("Email alice@example.com is already taken.");
@@ -124,11 +124,11 @@ In languages with a digit separator (C#, Java, Kotlin, JavaScript/TypeScript, Py
 
 ```csharp
 // write
-const int MaxUploadBytes = 10_000_000;
+const int maxUploadBytes = 10_000_000;
 var timeout = TimeSpan.FromMilliseconds(30_000);
 
 // not
-const int MaxUploadBytes = 10000000;
+const int maxUploadBytes = 10000000;
 var timeout = TimeSpan.FromMilliseconds(30000);
 ```
 

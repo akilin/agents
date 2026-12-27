@@ -116,6 +116,9 @@ dotnet_banned_api_analyzer.exclude_generated_code = true
 dotnet_analyzer_diagnostic.severity = warning
 
 # Rule severities (everything else is warning via AnalysisMode=All in Linting.props)
+# CA1002: no List<T> in public APIs (use Collection<T> or a read-only interface)
+# Lets a library change the collection later without a breaking change; an app has no outside callers
+dotnet_diagnostic.CA1002.severity = none
 # CA1028: enums must use int as underlying type
 # Underlying type has no correctness impact; the only gain of int is minor, and smallint's storage saving is usually lost to column alignment anyway, so neither choice is worth enforcing
 dotnet_diagnostic.CA1028.severity = none

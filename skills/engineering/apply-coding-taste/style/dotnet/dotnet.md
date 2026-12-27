@@ -71,14 +71,14 @@ public Task<List<string>> GetActiveEmails(int orgId)
 // write: each case is one statement
 private Session GetRequiredSession(string key)
 {
-    if (!sessions.TryGetValue(key, out Session? session)) throw new NotFoundException();
+    if (!sessions.TryGetValue(key, out var session)) throw new NotFoundException();
     if (session is null) throw new UnreachableException($"Session for key '{key}' is null");
     return session;
 }
 
 // not: the reader must keep the ternary in mind to read the `?? throw` inside its branch
 private Session GetRequiredSession(string key)
-    => sessions.TryGetValue(key, out Session? session)
+    => sessions.TryGetValue(key, out var session)
         ? session ?? throw new UnreachableException($"Session for key '{key}' is null")
         : throw new NotFoundException();
 ```
@@ -428,7 +428,7 @@ Less common but still clear: `pwdHasher`, `tran` (`IDbContextTransaction`).
 
 ### Lambda parameter names
 
-The method that takes the lambda already says what its parameter is. `AddOpenTelemetry(x => …)` tells the reader that `x` is the OpenTelemetry builder. So keep lambda parameter names short, and never spell out a name that the call already makes clear.
+The method that takes the lambda already says what its parameter is. `WithTracing(x => …)` tells the reader that `x` is the tracing builder. So keep lambda parameter names short, and never spell out a name that the call already makes clear.
 
 Apply these rules in order:
 
@@ -440,11 +440,9 @@ Apply these rules in order:
 
 ```csharp
 // write
-builder.Services.AddOpenTelemetry(x =>
-{
-    x.ConfigureResource(b => b.AddService(serviceName));
-    x.WithTracing(b => b.AddAspNetCoreInstrumentation());
-});
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(x => x.AddService(serviceName))
+    .WithTracing(x => x.AddAspNetCoreInstrumentation());
 svc.AddAuthorization(x =>
 {
     x.FallbackPolicy = x.DefaultPolicy;
@@ -454,11 +452,9 @@ svc.AddDbContext<AppDbContext>((sp, o) => o.UseNpgsql(sp.GetRequiredService<Npgs
 policy.Handle<HttpRequestException>(ex => ex.StatusCode is HttpStatusCode.ServiceUnavailable);
 
 // not
-builder.Services.AddOpenTelemetry(openTelemetryOptions =>
-{
-    openTelemetryOptions.ConfigureResource(resourceBuilder => resourceBuilder.AddService(serviceName));
-    openTelemetryOptions.WithTracing(tracerProviderBuilder => tracerProviderBuilder.AddAspNetCoreInstrumentation());
-});
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resourceBuilder => resourceBuilder.AddService(serviceName))
+    .WithTracing(tracerProviderBuilder => tracerProviderBuilder.AddAspNetCoreInstrumentation());
 svc.AddAuthorization(options =>
 {
     options.FallbackPolicy = options.DefaultPolicy;
@@ -519,13 +515,13 @@ Do not name an argument when the method name makes its meaning obvious, or when 
 // write
 cfg.AddJsonFile(path, optional: true, reloadOnChange: false);
 await emailSvc.Send(to: user.Email, subject: welcomeSubject, body: welcomeBody);
-Random.Shared.Next(1, 50);
+Math.Clamp(pageSize, 1, 50);
 str.IndexOf("asd");
 new string(' ', 5);
 
 // not
 cfg.AddJsonFile(path, true, false);
-Random.Shared.Next(minValue: 1, maxValue: 50);
+Math.Clamp(value: pageSize, min: 1, max: 50);
 str.IndexOf(value: "asd");
 new string(c: ' ', count: 5);
 ```

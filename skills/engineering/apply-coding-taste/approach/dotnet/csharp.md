@@ -88,6 +88,10 @@ public class Product
     {
         Name = dto.Name.ThrowIfNullOrWhiteSpace(nameof(dto.Name));
     }
+
+#pragma warning disable CS8618 // EF Core materialization only: every other constructor initializes all members
+    private Product() { }
+#pragma warning restore CS8618
 }
 
 public static async Task<User> Create(CreateUserDto dto, IUserRepo repo) { ... }   // on User: needs I/O
