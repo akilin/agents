@@ -4,7 +4,7 @@ After adding, renaming or moving anything under `skills/`, `instructions/` or `p
 
 After a change to `skills/engineering/sync-configs/sync-configs.sh`, run `bash scripts/test-sync-configs.sh`. It must exit 0. It needs network access.
 
-After a change to `skills/engineering/sync-configs/templates/format.sh`, run `bash scripts/test-format.sh`. It must exit 0.
+After a change to `skills/engineering/sync-configs/templates/format.sh`, run `bash scripts/test-format.sh`. It must exit 0. It needs the .NET SDK and network access.
 
 # Placing rules
 

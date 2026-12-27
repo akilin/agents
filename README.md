@@ -78,7 +78,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 >
 > Re-run the skill to refresh this script after an update.
 >
-> In .NET repos, also run `/sync-configs format.sh`. The `apply-coding-taste` style pass runs this script before and after it applies the style rules. The script applies the `.editorconfig` of the repo and reports what is left to fix by hand, so style rules stay out of the implementing agent's loop.
+> In .NET repos, also run `/sync-configs format.sh`. The `apply-coding-taste` style pass runs this script before and after it applies the style rules. The script applies the `.editorconfig` of the repo and reports what is left to fix by hand, so the deferred rules stay out of the implementer's context.
 
 **Skills** (install path: `akilin/agents/skills/engineering/<name>`)
 

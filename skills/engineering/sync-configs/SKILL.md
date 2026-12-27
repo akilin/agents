@@ -20,7 +20,7 @@ Run the script with `bash <folder of this skill>/sync-configs.sh`. Its header li
 3. If the script added `Linting.props`, follow [First copy of `Linting.props`](#first-copy-of-lintingprops).
 4. If the script added, updated or adopted a `*.sh` file, follow [Synced scripts](#synced-scripts).
 5. Review `git diff`, and commit the synced files with `.sync-configs` and the changes of `apm install` or `apm update`.
-6. If the repo has a `format.sh`, run it. It checks the whole repo, so a new rule can also report old code. Put this cleanup in its own commit, so that it does not end up in the next feature branch, and list the commit in `.git-blame-ignore-revs`. If many findings are left to fix by hand, report the count and ask the user before you fix them.
+6. If the repo has a `format.sh`, run it. It checks the whole repo, so a new rule can also report old code. If it changes files or reports findings, report the counts and ask the user before you continue with the cleanup. Put the cleanup in its own commit, so that it does not end up in the next feature branch, and list the commit in `.git-blame-ignore-revs`.
 
 ## First copy of `Linting.props`
 
@@ -44,9 +44,9 @@ For `format.sh`, also look at the repo and set the settings at the top of the sc
 
 - `has_dotnet`: `true` if the repo has a `.csproj` file, else `false`. The .NET tools need exactly one `*.sln` or `*.slnx` in the repo root. If a .NET repo has none, or more than one, ask the user what to do.
 
-The .NET tools enforce the rules of `.editorconfig`. If a .NET repo has no `.editorconfig`, offer to sync it too. Without it, `format.sh` enforces only the defaults of the SDK.
+The .NET tools enforce the rules of `.editorconfig`. If a .NET repo has no `.editorconfig`, offer to sync it too. Without it, `format.sh` enforces only the defaults of the SDK. If the repo keeps an `.editorconfig` of its own, tell the user that an option without a severity, such as `csharp_style_var_when_type_is_apparent = true`, is enforced only after it gets one.
 
-Don't mention `format.sh` in `AGENTS.md` or `CLAUDE.md`. Only the style pass of `apply-coding-taste` runs it, and the implementer must not see the deferred rules.
+Don't mention `format.sh` in `AGENTS.md` or `CLAUDE.md`. The implementer would then run it and get the findings of the deferred rules. The style pass of `apply-coding-taste` runs it later.
 
 ## Resolve a conflict
 

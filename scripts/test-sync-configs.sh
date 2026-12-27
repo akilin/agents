@@ -3,12 +3,11 @@
 # Usage: bash scripts/test-sync-configs.sh [test name]
 set -uo pipefail
 cd "$(dirname "$0")/.."
+source scripts/test-lib.sh
 
 script=$PWD/skills/engineering/sync-configs/sync-configs.sh
 indent_4_hash=4cda80adb6e74020f88cb6fcbe75cb43df8f2eeb
 indent_2_hash=719789469630d3ebfc4eaaefb43a90e0b636a9fd
-
-fail() { echo "  $*" >&2; exit 1; }
 
 sync() { bash "$skill/sync-configs.sh" "$@" > "$work/output" 2>&1; }
 
@@ -28,8 +27,6 @@ expect_config() {
   expected=$(printf '%s\n' "${@:2}")
   [[ $actual == "$expected" ]] || fail "$1 is:"$'\n'"$actual"$'\n'"expected:"$'\n'"$expected"
 }
-
-expect_output() { grep -qF -- "$1" "$work/output" || fail "the output has no '$1': $(cat "$work/output")"; }
 
 expect_no_file() { [[ ! -e $1 ]] || fail "the script added $1"; }
 
@@ -464,14 +461,4 @@ run_test() (
   "$1"
 )
 
-failures=0
-count=0
-for name in $(compgen -A function test_); do
-  [[ -z ${1:-} || $name == "$1" ]] || continue
-  count=$((count + 1))
-  run_test "$name" || { echo "FAILED $name" >&2; failures=$((failures + 1)); }
-done
-
-((count > 0)) || { echo "no test matches '$1'" >&2; exit 1; }
-((failures == 0)) || { echo "$failures of $count tests failed" >&2; exit 1; }
-echo "sync-configs ok: $count tests"
+run_tests sync-configs "$@"

@@ -5,7 +5,6 @@
 
 set -e
 
-# Does the repo have .NET? If not, the .NET tools are skipped.
 has_dotnet=true
 
 cd "$(dirname "$0")"
