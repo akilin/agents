@@ -13,4 +13,4 @@ T:Xunit.Assert;Use AwesomeAssertions .Should()
 T:Xunit.Record;Use AwesomeAssertions .Should().Throw()
 
 // Strings
-M:System.String.IsNullOrWhiteSpace(System.String);Use str.HasValue or str.IsNullOrWhiteSpace() from akilin.Utils, the one that avoids `!`. In an EF query, keep it and disable RS0030 around the call
+M:System.String.IsNullOrWhiteSpace(System.String);Use str.HasValue or str.IsNullOrWhiteSpace() from akilin.Utils, the one that avoids `!`. In an EF query, keep string.IsNullOrWhiteSpace and disable RS0030 around the call
