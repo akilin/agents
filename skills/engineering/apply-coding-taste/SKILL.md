@@ -6,11 +6,11 @@ description: "Apply my coding preferences (approach rules, then style rules) to 
 Apply the built-in preferences to code that already works, in the two **deferred passes**:
 
 1. **Approach pass**: is this the right approach? Following an approach rule can change behaviour, so this pass needs judgement and passing tests.
-2. **Style pass**: is this written our way? It makes only mechanical fixes, which never change what the app does. In repos with a root `format.sh`, it also fixes what that script reports.
+2. **Style pass**: is this written our way? It makes only mechanical fixes, which never change what the app does. It also applies the deferred rules of the repo, which `CODING_STANDARDS.md` points to. In repos with a root `format.sh`, it also fixes what that script reports.
 
 The approach pass runs first, because the style rules also apply to the code it changes. Each pass runs in its own fresh sub-agent and makes its own commits, so either one can be reverted alone.
 
-Don't read `approach-pass.md`, `style-pass.md`, `approach/` or `style/` yourself; the sub-agents own them. This keeps the preferences out of the agent that writes the code.
+Don't read these files yourself: `approach-pass.md`, `style-pass.md`, `approach/`, `style/` and the files that `CODING_STANDARDS.md` points to. The sub-agents own them. This keeps the preferences out of the agent that writes the code.
 
 ## Process
 

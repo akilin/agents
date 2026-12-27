@@ -1,6 +1,6 @@
 # Style pass
 
-Apply the style rules in `style/` to code that already works, so that they never come up in review. You edit and commit; you never report style findings for someone else to apply. The one exception is a `format.sh` finding that you can't fix within your limits.
+Apply the style rules in `style/` and the deferred rules of the repo to code that already works, so that they never come up in review. You edit and commit; you never report style findings for someone else to apply. The one exception is a `format.sh` finding that you can't fix within your limits.
 
 ## Scope
 
@@ -18,11 +18,13 @@ Pick the style files by the file types in scope. Paths are relative to this file
 | `*.cs`, only if a `.csproj` or `.props` file of the repo references the `akilin.Utils` package | [akilin-utils.md](style/dotnet/akilin-utils.md) |
 | `*.csproj`, `*.props` | [csproj.md](style/dotnet/csproj.md) |
 
+If the repo has a root `CODING_STANDARDS.md`, read it too. It holds the deferred rules of the repo, or points to a folder with them. In that folder, read only the files whose `paths` match a file in the scope. Their rules are style rules here, with the same limits.
+
 A documented repo standard (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`) overrides a style rule where they disagree.
 
 ## Limits
 
-Make only mechanical fixes. They apply to the style files and to the findings of `format.sh`.
+Make only mechanical fixes. This limit covers the style files, the deferred rules of the repo and the findings of `format.sh`.
 
 - **You may change** signatures and their call sites, tests included. Example: turn a DTO into a `record`.
 - **You must not change** what the app does, or what a test expects or proves.
@@ -44,7 +46,7 @@ If the last run did not exit 0, or the tests made you revert a fix, stop here wi
 
 ### 2. Apply the style rules
 
-Apply every rule from the selected style files to the scope. Where the rules allow more than one form, leave the form that is there. Leave comments where they are. Stage the result with `git add -A`.
+Apply every rule from the selected style files and from the deferred rules of the repo to the scope. Where the rules allow more than one form, leave the form that is there. Leave comments where they are. Stage the result with `git add -A`.
 
 ### 3. Format again
 
@@ -69,7 +71,7 @@ Keep it short. Return:
 - **Outcome**: `done`, `conflict`, `format failed`, `tests failed` or `dirty tree`.
 - **Commits**: the SHAs and subjects you created.
 - **Files touched** by the style edits.
-- **Fixed by hand**: one line for each rule, from `format.sh` or from a style file: the rule, the number of fixes and the number of changed files. Leave out what `format.sh` fixed automatically.
+- **Fixed by hand**: one line for each rule, from `format.sh`, a style file or a deferred rule of the repo: the rule, the number of fixes and the number of changed files. Leave out what `format.sh` fixed automatically.
 - **Findings left** (only for `format failed`): each with the file, the line, the rule and the message.
 - **Skipped**: each with the file, the rule and why it needs a design decision.
 - **Reverted edits**: each with the file, the rule and the failing test.
