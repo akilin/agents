@@ -23,7 +23,7 @@
 		<SkipDeferredRules Condition="'$(IsCodingAgent)' == 'true' And '$(RunAnalyzersDuringBuild)' != 'true'">true</SkipDeferredRules>
 		<EnableNETAnalyzers Condition="'$(SkipDeferredRules)' == 'true'">false</EnableNETAnalyzers>
 		<EnforceCodeStyleInBuild Condition="'$(SkipDeferredRules)' == 'true'">false</EnforceCodeStyleInBuild>
-		<!-- Deferred rules of package analyzers: xUnit1051 (pass a cancellation token in test calls) and SYSLIB1045 (use [GeneratedRegex]). -->
+		<!-- Package rules that are deferred because their fix is a small edit: pass a cancellation token in test calls, use [GeneratedRegex]. -->
 		<NoWarn Condition="'$(SkipDeferredRules)' == 'true'">$(NoWarn);xUnit1051;SYSLIB1045</NoWarn>
 	</PropertyGroup>
 
