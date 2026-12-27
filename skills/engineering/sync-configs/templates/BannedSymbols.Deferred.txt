@@ -4,12 +4,10 @@
 
 // Logging
 T:System.Console;Use Serilog
-
 T:Microsoft.Extensions.Logging.LoggerExtensions;Log through the static Serilog Log
 
 // Tests
 T:Xunit.Assert;Use AwesomeAssertions .Should()
-
 T:Xunit.Record;Use AwesomeAssertions .Should().Throw()
 
 // Strings

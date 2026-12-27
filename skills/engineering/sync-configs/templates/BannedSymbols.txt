@@ -2,83 +2,55 @@
 //
 // An ID without a parameter list matches only the parameterless overload, and an ID that matches nothing gives no warning.
 // So each overload is listed. Check a new entry with a deliberate violation.
+// Related bans form a group. An empty line separates the groups.
 
 // Local: the bans of this repo only
 
 // Time
 P:System.DateTime.Now;Inject NodaTime IClock
-
 P:System.DateTime.UtcNow;Inject NodaTime IClock
-
 P:System.DateTime.Today;Inject NodaTime IClock
-
 P:System.DateTimeOffset.Now;Inject NodaTime IClock
-
 P:System.DateTimeOffset.UtcNow;Inject NodaTime IClock
 
 P:NodaTime.SystemClock.Instance;Inject IClock. Only the composition root registers SystemClock.Instance
-
 P:System.TimeProvider.System;Inject NodaTime IClock
 
 // Blocking on async
 M:System.Threading.Tasks.Task.Wait;Await the task
-
 M:System.Threading.Tasks.Task.Wait(System.Int32);Await the task
-
 M:System.Threading.Tasks.Task.Wait(System.Int32,System.Threading.CancellationToken);Await the task
-
 M:System.Threading.Tasks.Task.Wait(System.Threading.CancellationToken);Await the task
-
 M:System.Threading.Tasks.Task.Wait(System.TimeSpan);Await the task
-
 M:System.Threading.Tasks.Task.Wait(System.TimeSpan,System.Threading.CancellationToken);Await the task
 
 P:System.Threading.Tasks.Task`1.Result;Await the task
-
-M:System.Runtime.CompilerServices.TaskAwaiter.GetResult;Await the task
-
-M:System.Runtime.CompilerServices.TaskAwaiter`1.GetResult;Await the task
-
 P:System.Threading.Tasks.ValueTask`1.Result;Await the task
 
+M:System.Runtime.CompilerServices.TaskAwaiter.GetResult;Await the task
+M:System.Runtime.CompilerServices.TaskAwaiter`1.GetResult;Await the task
 M:System.Runtime.CompilerServices.ValueTaskAwaiter.GetResult;Await the task
-
 M:System.Runtime.CompilerServices.ValueTaskAwaiter`1.GetResult;Await the task
-
 M:System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter.GetResult;Await the task
-
 M:System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1.ConfiguredTaskAwaiter.GetResult;Await the task
-
 M:System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter.GetResult;Await the task
-
 M:System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable`1.ConfiguredValueTaskAwaiter.GetResult;Await the task
 
 M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[]);Await Task.WhenAll
-
 M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[],System.Int32);Await Task.WhenAll
-
 M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[],System.Int32,System.Threading.CancellationToken);Await Task.WhenAll
-
 M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[],System.Threading.CancellationToken);Await Task.WhenAll
-
 M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[],System.TimeSpan);Await Task.WhenAll
-
 M:System.Threading.Tasks.Task.WaitAll(System.ReadOnlySpan{System.Threading.Tasks.Task});Await Task.WhenAll
-
 M:System.Threading.Tasks.Task.WaitAll(System.Collections.Generic.IEnumerable{System.Threading.Tasks.Task},System.Threading.CancellationToken);Await Task.WhenAll
 
 M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[]);Await Task.WhenAny
-
 M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[],System.Int32);Await Task.WhenAny
-
 M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[],System.Int32,System.Threading.CancellationToken);Await Task.WhenAny
-
 M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[],System.Threading.CancellationToken);Await Task.WhenAny
-
 M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[],System.TimeSpan);Await Task.WhenAny
 
 M:System.Threading.Thread.Sleep(System.Int32);Await Task.Delay
-
 M:System.Threading.Thread.Sleep(System.TimeSpan);Await Task.Delay
 
 // Serialization
@@ -89,7 +61,6 @@ N:System.ComponentModel.DataAnnotations;Validate with ThrowIf guards. Configure 
 
 // EF Core
 M:Microsoft.EntityFrameworkCore.DbContext.SaveChanges;Use SaveChangesAsync
-
 M:Microsoft.EntityFrameworkCore.DbContext.SaveChanges(System.Boolean);Use SaveChangesAsync
 
 // HTTP
@@ -103,14 +74,11 @@ M:Microsoft.Extensions.DependencyInjection.OptionsConfigurationServiceCollection
 
 // Minimal APIs
 T:Microsoft.AspNetCore.Mvc.ControllerBase;Use minimal API endpoints
-
 T:Microsoft.AspNetCore.Mvc.Controller;Use minimal API endpoints
 
 T:Microsoft.AspNetCore.Http.Results;Return TypedResults for a success, throw an exception for an error
 
 // ApiKit errors
 M:Microsoft.AspNetCore.Http.TypedResults.Problem(Microsoft.AspNetCore.Mvc.ProblemDetails);Throw a kit exception
-
 M:Microsoft.AspNetCore.Http.TypedResults.Problem(System.String,System.String,System.Nullable{System.Int32},System.String,System.String,System.Collections.Generic.IDictionary{System.String,System.Object});Throw a kit exception
-
 M:Microsoft.AspNetCore.Http.TypedResults.Problem(System.String,System.String,System.Nullable{System.Int32},System.String,System.String,System.Collections.Generic.IEnumerable{System.Collections.Generic.KeyValuePair{System.String,System.Object}});Throw a kit exception

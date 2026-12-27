@@ -63,8 +63,8 @@ If the script cannot find the last synced template, there is no base for a merge
 ## Edit a config in this repo
 
 - Edit the file directly.
-- Add a ban of this repo to the "Local" section at the top of a `BannedSymbols` file, with an empty line before and after it.
-- To remove a ban, delete only its line and keep the empty lines around it. Then only an update that adds a ban directly before the removed one causes a conflict.
+- Add a ban of this repo to the "Local" section at the top of a `BannedSymbols` file, with an empty line before and after it. Related bans form a group without empty lines between them.
+- To remove a ban, delete only its line and keep the empty lines around it. Then only an update that changes a line directly next to the removed one, or adds a ban there, causes a conflict.
 - To stop the sync of a config, delete its line from `.sync-configs`. If you delete only the file, the next update adds it again.
 - `--check` fails if an installed template is not the last synced one, or if a synced config is missing. It allows local edits. `--check --strict` also fails on a local edit.
 
