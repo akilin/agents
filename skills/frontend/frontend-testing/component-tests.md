@@ -46,7 +46,7 @@ Never `vi.mock` your own components, hooks, stores, router or API module.
 ## Finding elements and acting
 
 - Find elements the way a user does: `getByRole` with a name and `getByLabelText` first, then `getByText`. `getByTestId` is the last resort. Never `container.querySelector`.
-- Act with `userEvent.setup()`.
+- Act with `userEvent.setup()`. Never `fireEvent`.
 - For async results, use `findBy…`. Never a fixed sleep.
 - For "is not shown", use `queryBy…` with `not.toBeInTheDocument()`.
 
