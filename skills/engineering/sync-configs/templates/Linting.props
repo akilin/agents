@@ -11,7 +11,8 @@
 	</PropertyGroup>
 
 	<PropertyGroup Label="Agents">
-		<!-- No standard marker exists, so this list can go out of date. Some harnesses set nothing, such as Copilot in VS Code: set AI_AGENT=1 in their config. -->
+		<!-- No standard marker exists, so this list can go out of date. Some harnesses set nothing, such as Copilot in VS Code: set AI_AGENT=1 in their config.
+		     oxlint.config.ts reads the same variables. -->
 		<IsCodingAgent Condition="'$(AI_AGENT)$(AGENT)$(CLAUDECODE)$(CODEX_THREAD_ID)$(GEMINI_CLI)$(COPILOT_CLI)' != ''">true</IsCodingAgent>
 		<!-- Keeps findings that can wait out of the agent's implementation loop. format.sh turns the rules back on with RunAnalyzersDuringBuild=true.
 		     Not RunAnalyzersDuringBuild=false: it also turns off package analyzers, such as APIKIT, which mostly report mistakes. -->

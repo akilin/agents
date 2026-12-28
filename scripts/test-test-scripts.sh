@@ -48,6 +48,9 @@ start_app() {
 passing_component_test="import { test } from 'vitest'; test('logs in (twice) + stays', () => console.log('a log of a passing test'));"
 failing_component_test="import { expect, test } from 'vitest'; test('logs out', () => expect('signed in').toBe('signed out'));"
 
+lint_violation="window.alert('saved');"
+type_error="export const age: number = 'forty';"
+
 passing_e2e_test="import { test } from '@playwright/test'; test('logs in (twice) + stays', () => console.log('a log of a passing test'));"
 failing_e2e_test="import { expect, test } from '@playwright/test'; test('logs out', () => expect('signed in').toBe('signed out'));"
 
@@ -184,6 +187,73 @@ test_spa_filter_without_a_match_fails() {
   expect_only_output 'no tests matched, or all are skipped: nope'
   run_fails spa login 'logs out'
   expect_only_output 'no tests matched, or all are skipped: login logs out'
+}
+
+test_full_spa_run_with_a_lint_violation_fails() {
+  write_component_test login <<< "$passing_component_test"
+  echo "$lint_violation" > src/spa/src/page.ts
+
+  run_fails spa
+
+  expect_output 'src/page.ts:1:1: error eslint(no-alert)'
+}
+
+test_full_spa_run_with_a_type_error_fails() {
+  write_component_test login <<< "$passing_component_test"
+  echo "$type_error" > src/spa/src/page.ts
+
+  run_fails spa
+
+  expect_output 'src/page.ts(1,14): error TS2322'
+}
+
+test_full_spa_run_prints_lint_and_type_errors_together() {
+  write_component_test login <<< "$passing_component_test"
+  printf '%s\n' "$lint_violation" "$type_error" > src/spa/src/page.ts
+
+  run_fails spa
+
+  expect_output 'eslint(no-alert)'
+  expect_output 'error TS2322'
+}
+
+test_filtered_spa_run_ignores_lint_and_type_errors() {
+  write_component_test login <<< "$passing_component_test"
+  printf '%s\n' "$lint_violation" "$type_error" > src/spa/src/page.ts
+
+  run_passes_silently spa login
+  run_passes_silently spa '' 'logs in'
+}
+
+test_failing_component_test_stops_the_run_before_lint_and_type_check() {
+  write_component_test logout <<< "$failing_component_test"
+  printf '%s\n' "$lint_violation" "$type_error" > src/spa/src/page.ts
+
+  run_fails spa
+
+  expect_output "expected 'signed in' to be 'signed out'"
+  expect_no_output 'eslint(no-alert)'
+  expect_no_output 'error TS2322'
+}
+
+test_default_lint_rule_fails_a_full_spa_run() {
+  write_component_test login <<< "$passing_component_test"
+  echo 'debugger;' > src/spa/src/page.ts
+
+  run_fails spa
+
+  expect_output 'src/page.ts:1:1: warning eslint(no-debugger)'
+}
+
+test_deferred_lint_rule_does_not_fail_a_spa_run_of_a_coding_agent() {
+  write_component_test login <<< "$passing_component_test"
+  echo "export const role = (level: number) => (level > 1 ? 'admin' : level > 0 ? 'owner' : 'guest');" > src/spa/src/page.ts
+
+  run_fails spa
+  expect_output 'eslint(no-nested-ternary)'
+  CLAUDECODE=1 run_passes_silently spa
+  CLAUDECODE=1 RunAnalyzersDuringBuild=true run_fails spa
+  expect_output 'eslint(no-nested-ternary)'
 }
 
 test_html_dump_has_only_what_a_test_can_use_and_only_once() {
@@ -436,7 +506,10 @@ XML
   dotnet restore tests/unit-tests -v q && dotnet restore tests/integration -v q || exit 1
   cd src/spa || exit 1
   echo '{ "private": true, "type": "module" }' > package.json
-  pnpm add --silent vitest jsdom @testing-library/dom @playwright/test || exit 1
+  pnpm add --silent vitest jsdom @testing-library/dom @playwright/test oxlint oxlint-plugin-eslint typescript || exit 1
+  cp "$templates/oxlint.config.ts" .
+  echo node_modules > .gitignore
+  echo '{ "compilerOptions": { "noEmit": true, "skipLibCheck": true, "module": "esnext", "moduleResolution": "bundler", "lib": ["ES2023", "DOM"], "types": [] }, "include": ["src"] }' > tsconfig.json
   echo "export default { testDir: 'e2e', use: { baseURL: process.env.BASE_URL, trace: 'on' } };" > playwright.config.ts
   echo "export default { test: { dir: 'src' } };" > vitest.config.ts
 }
@@ -448,6 +521,7 @@ run_test() (
   cd "$repo" || exit 1
   rm -rf src/spa/src/* src/spa/e2e/* tests/*/*.cs
   export FORCE_COLOR=1
+  unset AI_AGENT AGENT CLAUDECODE CODEX_THREAD_ID GEMINI_CLI COPILOT_CLI
   "$1"
 )
 

@@ -65,7 +65,7 @@ Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSS
 | Tests | Script | Needs |
 |---|---|---|
 | .NET | `scripts/dotnet-test.sh` | the Microsoft.Testing.Platform runner in `global.json` |
-| Vitest | `scripts/spa-test.sh` | pnpm, and a Vitest that has the `agent` reporter |
+| Vitest | `scripts/spa-test.sh` | pnpm, a Vitest that has the `agent` reporter, and `oxlint` and `typescript` in `package.json`, because a full run also runs `oxlint` and `tsc -b` |
 | Playwright | `scripts/playwright-test.sh` | pnpm, and a `playwright.config.ts` that takes its `baseURL` from the `BASE_URL` environment variable |
 
 If a need is missing, say so and leave out the targets of that script. Don't change the runner, the package manager or the config here. If no target is left, don't write `test.sh`, and move on: the rest of this section and the later parts about `test.sh` don't apply.
@@ -148,4 +148,4 @@ For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch us
 
 Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers, restart from scratch, or add a target to `test.sh`. `/sync-configs` updates the scripts in `scripts/`.
 
-If the repo has `.csproj` files and `.sync-configs` doesn't list `format.sh`, tell the user to run `/sync-configs format.sh`. The style pass of `apply-coding-taste` runs this script to format the code and to report the deferred rules that the code breaks.
+If the repo has `.csproj` files or a frontend, and `.sync-configs` doesn't list `format.sh`, tell the user to run `/sync-configs format.sh`. The style pass of `apply-coding-taste` runs this script to format the code and to report the deferred rules that the code breaks.

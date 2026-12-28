@@ -4,9 +4,9 @@ After adding, renaming or moving anything under `skills/`, `instructions/` or `p
 
 After a change to `skills/engineering/sync-configs/sync-configs.sh`, run `bash scripts/test-sync-configs.sh`. It must exit 0. It needs network access.
 
-After a change to `skills/engineering/sync-configs/templates/format.sh`, run `bash scripts/test-format.sh`. It must exit 0. It needs the .NET SDK and network access.
+After a change to `skills/engineering/sync-configs/templates/format.sh`, run `bash scripts/test-format.sh`. It must exit 0. It needs the .NET SDK, pnpm and network access.
 
-After a change to `skills/engineering/setup-akilin-skills/test.sh` or to a `*-test.sh` file in `skills/engineering/sync-configs/templates/`, run `bash scripts/test-test-scripts.sh`. It must exit 0. It needs the .NET SDK, pnpm and network access.
+After a change to `skills/engineering/setup-akilin-skills/test.sh`, or to `oxlint.config.ts` or a `*-test.sh` file in `skills/engineering/sync-configs/templates/`, run `bash scripts/test-test-scripts.sh`. It must exit 0. It needs the .NET SDK, pnpm and network access.
 
 # Placing rules
 
