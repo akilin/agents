@@ -10,15 +10,19 @@ if [[ $# -lt 1 || $# -gt 3 ]]; then
 	exit 2
 fi
 
-cd "$1" || exit 1
+frontend_folder=$1
+file_filter=${2:-}
+test_name=${3:-}
+
+cd "$frontend_folder" || exit 1
 
 filter_args=()
-if [[ -n ${2:-} ]]; then
-	filter_args+=("${2#"$1"/}")
+if [[ -n $file_filter ]]; then
+	filter_args+=("${file_filter#"$frontend_folder"/}")
 fi
-if [[ -n ${3:-} ]]; then
+if [[ -n $test_name ]]; then
 	# Vitest reads the name as a regular expression
-	filter_args+=(--testNamePattern "$(sed 's/[][\.*^$+?(){}|]/\\&/g' <<<"$3")")
+	filter_args+=(--testNamePattern "$(sed 's/[][\.*^$+?(){}|]/\\&/g' <<<"$test_name")")
 fi
 
 output=$(mktemp)
@@ -31,7 +35,12 @@ status=$?
 sed -i $'s/\x1B\\[[0-9;]*m//g' "$output"
 
 # Vitest exits with 0 if a file matches but no test in it has the name
-if grep -q '^No test files found' "$output" || { [[ $status -eq 0 ]] && ! grep -qE '^ +Tests .*[0-9]+ passed' "$output"; }; then
+no_test_ran() {
+	grep -q '^No test files found' "$output" && return
+	[[ $status -eq 0 ]] && ! grep -qE '^ +Tests .*[0-9]+ passed' "$output"
+}
+
+if no_test_ran; then
 	if [[ $# -gt 1 ]]; then
 		printf 'no tests matched: %s\n' "${*:2}" >&2
 	else

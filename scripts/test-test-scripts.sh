@@ -8,6 +8,7 @@ source scripts/test-lib.sh
 
 router=$PWD/skills/engineering/setup-akilin-skills/test.sh
 templates=$PWD/skills/engineering/sync-configs/templates
+login_required=401
 
 expect_no_output() { ! grep -qF -- "$1" "$work/output" || fail "the output has '$1': $(cat "$work/output")"; }
 
@@ -33,7 +34,7 @@ write_e2e_test() { cat > "src/spa/e2e/$1.spec.ts"; }
 
 start_app() {
   node -e "require('http').createServer((_, response) => response.writeHead($1).end()).listen(0, function () { console.log(String(this.address().port)); })" > "$work/port" &
-  app=$!
+  app_pid=$!
   until [[ -s $work/port ]]; do sleep 0.1; done
   BASE_URL=http://localhost:$(cat "$work/port")
   export BASE_URL
@@ -58,7 +59,7 @@ test_too_many_arguments_run_no_test() {
   write_unit_tests "$passing_fact"
   write_component_test login <<< "$passing_component_test"
   write_e2e_test login <<< "$passing_e2e_test"
-  start_app 401
+  start_app "$login_required"
 
   run_fails unit App.CalculatorTests Adds
   expect_output 'usage: '
@@ -211,14 +212,14 @@ TS
 }
 
 test_passing_e2e_tests_print_nothing() {
-  start_app 401
+  start_app "$login_required"
   write_e2e_test login <<< "$passing_e2e_test"
 
   run_passes_silently e2e
 }
 
 test_e2e_tests_use_the_checked_app() {
-  start_app 401
+  start_app "$login_required"
   write_e2e_test login <<'TS'
 import { expect, test } from '@playwright/test';
 test('answers', async ({ request }) => expect((await request.get('/api/')).status()).toBe(401));
@@ -228,7 +229,7 @@ TS
 }
 
 test_failing_e2e_test_prints_only_the_failure() {
-  start_app 401
+  start_app "$login_required"
   write_e2e_test login <<< "$passing_e2e_test"
   write_e2e_test logout <<< "$failing_e2e_test"
 
@@ -244,7 +245,7 @@ test_failing_e2e_test_prints_only_the_failure() {
 }
 
 test_e2e_filters_select_a_file_and_a_test() {
-  start_app 401
+  start_app "$login_required"
   write_e2e_test login <<< "$passing_e2e_test"
   write_e2e_test logout <<< "$failing_e2e_test"
 
@@ -256,7 +257,7 @@ test_e2e_filters_select_a_file_and_a_test() {
 }
 
 test_e2e_filter_without_a_match_fails() {
-  start_app 401
+  start_app "$login_required"
   write_e2e_test login <<< "$passing_e2e_test"
 
   run_fails e2e nope
@@ -266,7 +267,7 @@ test_e2e_filter_without_a_match_fails() {
 }
 
 test_e2e_file_with_a_syntax_error_prints_the_error() {
-  start_app 401
+  start_app "$login_required"
   write_e2e_test login <<< 'test('
 
   run_fails e2e login
@@ -322,8 +323,8 @@ XML
 
 run_test() (
   work=$(mktemp -d)
-  app=
-  trap '[[ -z $app ]] || kill "$app"; rm -rf "$work"' EXIT
+  app_pid=
+  trap '[[ -n $app_pid ]] && kill "$app_pid"; rm -rf "$work"' EXIT
   cd "$repo" || exit 1
   rm -f src/spa/src/* src/spa/e2e/*
   export FORCE_COLOR=1
