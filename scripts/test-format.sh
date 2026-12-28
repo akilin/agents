@@ -79,6 +79,7 @@ test_repo_without_dotnet_skips_the_dotnet_commands() {
 
   format_ok
 
+  expect_output 'ran oxlint in src/spa'
   ! grep -q 'ran dotnet' "$work/output" || fail "format.sh ran dotnet: $(cat "$work/output")"
 }
 
@@ -89,6 +90,15 @@ test_repo_without_a_frontend_skips_the_frontend_commands() {
 
   expect_output 'ran dotnet build'
   ! grep -q 'ran ox' "$work/output" || fail "format.sh ran a frontend command: $(cat "$work/output")"
+}
+
+test_frontend_commands_run_in_the_folder_of_the_setting() {
+  sed -i 's/^spa_folder=src\/spa$/spa_folder=web/' format.sh
+
+  format_ok
+
+  expect_output 'ran oxlint in web'
+  expect_output 'ran oxfmt in web'
 }
 
 test_run_by_a_coding_agent_reports_a_deferred_ban_that_its_build_skips() {
@@ -105,20 +115,30 @@ test_run_by_a_coding_agent_reports_a_deferred_ban_that_its_build_skips() {
 test_run_by_a_coding_agent_reports_a_deferred_lint_rule() {
   export CLAUDECODE=1
   use_real_pnpm
-  write_spa "export const role = (level: number) => (level > 1 ? 'admin' : level > 0 ? 'owner' : 'guest');"
+  write_spa "$deferred_lint_violation"
 
   format_fails
 
   expect_output 'src/page.ts:1:41: error eslint(no-nested-ternary)'
 }
 
-test_frontend_code_gets_the_lint_fixes_and_the_format() {
+test_default_lint_rule_fails_the_run() {
   use_real_pnpm
-  write_spa 'export const role = "owner" as "owner"'
+  write_spa 'debugger;'
+
+  format_fails
+
+  expect_output 'src/page.ts:1:1: warning eslint(no-debugger)'
+}
+
+test_lint_fixes_are_formatted() {
+  use_real_pnpm
+  # too long for one line until the lint fix
+  write_spa 'export const role = "the owner of the workspace and of all its projects" as "the owner of the workspace and of all its projects"'
 
   format_ok
 
-  [[ $(cat src/spa/src/page.ts) == "export const role = 'owner' as const;" ]] || fail "page.ts is: $(cat src/spa/src/page.ts)"
+  [[ $(cat src/spa/src/page.ts) == "export const role = 'the owner of the workspace and of all its projects' as const;" ]] || fail "page.ts is: $(cat src/spa/src/page.ts)"
 }
 
 run_test() (

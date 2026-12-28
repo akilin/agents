@@ -74,11 +74,11 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 > [!NOTE]
 > Run `/setup-akilin-skills` once per repo before using the other skills in this pack. It configures the issue tracker (GitHub or local files) and the domain doc layout they rely on.
 >
-> In repos with .NET, Vitest or Playwright tests, it also writes a `test.sh` at the repo root and tells agents to run every test through it: a short command, no output on success and only the failures on failure. .NET tests need the Microsoft.Testing.Platform runner, and frontend tests need pnpm. After a full run of the Vitest tests, the script also runs the upfront lint rules of `oxlint` and the type check with `tsc -b`. `test.sh` holds the targets and paths of the repo, and calls the scripts in `scripts/`, which come from `sync-configs`.
+> In repos with .NET, Vitest or Playwright tests, it also writes a `test.sh` at the repo root and tells agents to run every test through it: a short command, no output on success and only the failures on failure. .NET tests need the Microsoft.Testing.Platform runner, and frontend tests need pnpm. If a full run of the Vitest tests passes, the script also runs `oxlint` and `tsc -b`, so it needs both packages in the frontend. `test.sh` holds the targets and paths of the repo, and calls the scripts in `scripts/`, which come from `sync-configs`.
 >
 > Re-run the skill to add a target. Run `/sync-configs` after `apm update` to update the scripts.
 >
-> In repos with .NET or a frontend, also run `/sync-configs format.sh`. The `apply-coding-taste` style pass runs this script before and after it applies the style rules. The script applies the `.editorconfig` of the repo to .NET code, runs `oxlint` with fixes and `oxfmt` on the frontend, and reports what is left to fix by hand, so the deferred rules stay out of the implementer's context.
+> In repos with .NET or a frontend, also run `/sync-configs format.sh`. The `apply-coding-taste` style pass runs this script before and after it applies the style rules. The script applies the `.editorconfig` of the repo to .NET code. On the frontend, it runs `oxlint` with fixes and `oxfmt`. It reports what is left to fix by hand, so the deferred rules stay out of the implementer's context.
 
 **Skills** (install path: `akilin/agents/skills/engineering/<name>`)
 

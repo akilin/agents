@@ -35,6 +35,8 @@ write_unit_tests() { write_dotnet_tests tests/unit-tests CalculatorTests "$@"; }
 
 write_component_test() { cat > "src/spa/src/$1.test.ts"; }
 
+write_page() { printf '%s\n' "$@" > src/spa/src/page.ts; }
+
 write_e2e_test() { cat > "src/spa/e2e/$1.spec.ts"; }
 
 start_app() {
@@ -189,18 +191,18 @@ test_spa_filter_without_a_match_fails() {
   expect_only_output 'no tests matched, or all are skipped: login logs out'
 }
 
-test_full_spa_run_with_a_lint_violation_fails() {
+test_upfront_lint_rule_fails_a_full_spa_run_of_a_coding_agent() {
   write_component_test login <<< "$passing_component_test"
-  echo "$lint_violation" > src/spa/src/page.ts
+  write_page "$lint_violation"
 
-  run_fails spa
+  CLAUDECODE=1 run_fails spa
 
   expect_output 'src/page.ts:1:1: error eslint(no-alert)'
 }
 
 test_full_spa_run_with_a_type_error_fails() {
   write_component_test login <<< "$passing_component_test"
-  echo "$type_error" > src/spa/src/page.ts
+  write_page "$type_error"
 
   run_fails spa
 
@@ -209,7 +211,7 @@ test_full_spa_run_with_a_type_error_fails() {
 
 test_full_spa_run_prints_lint_and_type_errors_together() {
   write_component_test login <<< "$passing_component_test"
-  printf '%s\n' "$lint_violation" "$type_error" > src/spa/src/page.ts
+  write_page "$lint_violation" "$type_error"
 
   run_fails spa
 
@@ -219,7 +221,7 @@ test_full_spa_run_prints_lint_and_type_errors_together() {
 
 test_filtered_spa_run_ignores_lint_and_type_errors() {
   write_component_test login <<< "$passing_component_test"
-  printf '%s\n' "$lint_violation" "$type_error" > src/spa/src/page.ts
+  write_page "$lint_violation" "$type_error"
 
   run_passes_silently spa login
   run_passes_silently spa '' 'logs in'
@@ -227,7 +229,7 @@ test_filtered_spa_run_ignores_lint_and_type_errors() {
 
 test_failing_component_test_stops_the_run_before_lint_and_type_check() {
   write_component_test logout <<< "$failing_component_test"
-  printf '%s\n' "$lint_violation" "$type_error" > src/spa/src/page.ts
+  write_page "$lint_violation" "$type_error"
 
   run_fails spa
 
@@ -236,22 +238,25 @@ test_failing_component_test_stops_the_run_before_lint_and_type_check() {
   expect_no_output 'error TS2322'
 }
 
-test_default_lint_rule_fails_a_full_spa_run() {
+test_default_lint_rule_fails_a_full_spa_run_of_a_coding_agent() {
   write_component_test login <<< "$passing_component_test"
-  echo 'debugger;' > src/spa/src/page.ts
+  write_page 'debugger;'
 
-  run_fails spa
+  CLAUDECODE=1 run_fails spa
 
   expect_output 'src/page.ts:1:1: warning eslint(no-debugger)'
 }
 
 test_deferred_lint_rule_does_not_fail_a_spa_run_of_a_coding_agent() {
+  local variable
   write_component_test login <<< "$passing_component_test"
-  echo "export const role = (level: number) => (level > 1 ? 'admin' : level > 0 ? 'owner' : 'guest');" > src/spa/src/page.ts
+  write_page "$deferred_lint_violation"
 
   run_fails spa
   expect_output 'eslint(no-nested-ternary)'
-  CLAUDECODE=1 run_passes_silently spa
+  for variable in AI_AGENT AGENT CLAUDECODE CODEX_THREAD_ID GEMINI_CLI COPILOT_CLI; do
+    (export "$variable=1"; run_passes_silently spa) || fail "$variable does not mark a coding agent"
+  done
   CLAUDECODE=1 RunAnalyzersDuringBuild=true run_fails spa
   expect_output 'eslint(no-nested-ternary)'
 }
@@ -509,7 +514,8 @@ XML
   pnpm add --silent vitest jsdom @testing-library/dom @playwright/test oxlint oxlint-plugin-eslint typescript || exit 1
   cp "$templates/oxlint.config.ts" .
   echo node_modules > .gitignore
-  echo '{ "compilerOptions": { "noEmit": true, "skipLibCheck": true, "module": "esnext", "moduleResolution": "bundler", "lib": ["ES2023", "DOM"], "types": [] }, "include": ["src"] }' > tsconfig.json
+  echo '{ "compilerOptions": { "noEmit": true, "skipLibCheck": true, "module": "esnext", "moduleResolution": "bundler", "lib": ["ES2023", "DOM"], "types": [] }, "include": ["src"] }' > tsconfig.app.json
+  echo '{ "files": [], "references": [{ "path": "./tsconfig.app.json" }] }' > tsconfig.json
   echo "export default { testDir: 'e2e', use: { baseURL: process.env.BASE_URL, trace: 'on' } };" > playwright.config.ts
   echo "export default { test: { dir: 'src' } };" > vitest.config.ts
 }

@@ -42,7 +42,7 @@ Run the script with `bash <folder of this skill>/sync-configs.sh`. Its header li
 
 1. Install the packages that they need as dev dependencies: `oxlint` and `oxlint-plugin-eslint` for the first one, `oxfmt` and `oxc-config-mantine` for the second one.
 2. If the repo has an `.oxlintrc.json` or `.oxfmtrc.json`, ask the user which of its settings to take over, add them to the new file, and delete the old one.
-3. Add both files to the `include` of the `tsconfig.json` that covers `vite.config.ts`.
+3. Add both files to the `include` of the `tsconfig*.json` that covers `vite.config.ts`, and run `tsc -b`. `oxlint.config.ts` reads `process.env`. If `tsc -b` reports TS2591 for it, install `@types/node`.
 4. Some rules name code that the repo can lack, such as `useAppForm` or `translations.ts`. Ask the user whether to remove these rules or to add that code.
 
 ## Synced scripts
@@ -52,7 +52,7 @@ For each synced `*.sh` file:
 1. Make it executable: `chmod +x <path>`, or `git add --chmod=+x <path>` where the filesystem doesn't keep the bit.
 2. Make sure that `.gitattributes` gives shell scripts LF line endings. Add `*.sh text eol=lf` if it is missing.
 
-The test scripts go in `scripts/`: `dotnet-test.sh`, `spa-test.sh` and `playwright-test.sh`. The `test.sh` in the repo root calls them there, with the paths of the repo. `setup-akilin-skills` writes `test.sh` and adds the scripts that the repo needs. If the repo has no such `test.sh`, tell the user to run `/setup-akilin-skills`.
+The test scripts go in `scripts/`: `dotnet-test.sh`, `spa-test.sh` and `playwright-test.sh`. The `test.sh` in the repo root calls them there, with the paths of the repo. `setup-akilin-skills` writes `test.sh` and adds the scripts that the repo needs. If the repo has no such `test.sh`, tell the user to run `/setup-akilin-skills`. A full run of `spa-test.sh` needs `oxlint` and `typescript` in the frontend. If one is missing, offer to install it.
 
 For `format.sh`, also look at the repo and set the settings at the top of the script. They are local edits, so a later update keeps them.
 

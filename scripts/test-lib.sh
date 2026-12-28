@@ -1,5 +1,7 @@
 # Shared by the test scripts in this folder. Each one defines run_test and functions named test_*, then calls run_tests.
 
+deferred_lint_violation="export const role = (level: number) => (level > 1 ? 'admin' : level > 0 ? 'owner' : 'guest');"
+
 fail() { echo "  $*" >&2; exit 1; }
 
 expect_output() { grep -qF -- "$1" "$work/output" || fail "the output has no '$1': $(cat "$work/output")"; }

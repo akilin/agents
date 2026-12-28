@@ -6,6 +6,7 @@
 set -e
 
 has_dotnet=true
+
 # empty if the repo has no frontend
 spa_folder=src/spa
 
@@ -32,6 +33,7 @@ if [[ $has_dotnet == true ]]; then
 fi
 
 if [[ -n $spa_folder ]]; then
+	# oxlint.config.ts reads the same switch as the .NET build: without it, oxlint skips the deferred rules for agents
 	RunAnalyzersDuringBuild=true pnpm --dir "$spa_folder" exec oxlint --fix --deny-warnings --format=agent || failed=1
 	pnpm --dir "$spa_folder" exec oxfmt || failed=1
 fi
