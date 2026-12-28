@@ -68,7 +68,7 @@ Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSS
 | Vitest | `scripts/spa-test.sh` | pnpm, a Vitest that has the `agent` reporter, `oxlint` and `typescript`. A full run also runs `oxlint` and `tsc -b` |
 | Playwright | `scripts/playwright-test.sh` | pnpm, and a `playwright.config.ts` that takes its `baseURL` from the `BASE_URL` environment variable |
 
-If a need is missing, say so and leave out the targets of that script. Don't change the runner, the package manager or the config here. If no target is left, don't write `test.sh`, and move on: the rest of this section and the later parts about `test.sh` don't apply.
+If a need is missing, say so and leave out the targets of that script. Don't change the runner, the package manager or the config here. For a frontend without `oxlint` or `typescript`, also say that the repo can sync `spa-test.sh` with `/sync-configs`, delete the line of the missing tool as a local edit, and run this skill again. Then the tool is no longer a need. If no target is left, don't write `test.sh`, and move on: the rest of this section and the later parts about `test.sh` don't apply.
 
 Otherwise propose the targets:
 
