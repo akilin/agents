@@ -40,7 +40,13 @@ if [[ -n $test_name ]]; then
 	filter_args+=(--grep "$(escape_regex "${test_name// › / }")")
 fi
 
-pnpm exec playwright test --reporter=list --quiet "${filter_args[@]}" >"$output" 2>&1
+# Playwright also prints the logs of passing tests, so a full run hides all logs. A filtered run keeps them for debugging.
+log_args=()
+if [[ ${#filter_args[@]} -eq 0 ]]; then
+	log_args=(--quiet)
+fi
+
+pnpm exec playwright test --reporter=list "${log_args[@]}" "${filter_args[@]}" >"$output" 2>&1
 status=$?
 
 no_test_ran() {

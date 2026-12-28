@@ -347,6 +347,21 @@ test_e2e_filters_select_a_file_and_a_test() {
   run_fails e2e logout
 }
 
+test_failing_e2e_run_shows_the_console_output_only_with_a_filter() {
+  start_app "$login_required"
+  write_e2e_test logout <<'TS'
+import { expect, test } from '@playwright/test';
+import { signOut } from './sign-out';
+test('logs out', () => expect(signOut()).toBe('signed out'));
+TS
+  echo "export function signOut() { console.log('a log of a failing test'); return 'signed in'; }" > src/spa/e2e/sign-out.ts
+
+  run_fails e2e
+  expect_no_output 'a log of a failing test'
+  run_fails e2e logout
+  expect_output 'a log of a failing test'
+}
+
 test_e2e_filters_are_plain_text() {
   start_app "$login_required"
   mkdir 'src/spa/e2e/(auth)'
