@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Formatter for coding agents: applies the repo's .editorconfig, then builds with every analyzer and IDE style rule on
+# Formatter for coding agents: formats .NET and frontend code, applies the fixes of the linters with every rule on,
 # and prints what is left to fix by hand. Exit code 0 means nothing is left. Lives at the repo root, next to the solution.
 # Comes from the sync-configs skill, which keeps the settings below when it updates the script.
 
 set -e
 
 has_dotnet=true
+
+# empty if the repo has no frontend
+spa_folder=src/spa
 
 cd "$(dirname "$0")"
 
@@ -27,6 +30,12 @@ if [[ $has_dotnet == true ]]; then
 	# still writes the outputs, so an incremental rebuild skips the compiler and passes without reporting anything.
 	dotnet build --no-incremental -p:RunAnalyzersDuringBuild=true -p:EnforceCodeStyleInBuild=true -p:TreatWarningsAsErrors=false -warnaserror \
 		-tl:off -v:q --nologo '-clp:ErrorsOnly;WarningsOnly;NoSummary' || failed=1
+fi
+
+if [[ -n $spa_folder ]]; then
+	# oxlint.config.ts reads the same switch as the .NET build: without it, oxlint skips the deferred rules for agents
+	RunAnalyzersDuringBuild=true pnpm --dir "$spa_folder" exec oxlint --fix --deny-warnings --format=agent || failed=1
+	pnpm --dir "$spa_folder" exec oxfmt || failed=1
 fi
 
 exit $failed

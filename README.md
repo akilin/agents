@@ -74,18 +74,18 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 > [!NOTE]
 > Run `/setup-akilin-skills` once per repo before using the other skills in this pack. It configures the issue tracker (GitHub or local files) and the domain doc layout they rely on.
 >
-> In repos with .NET, Vitest or Playwright tests, it also writes a `test.sh` at the repo root and tells agents to run every test through it: a short command, no output on success and only the failures on failure. .NET tests need the Microsoft.Testing.Platform runner, and frontend tests need pnpm. `test.sh` holds the targets and paths of the repo, and calls the scripts in `scripts/`, which come from `sync-configs`.
+> In repos with .NET, Vitest or Playwright tests, it also writes a `test.sh` at the repo root and tells agents to run every test through it: a short command, no output on success and only the failures on failure. .NET tests need the Microsoft.Testing.Platform runner, and frontend tests need pnpm. If a full run of the Vitest tests passes, the script also runs `oxlint` and `tsc -b`, so it needs both packages in the frontend. `test.sh` holds the targets and paths of the repo, and calls the scripts in `scripts/`, which come from `sync-configs`.
 >
 > Re-run the skill to add a target. Run `/sync-configs` after `apm update` to update the scripts.
 >
-> In .NET repos, also run `/sync-configs format.sh`. The `apply-coding-taste` style pass runs this script before and after it applies the style rules. The script applies the `.editorconfig` of the repo and reports what is left to fix by hand, so the deferred rules stay out of the implementer's context.
+> In repos with .NET or a frontend, also run `/sync-configs format.sh`. The `apply-coding-taste` style pass runs this script before and after it applies the style rules. The script applies the `.editorconfig` of the repo to .NET code. On the frontend, it runs `oxlint` with fixes and `oxfmt`. It reports what is left to fix by hand, so the deferred rules stay out of the implementer's context.
 
 **Skills** (install path: `akilin/agents/skills/engineering/<name>`)
 
 | Name | What it does |
 |---|---|
 | `setup-akilin-skills` | Run `/setup-akilin-skills` to configure the repo's issue tracker and domain doc layout for this pack, and to add `test.sh`, one command for .NET, Vitest and Playwright tests that prints only the failures. |
-| `sync-configs` | Run `/sync-configs` to bring the shared configs into a repo, or to update them after `apm update`. The configs are `.editorconfig`, `Linting.props`, the ban files `BannedSymbols.txt` and `BannedSymbols.Deferred.txt`, the formatter `format.sh`, and the test scripts that `test.sh` calls: `scripts/dotnet-test.sh`, `scripts/spa-test.sh` and `scripts/playwright-test.sh`. A script merges each update into the file of the repo, so rules that the repo added or removed stay that way. A repo gets only the configs that you name. |
+| `sync-configs` | Run `/sync-configs` to bring the shared configs into a repo, or to update them after `apm update`. The configs are `.editorconfig`, `Linting.props`, the ban files `BannedSymbols.txt` and `BannedSymbols.Deferred.txt`, the frontend configs `oxlint.config.ts` and `oxfmt.config.ts`, the formatter `format.sh`, and the test scripts that `test.sh` calls: `scripts/dotnet-test.sh`, `scripts/spa-test.sh` and `scripts/playwright-test.sh`. A script merges each update into the file of the repo, so rules that the repo added or removed stay that way. A repo gets only the configs that you name. |
 | `grill-with-docs` | Run `/grill-with-docs` to be interviewed about a plan or design, writing ADRs and glossary entries as you go. Runs `grilling` and `domain-modeling` together. `grilling` comes from the general pack, which this pack installs. |
 | `wayfinder` | Run `/wayfinder <idea>` to plan work too big for one session as a map of decision tickets on the issue tracker, then `/wayfinder <map>` to resolve them, usually one per session, until the way is clear. It plans and does not build. Uses `grilling` from the general pack, which this pack installs. |
 | `domain-modeling` | Builds and sharpens the domain model: codebase terminology, `GLOSSARY.md` and ADRs. |
@@ -142,7 +142,7 @@ The pack also installs the whole [engineering pack](#engineering-pack), and thro
 `akilin/agents/packs/frontend` installs all of the items below.
 
 > [!NOTE]
-> This pack is for React web apps, not React Native. It assumes Vitest, React Testing Library with `user-event` in jsdom, MSW and Playwright for tests, and a backend that E2E tests can run against. It also assumes the oxlint rules of the `setup-aspnet-api-structure` skill in `akilin/demo-app`. The pack repeats a rule that the lint reports only when a fix after implementation would waste work, or when the mistake is common and its check must stop the implementer.
+> This pack is for React web apps, not React Native. It assumes Vitest, React Testing Library with `user-event` in jsdom, MSW and Playwright for tests, and a backend that E2E tests can run against. It also assumes the shared `oxlint.config.ts`, which `/sync-configs` of the engineering pack adds. The pack repeats a rule that the lint reports only when a fix after implementation would waste work, or when the mistake is common and its check must stop the implementer.
 
 **Skills** (install path: `akilin/agents/skills/frontend/<name>`)
 

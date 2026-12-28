@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Tests skills/engineering/sync-configs/templates/format.sh, most of them with a fake dotnet. Needs the .NET SDK and network access.
+# Tests skills/engineering/sync-configs/templates/format.sh, most of them with a fake dotnet and pnpm.
+# Needs the .NET SDK, pnpm and network access.
 # Usage: bash scripts/test-format.sh [test name]
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -13,7 +14,9 @@ format_ok() { format || fail "format.sh failed: $(cat "$work/output")"; }
 
 format_fails() { ! format || fail "format.sh passed: $(cat "$work/output")"; }
 
-make_dotnet_command_fail() { echo "$1" >> "$work/failing"; }
+make_command_fail() { echo "$1" >> "$work/failing"; }
+
+use_real_pnpm() { rm "$work/bin/pnpm"; }
 
 use_real_dotnet() { rm "$work/bin/dotnet"; }
 
@@ -31,19 +34,32 @@ XML
   echo "$1" > App.cs
 }
 
-test_failing_dotnet_format_does_not_hide_the_findings_of_the_build() {
-  make_dotnet_command_fail format
-  make_dotnet_command_fail build
+write_spa() {
+  cp "$templates"/ox{lint,fmt}.config.ts src/spa/
+  (cd src/spa && echo '{ "private": true, "type": "module" }' > package.json &&
+    pnpm add --silent oxlint oxlint-plugin-eslint oxfmt oxc-config-mantine) || exit 1
+  echo node_modules > src/spa/.gitignore
+  mkdir src/spa/src
+  echo "$1" > src/spa/src/page.ts
+}
+
+test_failing_command_does_not_hide_the_findings_of_the_others() {
+  make_command_fail 'dotnet format'
+  make_command_fail 'dotnet build'
+  make_command_fail oxlint
+  make_command_fail oxfmt
 
   format_fails
 
   expect_output 'finding of dotnet format'
   expect_output 'finding of dotnet build'
+  expect_output 'finding of oxlint'
+  expect_output 'finding of oxfmt'
 }
 
 test_one_failing_command_fails_the_run() {
   local command
-  for command in format build; do
+  for command in 'dotnet format' 'dotnet build' oxlint oxfmt; do
     echo "$command" > "$work/failing"
     format_fails
   done
@@ -54,6 +70,8 @@ test_run_without_findings_passes() {
 
   expect_output 'ran dotnet format'
   expect_output 'ran dotnet build'
+  expect_output 'ran oxlint in src/spa'
+  expect_output 'ran oxfmt in src/spa'
 }
 
 test_repo_without_dotnet_skips_the_dotnet_commands() {
@@ -61,7 +79,26 @@ test_repo_without_dotnet_skips_the_dotnet_commands() {
 
   format_ok
 
+  expect_output 'ran oxlint in src/spa'
   ! grep -q 'ran dotnet' "$work/output" || fail "format.sh ran dotnet: $(cat "$work/output")"
+}
+
+test_repo_without_a_frontend_skips_the_frontend_commands() {
+  sed -i 's/^spa_folder=src\/spa$/spa_folder=/' format.sh
+
+  format_ok
+
+  expect_output 'ran dotnet build'
+  ! grep -q 'ran ox' "$work/output" || fail "format.sh ran a frontend command: $(cat "$work/output")"
+}
+
+test_frontend_commands_run_in_the_folder_of_the_setting() {
+  sed -i 's/^spa_folder=src\/spa$/spa_folder=web/' format.sh
+
+  format_ok
+
+  expect_output 'ran oxlint in web'
+  expect_output 'ran oxfmt in web'
 }
 
 test_run_by_a_coding_agent_reports_a_deferred_ban_that_its_build_skips() {
@@ -75,17 +112,52 @@ test_run_by_a_coding_agent_reports_a_deferred_ban_that_its_build_skips() {
   expect_output "error RS0030: The symbol 'Console' is banned"
 }
 
+test_run_by_a_coding_agent_reports_a_deferred_lint_rule() {
+  export CLAUDECODE=1
+  use_real_pnpm
+  write_spa "$deferred_lint_violation"
+
+  format_fails
+
+  expect_output 'src/page.ts:1:41: error eslint(no-nested-ternary)'
+}
+
+test_default_lint_rule_fails_the_run() {
+  use_real_pnpm
+  write_spa 'debugger;'
+
+  format_fails
+
+  expect_output 'src/page.ts:1:1: warning eslint(no-debugger)'
+}
+
+test_lint_fixes_are_formatted() {
+  use_real_pnpm
+  # too long for one line until the lint fix
+  write_spa 'export const role = "the owner of the workspace and of all its projects" as "the owner of the workspace and of all its projects"'
+
+  format_ok
+
+  [[ $(cat src/spa/src/page.ts) == "export const role = 'the owner of the workspace and of all its projects' as const;" ]] || fail "page.ts is: $(cat src/spa/src/page.ts)"
+}
+
 run_test() (
   work=$(mktemp -d)
   trap 'rm -rf "$work"' EXIT
-  mkdir "$work/bin" "$work/repo"
+  mkdir -p "$work/bin" "$work/repo/src/spa"
   touch "$work/failing"
   cat > "$work/bin/dotnet" <<FAKE
 #!/usr/bin/env bash
 echo "ran dotnet \$1"
-if grep -qx "\$1" "$work/failing"; then echo "finding of dotnet \$1"; exit 1; fi
+if grep -qx "dotnet \$1" "$work/failing"; then echo "finding of dotnet \$1"; exit 1; fi
 FAKE
-  chmod +x "$work/bin/dotnet"
+  cat > "$work/bin/pnpm" <<FAKE
+#!/usr/bin/env bash
+[[ \$1 == --dir && \$3 == exec ]] || exit 1
+echo "ran \$4 in \$2"
+if grep -qx "\$4" "$work/failing"; then echo "finding of \$4"; exit 1; fi
+FAKE
+  chmod +x "$work/bin/"*
   cp "$templates/format.sh" "$work/repo/"
   cd "$work/repo" || exit 1
   "$1"

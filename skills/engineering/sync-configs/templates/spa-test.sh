@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Runs the Vitest tests of a frontend for coding agents: no output on success, only the failures on failure.
+# A run without a filter also runs oxlint and the type check, but only if the tests pass, so that they never hide a failing test.
 # test.sh in the repo root calls it, with the repo root as the current directory.
 # Comes from the sync-configs skill.
 
@@ -50,7 +51,11 @@ if no_test_ran; then
 fi
 
 if [[ $status -eq 0 ]]; then
-	exit 0
+	if [[ ${#filter_args[@]} -eq 0 ]]; then
+		pnpm exec oxlint --deny-warnings --format=agent >&2 || status=1
+		pnpm exec tsc -b --pretty false >&2 || status=1
+	fi
+	exit "$status"
 fi
 
 perl -0pe '

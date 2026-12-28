@@ -27,7 +27,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `docs/agents/`: does this skill's prior output already exist?
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
 - .NET test signals: test projects (`.csproj` files that hold tests, not helper libraries such as `TestUtils` or `Fixtures`), and whether `global.json` sets `test.runner` to `Microsoft.Testing.Platform`
-- Frontend test signals: each folder with a `package.json` that has `vitest` or `@playwright/test`, whether it uses pnpm, and the `baseURL` in `playwright.config.ts`
+- Frontend test signals: each folder with a `package.json` that has `vitest` or `@playwright/test`, whether it uses pnpm, whether it has `oxlint` and `typescript`, and the `baseURL` in `playwright.config.ts`
 - Whether a `test.sh` already exists at the repo root, and which test scripts `.sync-configs` lists
 - Whether `.sync-configs` at the repo root lists `format.sh`
 - [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
@@ -65,10 +65,10 @@ Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSS
 | Tests | Script | Needs |
 |---|---|---|
 | .NET | `scripts/dotnet-test.sh` | the Microsoft.Testing.Platform runner in `global.json` |
-| Vitest | `scripts/spa-test.sh` | pnpm, and a Vitest that has the `agent` reporter |
+| Vitest | `scripts/spa-test.sh` | pnpm, a Vitest that has the `agent` reporter, `oxlint` and `typescript`. A full run also runs `oxlint` and `tsc -b` |
 | Playwright | `scripts/playwright-test.sh` | pnpm, and a `playwright.config.ts` that takes its `baseURL` from the `BASE_URL` environment variable |
 
-If a need is missing, say so and leave out the targets of that script. Don't change the runner, the package manager or the config here. If no target is left, don't write `test.sh`, and move on: the rest of this section and the later parts about `test.sh` don't apply.
+If a need is missing, say so and leave out the targets of that script. Don't change the runner, the package manager or the config here. For a frontend without `oxlint` or `typescript`, also say that the repo can sync `spa-test.sh` with `/sync-configs`, delete the line of the missing tool as a local edit, and run this skill again. Then the tool is no longer a need. If no target is left, don't write `test.sh`, and move on: the rest of this section and the later parts about `test.sh` don't apply.
 
 Otherwise propose the targets:
 
@@ -141,11 +141,12 @@ For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch us
 
 1. Add only the scripts that the confirmed targets need, with the script of the `sync-configs` skill, for example `bash <folder of the sync-configs skill>/sync-configs.sh scripts/dotnet-test.sh`. Skip a script that `.sync-configs` already lists: `/sync-configs` updates it. If the command stops because the repo already has the file, follow "Sync" in the `SKILL.md` of the `sync-configs` skill.
 2. Copy [test.sh](./test.sh) from this skill folder to the repo root. Replace its targets and its usage lines with the confirmed targets. Change nothing else.
-3. Follow the two steps of "Synced scripts" in the same `SKILL.md`, for `test.sh` and the added scripts: the executable bit and the LF line endings.
-4. Run `./test.sh` with no arguments and check that the usage lists the targets. Then run the fastest target of each script once, usually `unit` and `spa`, and report the results. Don't start infrastructure or the app to run the others.
+3. If you added `spa-test.sh` and `.sync-configs` lists no `oxlint.config.ts`, tell the user that a full run checks only the lint rules of the repo's own config, and that `/sync-configs <frontend folder>/oxlint.config.ts` adds the shared rules.
+4. Follow the two steps of "Synced scripts" in the same `SKILL.md`, for `test.sh` and the added scripts: the executable bit and the LF line endings.
+5. Run `./test.sh` with no arguments and check that the usage lists the targets. Then run the fastest target of each script once, usually `unit` and `spa`, and report the results. Don't start infrastructure or the app to run the others.
 
 ### 5. Done
 
 Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers, restart from scratch, or add a target to `test.sh`. `/sync-configs` updates the scripts in `scripts/`.
 
-If the repo has `.csproj` files and `.sync-configs` doesn't list `format.sh`, tell the user to run `/sync-configs format.sh`. The style pass of `apply-coding-taste` runs this script to format the code and to report the deferred rules that the code breaks.
+If the repo has `.csproj` files or a frontend, and `.sync-configs` doesn't list `format.sh`, tell the user to run `/sync-configs format.sh`. The style pass of `apply-coding-taste` runs this script to format the code and to report the deferred rules that the code breaks.
