@@ -120,7 +120,7 @@ The block:
 
 ### Running tests
 
-Run every test with `./test.sh <target>` from the repo root. Without a filter, it runs the whole target. No output and exit code 0 mean every selected test passed.
+Run tests with `./test.sh <target>` from the repo root. Without a filter, it runs the whole target. No output and exit code 0 mean every selected test passed.
 
 - `./test.sh unit|integration [filter]`: .NET. `filter` is a fully qualified `Namespace.Class` or `Namespace.Class.Method`.
 - `./test.sh spa [file filter] [test name]`: Vitest. The filters are plain text and match a part of the file path and of the test name. To filter only by name, pass `''` as the file filter.
