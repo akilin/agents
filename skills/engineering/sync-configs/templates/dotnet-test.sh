@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs a .NET test project for coding agents: no output on success, trimmed output on failure.
-# Usage: scripts/dotnet-test.sh <test project> [filter], from the repo root. test.sh in the repo root calls it.
+# test.sh in the repo root calls it, with the repo root as the current directory.
 # Needs the Microsoft.Testing.Platform runner (global.json). Comes from the sync-configs skill.
 
 set -u
@@ -50,6 +50,7 @@ if [[ $status -eq $MTP_EXIT_NO_TESTS ]]; then
 	exit "$status"
 fi
 
+# a separate sed, because the N commands below join lines that a color step in the same sed has not seen yet
 sed -E $'s/\x1B\\[[0-9;]*m//g' "$output" | sed -E \
 	-e '/^Using launch settings from /d' \
 	-e '/^Running tests from /d' \

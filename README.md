@@ -84,7 +84,7 @@ See the [APM docs](https://microsoft.github.io/apm/) for everything else.
 
 | Name | What it does |
 |---|---|
-| `setup-akilin-skills` | Run `/setup-akilin-skills` to configure the repo's issue tracker and domain doc layout for this pack, and to add `test.sh`, a token-efficient command for .NET, Vitest and Playwright tests. |
+| `setup-akilin-skills` | Run `/setup-akilin-skills` to configure the repo's issue tracker and domain doc layout for this pack, and to add `test.sh`, one command for .NET, Vitest and Playwright tests that prints only the failures. |
 | `sync-configs` | Run `/sync-configs` to bring the shared configs into a repo, or to update them after `apm update`. The configs are `.editorconfig`, `Linting.props`, the ban files `BannedSymbols.txt` and `BannedSymbols.Deferred.txt`, the formatter `format.sh`, and the test scripts that `test.sh` calls: `scripts/dotnet-test.sh`, `scripts/spa-test.sh` and `scripts/playwright-test.sh`. A script merges each update into the file of the repo, so rules that the repo added or removed stay that way. A repo gets only the configs that you name. |
 | `grill-with-docs` | Run `/grill-with-docs` to be interviewed about a plan or design, writing ADRs and glossary entries as you go. Runs `grilling` and `domain-modeling` together. `grilling` comes from the general pack, which this pack installs. |
 | `wayfinder` | Run `/wayfinder <idea>` to plan work too big for one session as a map of decision tickets on the issue tracker, then `/wayfinder <map>` to resolve them, usually one per session, until the way is clear. It plans and does not build. Uses `grilling` from the general pack, which this pack installs. |

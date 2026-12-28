@@ -14,6 +14,8 @@ expect_no_output() { ! grep -qF -- "$1" "$work/output" || fail "the output has '
 
 expect_only_output() { [[ $(cat "$work/output") == "$1" ]] || fail "the output is: $(cat "$work/output")"; }
 
+expect_no_test_ran() { [[ ! -e src/spa/e2e/ran ]] || fail "a test ran"; }
+
 run() { ./test.sh "$@" > "$work/output" 2>&1; }
 
 run_passes_silently() {
@@ -26,7 +28,9 @@ run_fails() {
   expect_no_output $'\e['
 }
 
-write_unit_tests() { printf '%s\n' 'namespace App;' 'public class CalculatorTests {' "$@" '}' > tests/unit-tests/CalculatorTests.cs; }
+write_dotnet_tests() { printf '%s\n' 'namespace App;' "public class $2 {" "${@:3}" '}' > "$1/$2.cs"; }
+
+write_unit_tests() { write_dotnet_tests tests/unit-tests CalculatorTests "$@"; }
 
 write_component_test() { cat > "src/spa/src/$1.test.ts"; }
 
@@ -40,18 +44,22 @@ start_app() {
   export BASE_URL
 }
 
-passing_component_test="import { test } from 'vitest'; test('logs in (twice) + stays', () => {});"
+passing_component_test="import { test } from 'vitest'; test('logs in (twice) + stays', () => console.log('a log of a passing test'));"
 failing_component_test="import { expect, test } from 'vitest'; test('logs out', () => expect('signed in').toBe('signed out'));"
 
 passing_e2e_test="import { test } from '@playwright/test'; test('logs in (twice) + stays', () => console.log('a log of a passing test'));"
 failing_e2e_test="import { expect, test } from '@playwright/test'; test('logs out', () => expect('signed in').toBe('signed out'));"
+
+marking_e2e_test="import { writeFileSync } from 'node:fs'; import { test } from '@playwright/test'; test('runs', () => writeFileSync('e2e/ran', ''));"
 
 passing_fact='[Fact] public void Adds() => Assert.Equal(2, 1 + 1);'
 failing_fact='[Fact] public void Subtracts() => Assert.Equal(5, 7 - 3);'
 
 test_unknown_target_prints_the_usage() {
   run_fails nope
-
+  expect_output 'usage: ./test.sh unit|integration [filter]'
+  expect_output './test.sh spa|e2e [file filter] [test name]'
+  run_fails
   expect_output 'usage: ./test.sh unit|integration [filter]'
 }
 
@@ -83,7 +91,29 @@ test_failing_unit_test_prints_only_the_failure() {
   expect_output 'App.CalculatorTests.Subtracts'
   expect_output 'Expected: 5'
   expect_no_output 'Adds'
-  expect_no_output 'Build started'
+  expect_no_output 'Running tests from'
+  expect_no_output 'Exit code:'
+  expect_no_output 'at System.Reflection.'
+  expect_no_output "$repo"
+}
+
+test_dotnet_build_error_prints_only_the_error() {
+  write_unit_tests 'nonsense'
+
+  run_fails unit
+
+  expect_output 'tests/unit-tests/CalculatorTests.cs(4,'
+  expect_no_output 'UnitTests.csproj'
+  expect_no_output 'Build failed with exit code'
+}
+
+test_integration_runs_its_own_project() {
+  write_unit_tests "$passing_fact"
+  write_dotnet_tests tests/integration DatabaseTests "$passing_fact" "$failing_fact"
+
+  run_passes_silently integration App.DatabaseTests.Adds
+  run_fails integration
+  expect_output 'App.DatabaseTests.Subtracts'
 }
 
 test_unit_filter_selects_the_tests_of_a_method_or_class() {
@@ -91,6 +121,7 @@ test_unit_filter_selects_the_tests_of_a_method_or_class() {
 
   run_passes_silently unit App.CalculatorTests.Adds
   run_fails unit App.CalculatorTests
+  expect_output 'App.CalculatorTests.Subtracts'
 }
 
 test_unit_filter_without_a_match_fails() {
@@ -109,19 +140,13 @@ test_run_from_another_folder_works() {
 }
 
 test_passing_component_tests_print_nothing() {
-  write_component_test login <<'TS'
-import { test } from 'vitest';
-test('logs in', () => console.log('a log of a passing test'));
-TS
+  write_component_test login <<< "$passing_component_test"
 
   run_passes_silently spa
 }
 
 test_failing_component_test_prints_only_the_failure() {
-  write_component_test login <<'TS'
-import { test } from 'vitest';
-test('logs in', () => console.log('a log of a passing test'));
-TS
+  write_component_test login <<< "$passing_component_test"
   write_component_test logout <<'TS'
 import { expect, test } from 'vitest';
 test('logs out', () => { console.log('a log of a failing test'); expect('signed in').toBe('signed out'); });
@@ -133,6 +158,9 @@ TS
   expect_output "expected 'signed in' to be 'signed out'"
   expect_output 'a log of a failing test'
   expect_no_output 'a log of a passing test'
+  expect_no_output 'RUN'
+  expect_no_output 'Test Files'
+  expect_no_output 'Start at'
   expect_no_output 'Duration'
   expect_no_output '⎯⎯[1/1]⎯'
 }
@@ -152,16 +180,16 @@ test_spa_filter_without_a_match_fails() {
   write_component_test login <<< "$passing_component_test"
 
   run_fails spa nope
-  expect_only_output 'no tests matched: nope'
+  expect_only_output 'no tests matched, or all are skipped: nope'
   run_fails spa login 'logs out'
-  expect_only_output 'no tests matched: login logs out'
+  expect_only_output 'no tests matched, or all are skipped: login logs out'
 }
 
 test_html_dump_has_only_what_a_test_can_use_and_only_once() {
   cat > src/spa/src/page.ts <<'TS'
 const icon = `<svg viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 8 0"/></svg><img alt="" src="data:image/png;base64,${'iVBORw0K'.repeat(100)}">`;
 const row = `<div class="m_row" style="display: block; gap: 4px" data-size="xs" id="mantine-1"><span><label for="mantine-1">Email</label></span>${icon}</div>`;
-export const page = `${row.repeat(30)}<div aria-label="Theme" class="m_theme" data-testid="theme">Light</div><button style="display: none">Log out</button>`;
+export const page = `${row.repeat(30)}<div aria-label="Theme" class="m_theme" data-testid="theme">Light</div><button style="display: none">Log out</button><button style="visibility: hidden">Leave</button><div class="m_empty"></div><svg aria-label="Offline"><path d="M1"/></svg>`;
 TS
   write_component_test login <<'TS'
 // @vitest-environment jsdom
@@ -180,6 +208,8 @@ TS
   expect_output 'aria-label="Theme"'
   expect_output 'data-testid="theme"'
   expect_output 'style="display: none"'
+  expect_output 'style="visibility: hidden"'
+  expect_output 'aria-label="Offline"'
   expect_output 'Email'
   expect_no_output 'm_row'
   expect_no_output 'gap: 4px'
@@ -188,6 +218,8 @@ TS
   expect_no_output 'M8 12a4'
   expect_no_output 'iVBORw0KiVBORw0KiVBORw0K'
   expect_no_output '<span>'
+  expect_no_output '<div>'
+  expect_no_output '<div/>'
   expect_no_output '@testing-library'
   [[ $(grep -c '^<body>' "$work/output") == 1 ]] || fail "the output does not have the dump one time: $(cat "$work/output")"
 }
@@ -211,18 +243,74 @@ TS
   (($(wc -c < "$work/output") < 7000)) || fail "the output has $(wc -c < "$work/output") characters"
 }
 
+test_long_list_of_roles_is_cut() {
+  write_component_test login <<'TS'
+// @vitest-environment jsdom
+import { screen } from '@testing-library/dom';
+import { test } from 'vitest';
+test('shows the logout button', () => {
+  document.body.innerHTML = '<button>Edit</button>'.repeat(5000);
+  screen.getByRole('button', { name: 'Log out' });
+});
+TS
+
+  run_fails spa
+
+  expect_output 'Here are the accessible roles:'
+  expect_output 'Name "Edit":'
+  expect_output '<body>'
+  (($(wc -c < "$work/output") < 9000)) || fail "the output has $(wc -c < "$work/output") characters"
+}
+
+test_target_without_tests_fails() {
+  start_app 200
+
+  run_fails unit
+  expect_only_output 'no tests found'
+  run_fails spa
+  expect_only_output 'no tests found'
+  run_fails e2e
+  expect_only_output 'no tests found'
+}
+
+test_filter_that_matches_only_skipped_tests_fails() {
+  start_app 200
+  write_component_test login <<< "import { test } from 'vitest'; test.skip('logs in', () => {});"
+  write_e2e_test login <<< "import { test } from '@playwright/test'; test.skip('logs in', () => {});"
+
+  run_fails spa login
+  expect_only_output 'no tests matched, or all are skipped: login'
+  run_fails e2e login
+  expect_only_output 'no tests matched, or all are skipped: login'
+}
+
 test_passing_e2e_tests_print_nothing() {
-  start_app "$login_required"
+  start_app 200
   write_e2e_test login <<< "$passing_e2e_test"
 
   run_passes_silently e2e
 }
 
 test_e2e_tests_use_the_checked_app() {
-  start_app "$login_required"
+  local unusual_status=418
+  start_app "$unusual_status"
+  write_e2e_test login <<TS
+import { expect, test } from '@playwright/test';
+test('answers', async ({ request }) => expect((await request.get('/api/')).status()).toBe($unusual_status));
+TS
+
+  run_passes_silently e2e
+}
+
+test_e2e_without_a_base_url_uses_the_dev_server() {
+  unset BASE_URL
+  mkdir "$work/bin"
+  printf '%s\n' '#!/usr/bin/env bash' '[[ ${*: -1} == http://localhost:3000/api/ ]] && echo 200' > "$work/bin/curl"
+  chmod +x "$work/bin/curl"
+  PATH=$work/bin:$PATH
   write_e2e_test login <<'TS'
 import { expect, test } from '@playwright/test';
-test('answers', async ({ request }) => expect((await request.get('/api/')).status()).toBe(401));
+test('has the URL', ({ baseURL }) => expect(baseURL).toBe('http://localhost:3000'));
 TS
 
   run_passes_silently e2e
@@ -240,6 +328,8 @@ test_failing_e2e_test_prints_only_the_failure() {
   expect_output 'Error Context: src/spa/test-results/'
   expect_no_output 'a log of a passing test'
   expect_no_output 'logs in'
+  expect_no_output 'Running 2 tests'
+  expect_no_output '✘'
   expect_no_output 'show-trace'
   expect_no_output '────'
 }
@@ -256,14 +346,25 @@ test_e2e_filters_select_a_file_and_a_test() {
   run_fails e2e logout
 }
 
+test_e2e_filters_are_plain_text() {
+  start_app "$login_required"
+  mkdir 'src/spa/e2e/(auth)'
+  write_e2e_test '(auth)/login' <<TS
+import { test } from '@playwright/test';
+test.describe('login page', () => { test('logs in', () => {}); });
+TS
+
+  run_passes_silently e2e 'src/spa/e2e/(auth)/login.spec.ts' 'login page › logs in'
+}
+
 test_e2e_filter_without_a_match_fails() {
   start_app "$login_required"
   write_e2e_test login <<< "$passing_e2e_test"
 
   run_fails e2e nope
-  expect_only_output 'no tests matched: nope'
+  expect_only_output 'no tests matched, or all are skipped: nope'
   run_fails e2e login 'logs out'
-  expect_only_output 'no tests matched: login logs out'
+  expect_only_output 'no tests matched, or all are skipped: login logs out'
 }
 
 test_e2e_file_with_a_syntax_error_prints_the_error() {
@@ -277,24 +378,26 @@ test_e2e_file_with_a_syntax_error_prints_the_error() {
 
 test_e2e_without_the_app_runs_no_test() {
   export BASE_URL=http://localhost:1
-  write_e2e_test login <<< "$failing_e2e_test"
+  write_e2e_test login <<< "$marking_e2e_test"
 
   run_fails e2e
 
+  expect_no_test_ran
   expect_only_output 'the app does not run: HTTP status 000 from http://localhost:1/api/'
 }
 
 test_e2e_with_a_frontend_that_cannot_reach_the_api_runs_no_test() {
   start_app 502
-  write_e2e_test login <<< "$failing_e2e_test"
+  write_e2e_test login <<< "$marking_e2e_test"
 
   run_fails e2e
 
+  expect_no_test_ran
   expect_only_output "the app does not run: HTTP status 502 from $BASE_URL/api/"
 }
 
 create_repo() {
-  mkdir -p "$repo/scripts" "$repo/tests/unit-tests" "$repo/src/spa/src" "$repo/src/spa/e2e"
+  mkdir -p "$repo/scripts" "$repo/tests/unit-tests" "$repo/tests/integration" "$repo/src/spa/src" "$repo/src/spa/e2e"
   cd "$repo" || exit 1
   cp "$router" test.sh
   cp "$templates"/*-test.sh scripts/
@@ -313,11 +416,12 @@ create_repo() {
   </ItemGroup>
 </Project>
 XML
-  dotnet restore tests/unit-tests -v q || exit 1
+  cp tests/unit-tests/UnitTests.csproj tests/integration/IntegrationTests.csproj
+  dotnet restore tests/unit-tests -v q && dotnet restore tests/integration -v q || exit 1
   cd src/spa || exit 1
   echo '{ "private": true, "type": "module" }' > package.json
   pnpm add --silent vitest jsdom @testing-library/dom @playwright/test || exit 1
-  echo "export default { testDir: 'e2e', use: { baseURL: process.env.BASE_URL } };" > playwright.config.ts
+  echo "export default { testDir: 'e2e', use: { baseURL: process.env.BASE_URL, trace: 'on' } };" > playwright.config.ts
   echo "export default { test: { dir: 'src' } };" > vitest.config.ts
 }
 
@@ -326,7 +430,7 @@ run_test() (
   app_pid=
   trap '[[ -n $app_pid ]] && kill "$app_pid"; rm -rf "$work"' EXIT
   cd "$repo" || exit 1
-  rm -f src/spa/src/* src/spa/e2e/*
+  rm -rf src/spa/src/* src/spa/e2e/* tests/*/*.cs
   export FORCE_COLOR=1
   "$1"
 )

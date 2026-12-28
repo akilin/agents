@@ -1,6 +1,6 @@
 ---
 name: setup-akilin-skills
-description: "Configure this repo for the engineering skills: set up its issue tracker and domain doc layout, and add a token-efficient test command for .NET, Vitest and Playwright tests. Run once before first use of the other engineering skills."
+description: "Configure this repo for the engineering skills: set up its issue tracker and domain doc layout, and add one test command with short output for .NET, Vitest and Playwright tests. Run once before first use of the other engineering skills."
 disable-model-invocation: true
 ---
 
@@ -65,10 +65,10 @@ Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSS
 | Tests | Script | Needs |
 |---|---|---|
 | .NET | `scripts/dotnet-test.sh` | the Microsoft.Testing.Platform runner in `global.json` |
-| Vitest | `scripts/spa-test.sh` | pnpm |
+| Vitest | `scripts/spa-test.sh` | pnpm, and a Vitest that has the `agent` reporter |
 | Playwright | `scripts/playwright-test.sh` | pnpm, and a `playwright.config.ts` that takes its `baseURL` from the `BASE_URL` environment variable |
 
-If a need is missing, say so and leave out the targets of that script. Don't change the runner, the package manager or the config here.
+If a need is missing, say so and leave out the targets of that script. Don't change the runner, the package manager or the config here. If no target is left, don't write `test.sh`, and move on: the rest of this section and the later parts about `test.sh` don't apply.
 
 Otherwise propose the targets:
 
@@ -80,7 +80,7 @@ Two targets can't have the same name. If a repo has two frontends, or .NET E2E t
 
 If a root `test.sh` already exists:
 
-- It has a `TEST_PROJECTS` block, or it calls scripts in `scripts/`: it is this skill's earlier output. Keep every target with its name and path, and propose only the new ones. Say that the rest of the script will be refreshed from the template.
+- It has a `TEST_PROJECTS` block, or it calls `dotnet-test.sh`, `spa-test.sh` or `playwright-test.sh`: it is this skill's earlier output. Keep every target with its name, paths and URLs, and propose only the new ones. Say that the rest of the script will be refreshed from the template.
 - It has neither: it is someone else's script. Ask before replacing it.
 
 ### 3. Confirm and edit
@@ -120,14 +120,14 @@ The block:
 
 ### Running tests
 
-Run all tests with `./test.sh` from the repo root. No output and exit code 0 mean every selected test passed.
+Run every test with `./test.sh <target>` from the repo root. Without a filter, it runs the whole target. No output and exit code 0 mean every selected test passed.
 
 - `./test.sh unit|integration [filter]`: .NET. `filter` is a fully qualified `Namespace.Class` or `Namespace.Class.Method`.
-- `./test.sh spa [file filter] [test name]`: Vitest. Both filters match a part of the text. To filter only by name, pass `''` as the file filter.
+- `./test.sh spa [file filter] [test name]`: Vitest. The filters are plain text and match a part of the file path and of the test name. To filter only by name, pass `''` as the file filter.
 - `./test.sh e2e [file filter] [test name]`: Playwright, with the same filters. Start the app first: [commands that start it].
 ```
 
-Include `### Running tests` only when the repo has this skill's `test.sh` (Section C), with one line per script and the targets of that repo. Name no other test command there: if the file already tells agents to run `dotnet test`, `pnpm test` or `playwright test`, replace that text. An agent that calls a tool directly gets its long output.
+Include `### Running tests` only when the repo has this skill's `test.sh` (Section C), with one line per script and the targets of that repo. If the file already tells agents to run `dotnet test`, `pnpm test` or `playwright test` for tests that now have a target, remove that text: an agent that calls the tool directly gets its long output. Keep the command of tests that have no target.
 
 Then write the docs files using the seed templates in this skill folder as a starting point:
 
@@ -139,11 +139,10 @@ For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch us
 
 **Test command** (only when Section C applies):
 
-1. Add only the scripts that the confirmed targets need, with the script of the `sync-configs` skill, for example `bash <folder of the sync-configs skill>/sync-configs.sh scripts/dotnet-test.sh`. Skip a script that `.sync-configs` already lists: `/sync-configs` updates it. If the command stops because the repo already has the file, follow "Sync" in the `SKILL.md` of that skill.
+1. Add only the scripts that the confirmed targets need, with the script of the `sync-configs` skill, for example `bash <folder of the sync-configs skill>/sync-configs.sh scripts/dotnet-test.sh`. Skip a script that `.sync-configs` already lists: `/sync-configs` updates it. If the command stops because the repo already has the file, follow "Sync" in the `SKILL.md` of the `sync-configs` skill.
 2. Copy [test.sh](./test.sh) from this skill folder to the repo root. Replace its targets and its usage lines with the confirmed targets. Change nothing else.
-3. Make `test.sh` and the added scripts executable: `chmod +x <path>`, or `git add --chmod=+x <path>` where the filesystem doesn't keep the bit.
-4. Make sure `.gitattributes` gives shell scripts LF line endings (`*.sh text eol=lf`); add the line if it's missing.
-5. Run `./test.sh` with no arguments and check that the usage lists the targets. Then run the fastest target of each script once, usually `unit` and `spa`, and report the results. Don't start infrastructure or the app to run the others.
+3. Follow the two steps of "Synced scripts" in the same `SKILL.md`, for `test.sh` and the added scripts: the executable bit and the LF line endings.
+4. Run `./test.sh` with no arguments and check that the usage lists the targets. Then run the fastest target of each script once, usually `unit` and `spa`, and report the results. Don't start infrastructure or the app to run the others.
 
 ### 5. Done
 

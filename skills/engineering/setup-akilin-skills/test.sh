@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Test command for coding agents: no output on success, only the failures on failure. Lives at the repo root.
-# Only routes a target to a script in scripts/. Holds the targets and the paths of this repo.
 # Written by the setup-akilin-skills skill, which keeps the targets when it runs again. The scripts come from the sync-configs skill.
 
 cd "$(dirname "$0")" || exit 1

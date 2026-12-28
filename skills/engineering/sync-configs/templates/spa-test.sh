@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the Vitest tests of a frontend for coding agents: no output on success, only the failures on failure.
-# Usage: scripts/spa-test.sh <frontend folder> [file filter] [test name], from the repo root. test.sh in the repo root calls it.
+# test.sh in the repo root calls it, with the repo root as the current directory.
 # Comes from the sync-configs skill.
 
 set -u
@@ -34,7 +34,7 @@ status=$?
 
 sed -i $'s/\x1B\\[[0-9;]*m//g' "$output"
 
-# Vitest exits with 0 if a file matches but no test in it has the name
+# Vitest exits with 0 if no test has the name, or if all are skipped
 no_test_ran() {
 	grep -q '^No test files found' "$output" && return
 	[[ $status -eq 0 ]] && ! grep -qE '^ +Tests .*[0-9]+ passed' "$output"
@@ -42,7 +42,7 @@ no_test_ran() {
 
 if no_test_ran; then
 	if [[ $# -gt 1 ]]; then
-		printf 'no tests matched: %s\n' "${*:2}" >&2
+		printf 'no tests matched, or all are skipped: %s\n' "${*:2}" >&2
 	else
 		printf 'no tests found\n' >&2
 	fi
@@ -57,7 +57,7 @@ perl -0pe '
 	s/^\s*RUN .*\n|^ +(Test Files|Start at|Duration) .*\n|^(⎯)+(\[.*\]⎯)?\n//mg;
 	s/^ ❯ .*@testing-library\/.*\n//mg;
 
-	# the HTML dump of Testing Library: keep only what a query can find or what hides an element
+	# the HTML dump of Testing Library: without layout, and with the styles that hide an element from a query
 	s/\n +(class|id|for|data-(?!testid)[\w-]+|style)="(?:(?!display: ?none|visibility: ?hidden)[^"])*"//g;
 	s/"data:[^"]{100,}"/"data:..."/g;
 	s/(<[\w-]+)\n +(\/?>)/$1$2/g;
@@ -66,7 +66,11 @@ perl -0pe '
 	1 while s/\n( +)<(div|span)>((?:\n\1 .*)*)\n\1<\/\2>/$3/g;
 	# findBy* prints the same dump two times
 	s/(\nIgnored nodes: .*?)\n\1(?=\n)/$1/gs;
-	s/(\nIgnored nodes: (?:(?!\n\n|\n ❯).){4000}).*?(?=\n\n|\n ❯)/$1.../gs;
+	s/\n  -{10,}\n//g;
+	# long enough for a whole form or dialog
+	my $max_length = 4000;
+	s/(\nHere are the accessible roles:(?:(?!\nIgnored nodes: ).){$max_length}).*?(?=\nIgnored nodes: )/$1...\n/gs;
+	s/(\nIgnored nodes: (?:(?!\n\n|\n ❯).){$max_length}).*?(?=\n\n|\n ❯)/$1.../gs;
 
 	s/\A\n+//;
 	s/\n{3,}/\n\n/g;
