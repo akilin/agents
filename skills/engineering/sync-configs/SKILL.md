@@ -42,6 +42,8 @@ For each synced `*.sh` file:
 1. Make it executable: `chmod +x <path>`, or `git add --chmod=+x <path>` where the filesystem doesn't keep the bit.
 2. Make sure that `.gitattributes` gives shell scripts LF line endings. Add `*.sh text eol=lf` if it is missing.
 
+The test scripts go in `scripts/`: `dotnet-test.sh`, `spa-test.sh` and `playwright-test.sh`. The `test.sh` in the repo root calls them there, with the paths of the repo. `setup-akilin-skills` writes `test.sh` and adds the scripts that the repo needs. If the repo has no such `test.sh`, tell the user to run `/setup-akilin-skills`.
+
 For `format.sh`, also look at the repo and set the settings at the top of the script. They are local edits, so a later update keeps them.
 
 - `has_dotnet`: `true` if the repo has a `.csproj` file, else `false`. The .NET tools need exactly one `*.sln` or `*.slnx` in the repo root. If a .NET repo has none, or more than one, ask the user what to do.

@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Runs the Vitest tests of a frontend for coding agents: no output on success, only the failures on failure.
+# Usage: scripts/spa-test.sh <frontend folder> [file filter] [test name], from the repo root. test.sh in the repo root calls it.
+# Comes from the sync-configs skill.
+
+set -u
+
+if [[ $# -lt 1 || $# -gt 3 ]]; then
+	printf 'usage: %s <frontend folder> [file filter] [test name]\n' "${0##*/}" >&2
+	exit 2
+fi
+
+cd "$1" || exit 1
+
+filter_args=()
+if [[ -n ${2:-} ]]; then
+	filter_args+=("${2#"$1"/}")
+fi
+if [[ -n ${3:-} ]]; then
+	# Vitest reads the name as a regular expression
+	filter_args+=(--testNamePattern "$(sed 's/[][\.*^$+?(){}|]/\\&/g' <<<"$3")")
+fi
+
+output=$(mktemp)
+trap 'rm -f "$output"' EXIT
+
+# no limit here, because the dump is cut after the noise is out
+DEBUG_PRINT_LIMIT=1000000 pnpm exec vitest run --reporter=agent "${filter_args[@]}" >"$output" 2>&1
+status=$?
+
+sed -i $'s/\x1B\\[[0-9;]*m//g' "$output"
+
+# Vitest exits with 0 if a file matches but no test in it has the name
+if grep -q '^No test files found' "$output" || { [[ $status -eq 0 ]] && ! grep -qE '^ +Tests .*[0-9]+ passed' "$output"; }; then
+	if [[ $# -gt 1 ]]; then
+		printf 'no tests matched: %s\n' "${*:2}" >&2
+	else
+		printf 'no tests found\n' >&2
+	fi
+	exit 1
+fi
+
+if [[ $status -eq 0 ]]; then
+	exit 0
+fi
+
+perl -0pe '
+	s/^\s*RUN .*\n|^ +(Test Files|Start at|Duration) .*\n|^(⎯)+(\[.*\]⎯)?\n//mg;
+	s/^ ❯ .*@testing-library\/.*\n//mg;
+
+	# the HTML dump of Testing Library: keep only what a query can find or what hides an element
+	s/\n +(class|id|for|data-(?!testid)[\w-]+|style)="(?:(?!display: ?none|visibility: ?hidden)[^"])*"//g;
+	s/"data:[^"]{100,}"/"data:..."/g;
+	s/(<[\w-]+)\n +(\/?>)/$1$2/g;
+	s/\n( +)<svg\b(?:(?!aria-label|<title).)*?\n\1<\/svg>//gs;
+	s/\n +<(div|span) ?\/>//g;
+	1 while s/\n( +)<(div|span)>((?:\n\1 .*)*)\n\1<\/\2>/$3/g;
+	# findBy* prints the same dump two times
+	s/(\nIgnored nodes: .*?)\n\1(?=\n)/$1/gs;
+	s/(\nIgnored nodes: (?:(?!\n\n|\n ❯).){4000}).*?(?=\n\n|\n ❯)/$1.../gs;
+
+	s/\A\n+//;
+	s/\n{3,}/\n\n/g;
+' "$output" >&2
+
+exit "$status"
