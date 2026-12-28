@@ -9,6 +9,7 @@ source scripts/test-lib.sh
 router=$PWD/skills/engineering/setup-akilin-skills/test.sh
 templates=$PWD/skills/engineering/sync-configs/templates
 login_required=401
+http_ok=200
 
 expect_no_output() { ! grep -qF -- "$1" "$work/output" || fail "the output has '$1': $(cat "$work/output")"; }
 
@@ -263,7 +264,7 @@ TS
 }
 
 test_target_without_tests_fails() {
-  start_app 200
+  start_app "$http_ok"
 
   run_fails unit
   expect_only_output 'no tests found'
@@ -274,7 +275,7 @@ test_target_without_tests_fails() {
 }
 
 test_filter_that_matches_only_skipped_tests_fails() {
-  start_app 200
+  start_app "$http_ok"
   write_component_test login <<< "import { test } from 'vitest'; test.skip('logs in', () => {});"
   write_e2e_test login <<< "import { test } from '@playwright/test'; test.skip('logs in', () => {});"
 
@@ -285,7 +286,7 @@ test_filter_that_matches_only_skipped_tests_fails() {
 }
 
 test_passing_e2e_tests_print_nothing() {
-  start_app 200
+  start_app "$http_ok"
   write_e2e_test login <<< "$passing_e2e_test"
 
   run_passes_silently e2e
