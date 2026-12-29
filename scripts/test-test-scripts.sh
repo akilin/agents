@@ -261,6 +261,21 @@ test_deferred_lint_rule_does_not_fail_a_spa_run_of_a_coding_agent() {
   expect_output 'eslint(no-nested-ternary)'
 }
 
+test_lint_rules_of_api_kit_apply_in_their_phase() {
+  write_component_test login <<< "$passing_component_test"
+  write_page "export const save = () => fetch('/api/users');"
+
+  CLAUDECODE=1 run_fails spa
+  expect_output 'Call the API through api'
+
+  write_page "declare const HttpResponse: { json: (body: object, init: object) => void };" \
+    "export const conflict = () => HttpResponse.json({}, { status: 409 });"
+
+  CLAUDECODE=1 run_passes_silently spa
+  run_fails spa
+  expect_output 'Build an error response with problem'
+}
+
 test_html_dump_has_only_what_a_test_can_use_and_only_once() {
   cat > src/spa/src/page.ts <<'TS'
 const icon = `<svg viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 8 0"/></svg><img alt="" src="data:image/png;base64,${'iVBORw0K'.repeat(100)}">`;
@@ -511,7 +526,7 @@ XML
   dotnet restore tests/unit-tests -v q && dotnet restore tests/integration -v q || exit 1
   cd src/spa || exit 1
   echo '{ "private": true, "type": "module" }' > package.json
-  pnpm add --silent vitest jsdom @testing-library/dom @playwright/test oxlint oxlint-plugin-eslint typescript || exit 1
+  pnpm add --silent vitest jsdom @testing-library/dom @playwright/test oxlint oxlint-plugin-eslint typescript "$api_kit" || exit 1
   cp "$templates/oxlint.config.ts" .
   echo node_modules > .gitignore
   echo '{ "compilerOptions": { "noEmit": true, "skipLibCheck": true, "module": "esnext", "moduleResolution": "bundler", "lib": ["ES2023", "DOM"], "types": [] }, "include": ["src"] }' > tsconfig.app.json

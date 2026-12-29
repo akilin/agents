@@ -18,10 +18,11 @@ Run the script with `bash <folder of this skill>/sync-configs.sh`. Its header li
    - **The repo has none, or the user wants another config**: run it with the paths of the configs that the user named. If the user named none, list the templates and ask. A path is relative to the repo root, and its file name selects the template.
    - **The script stops because the repo already has the config**: run the `--adopt` command that it prints. It keeps the file of the repo and prints the differences: `-` lines are only in the template, `+` lines only in the repo. Ask the user which `-` lines to take over, and edit the file. Every difference that stays is a local edit from then on. If the first command also named other configs, run it again: it changed nothing.
 3. If the script added `Linting.props`, follow [First copy of `Linting.props`](#first-copy-of-lintingprops).
-4. If the script added `oxlint.config.ts` or `oxfmt.config.ts`, follow [First copy of the frontend configs](#first-copy-of-the-frontend-configs).
-5. If the script added, updated or adopted a `*.sh` file, follow [Synced scripts](#synced-scripts).
-6. Review `git diff`, and commit the synced files with `.sync-configs` and the changes of `apm install` or `apm update`.
-7. If the repo has a `format.sh`, run it. It checks the whole repo, so a new rule can also report old code. If it changes files or reports findings, report both counts and ask the user whether to do the cleanup now.
+4. If the script added, updated or adopted `oxlint.config.ts`, and the repo does not use `@akilin/api-kit`, follow [Repo without api-kit](#repo-without-api-kit).
+5. If the script added `oxlint.config.ts` or `oxfmt.config.ts`, follow [First copy of the frontend configs](#first-copy-of-the-frontend-configs).
+6. If the script added, updated or adopted a `*.sh` file, follow [Synced scripts](#synced-scripts).
+7. Review `git diff`, and commit the synced files with `.sync-configs` and the changes of `apm install` or `apm update`.
+8. If the repo has a `format.sh`, run it. It checks the whole repo, so a new rule can also report old code. If it changes files or reports findings, report both counts and ask the user whether to do the cleanup now.
    - **Yes**: commit the cleanup separately from the sync. Otherwise, the next style pass adds it to a feature branch.
    - **No**: revert the changes of `format.sh`.
 
@@ -44,6 +45,16 @@ Run the script with `bash <folder of this skill>/sync-configs.sh`. Its header li
 2. If the repo has an `.oxlintrc.json` or `.oxfmtrc.json`, ask the user which of its settings to take over, add them to the new file, and delete the old one.
 3. Add both files to the `include` of the `tsconfig*.json` that covers `vite.config.ts`, and run `tsc -b`. `oxlint.config.ts` reads `process.env`. If `tsc -b` reports TS2591 for it, install `@types/node`.
 4. Some rules name code that the repo can lack, such as `useAppForm` or `translations.ts`. Ask the user whether to remove these rules or to add that code.
+
+## Repo without api-kit
+
+`oxlint.config.ts` imports the lint rules of `@akilin/api-kit`. Without the package, the import fails and oxlint checks nothing. Delete these lines. They are local edits, so a later update keeps them deleted.
+
+- the import from `@akilin/api-kit/oxlint`
+- `isActive`, `apiKitImports` and `apiKitSyntax`, and the two places that use the last two
+- the override for `src/api/api.ts`
+
+If the import fails in a repo that uses the package, update the package.
 
 ## Synced scripts
 

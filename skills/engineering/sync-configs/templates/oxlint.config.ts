@@ -1,3 +1,4 @@
+import { restrictedImports, restrictedSyntax } from '@akilin/api-kit/oxlint';
 import { defineConfig, type OxlintConfig } from 'oxlint';
 
 const visibleTextProps = [
@@ -36,12 +37,6 @@ const upfrontImports = [
     message:
       'Use useAppForm: it requires a validation rule for each field (noRule if it needs none).',
   },
-  {
-    name: '@akilin/api-kit',
-    importNames: ['createApi'],
-    message:
-      'Call the API through api from api.ts (useApi() in components). Do not make a second client.',
-  },
 ];
 
 const upfrontSyntax = [
@@ -51,22 +46,9 @@ const upfrontSyntax = [
       'Do not use maxLength: it cuts text with no message. Check the length in the form validation and show a message at the field.',
   },
   {
-    selector: `CallExpression[callee.property.name='onFieldError'] Identifier[name='setFieldError']`,
-    message:
-      'Pass form.showFieldError: setFieldError shows nothing if the form does not show the field.',
-  },
-  {
     selector: `JSXOpeningElement[name.name='form']:not(:has(JSXAttribute[name.name='noValidate']))`,
     message:
       'Add noValidate: the browser shows its validation messages in its own language. Check the values in the form validation.',
-  },
-  {
-    selector: `CallExpression[callee.name='fetch'], MemberExpression[object.name=/^(window|globalThis)$/][property.name='fetch']`,
-    message: 'Call the API through api from api.ts (useApi() in components).',
-  },
-  {
-    selector: `AwaitExpression > CallExpression[callee.property.name=/^(on|onFieldError|onStatus|onAnyError|onSuccess|skipDefaultErrorCodeHandler)$/]:has(MemberExpression[property.name=/^(on|onFieldError|onStatus)$/])`,
-    message: 'Await .result(): a plain await rejects even when a handler took the error.',
   },
   {
     selector: [
@@ -75,13 +57,6 @@ const upfrontSyntax = [
     ].join(', '),
     message:
       'Pass the language from translations.ts: without it, the browser language is used, not the selected one.',
-  },
-  {
-    selector: [
-      String.raw`CallExpression[callee.object.name='vi'][callee.property.name=/^(mock|doMock)$/][arguments.0.value=/(^|\W)api(-kit)?$/]`,
-      `CallExpression[callee.object.name='vi'][callee.property.name=/^(spyOn|stubGlobal)$/] > Literal[value='fetch']`,
-    ].join(', '),
-    message: 'Fake the API with MSW, so the real api runs. Do not mock api, useApi or fetch.',
   },
   {
     selector: `MemberExpression[property.name='only']:matches([object.name=/^(test|it|describe)$/], [object.property.name='describe'])`,
@@ -144,10 +119,6 @@ const deferredSyntax = [
     message:
       'Write the expected text as a literal. A text from production code compares the app with itself.',
   },
-  {
-    selector: `CallExpression[callee.object.name='HttpResponse'][callee.property.name='json'] > ObjectExpression > Property[key.name='status'][value.value>=400]`,
-    message: 'Build an error response with problem(status, errorCodes.…), not by hand.',
-  },
 ];
 
 // The same variables and switch as in Linting.props.
@@ -157,6 +128,11 @@ const isCodingAgent = Boolean(
 );
 const skipDeferredRules = isCodingAgent && process.env.RunAnalyzersDuringBuild !== 'true';
 
+const isActive = ({ phase }: { phase: 'upfront' | 'deferred' }) =>
+  phase === 'upfront' || !skipDeferredRules;
+const apiKitImports = restrictedImports.filter(isActive).map((x) => x.rule);
+const apiKitSyntax = restrictedSyntax.filter(isActive).map((x) => x.rule);
+
 export default defineConfig({
   plugins: ['react', 'typescript', 'oxc'],
   jsPlugins: [{ name: 'eslint-js', specifier: 'oxlint-plugin-eslint' }],
@@ -165,12 +141,15 @@ export default defineConfig({
     ...(skipDeferredRules ? {} : deferredRules),
     'no-restricted-imports': [
       'error',
-      { paths: [...upfrontImports, ...(skipDeferredRules ? [] : deferredImports)] },
+      {
+        paths: [...upfrontImports, ...(skipDeferredRules ? [] : deferredImports), ...apiKitImports],
+      },
     ],
     'eslint-js/no-restricted-syntax': [
       'error',
       ...upfrontSyntax,
       ...(skipDeferredRules ? [] : deferredSyntax),
+      ...apiKitSyntax,
     ],
   },
   overrides: [

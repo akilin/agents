@@ -77,8 +77,3 @@ T:Microsoft.AspNetCore.Mvc.ControllerBase;Use minimal API endpoints
 T:Microsoft.AspNetCore.Mvc.Controller;Use minimal API endpoints
 
 T:Microsoft.AspNetCore.Http.Results;Return TypedResults for a success, throw an exception for an error
-
-// ApiKit errors
-M:Microsoft.AspNetCore.Http.TypedResults.Problem(Microsoft.AspNetCore.Mvc.ProblemDetails);Throw a kit exception
-M:Microsoft.AspNetCore.Http.TypedResults.Problem(System.String,System.String,System.Nullable{System.Int32},System.String,System.String,System.Collections.Generic.IDictionary{System.String,System.Object});Throw a kit exception
-M:Microsoft.AspNetCore.Http.TypedResults.Problem(System.String,System.String,System.Nullable{System.Int32},System.String,System.String,System.Collections.Generic.IEnumerable{System.Collections.Generic.KeyValuePair{System.String,System.Object}});Throw a kit exception
