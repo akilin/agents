@@ -112,6 +112,16 @@ test_run_by_a_coding_agent_reports_a_deferred_ban_that_its_build_skips() {
   expect_output "error RS0030: The symbol 'Console' is banned"
 }
 
+test_build_of_a_coding_agent_reports_an_upfront_ban() {
+  export CLAUDECODE=1
+  use_real_dotnet
+  write_dotnet_app 'namespace App; internal static class Greeter { public static void Greet() => System.Threading.Thread.Sleep(1); }'
+
+  ! dotnet build > "$work/output" 2>&1 || fail "the build of the agent passed: $(cat "$work/output")"
+
+  expect_output "error RS0030: The symbol 'Thread.Sleep(int)' is banned"
+}
+
 test_run_by_a_coding_agent_reports_a_deferred_lint_rule() {
   export CLAUDECODE=1
   use_real_pnpm
