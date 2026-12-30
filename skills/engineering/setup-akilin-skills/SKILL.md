@@ -1,6 +1,6 @@
 ---
 name: setup-akilin-skills
-description: "Configure this repo for the engineering skills: set up its issue tracker and domain doc layout, and add a token-efficient test runner and a review-time formatter to .NET repos. Run once before first use of the other engineering skills."
+description: "Configure this repo for the engineering skills: set up its issue tracker and domain doc layout, and add one test command with short output for .NET, Vitest and Playwright tests. Run once before first use of the other engineering skills."
 disable-model-invocation: true
 ---
 
@@ -10,8 +10,7 @@ Scaffold the per-repo configuration that the engineering skills assume:
 
 - **Issue tracker**: where issues live (GitHub by default; local markdown is also supported out of the box)
 - **Domain docs**: where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
-- **Test runner** (.NET repos only): a root `test.sh` that agents run instead of `dotnet test`, for a short command and short output
-- **Format script** (.NET repos only): a root `format.sh` that the `apply-coding-taste` style pass runs to apply the repo's `.editorconfig` before reviewing, so style rules stay out of the implementing agent's loop
+- **Test command** (repos with .NET, Vitest or Playwright tests): a root `test.sh` that agents run instead of `dotnet test`, `vitest` or `playwright test`, for a short command and short output
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
@@ -27,8 +26,10 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `docs/adr/` and any `src/*/docs/adr/` directories
 - `docs/agents/`: does this skill's prior output already exist?
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
-- .NET test signals: test projects (`.csproj` files that hold tests, not helper libraries such as `TestUtils` or `Fixtures`), whether `global.json` sets `test.runner` to `Microsoft.Testing.Platform`, and whether a `test.sh` already exists at the repo root
-- .NET style signals: the `*.sln` / `*.slnx` files at the repo root, whether a root `.editorconfig` exists, and whether a `format.sh` already exists at the repo root
+- .NET test signals: test projects (`.csproj` files that hold tests, not helper libraries such as `TestUtils` or `Fixtures`), and whether `global.json` sets `test.runner` to `Microsoft.Testing.Platform`
+- Frontend test signals: each folder with a `package.json` that has `vitest` or `@playwright/test`, whether it uses pnpm, whether it has `oxlint` and `typescript`, and the `baseURL` in `playwright.config.ts`
+- Whether a `test.sh` already exists at the repo root, and which test scripts `.sync-configs` lists
+- Whether `.sync-configs` at the repo root lists `format.sh`
 - [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
 
 ### 2. Present findings and ask
@@ -55,28 +56,32 @@ A GitHub tracker needs a reachable repo. When the user picks GitHub and no `git 
 
 Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found several bounded contexts. Then confirm which layout they want.
 
-**Section C: Test runner.** Skip this section without mentioning it when the repo has no .NET test projects.
+**Section C: Test command.** Skip this section without mentioning it when the repo has no .NET, Vitest or Playwright tests.
 
-> Explainer: `test.sh` wraps `dotnet test` so an agent types a short command and reads short output: nothing when the tests pass, and only the failures, with build and runner noise stripped, when they don't.
+> Explainer: `test.sh` gives an agent one short command for every kind of test, and short output: nothing when the tests pass, and only the failures when they don't.
 
-The script uses options that only the Microsoft.Testing.Platform runner has. If `global.json` doesn't select that runner, say so, don't write the script, and move on. Don't change the runner here.
+`test.sh` only routes a target to a script in `scripts/`. It holds the targets and the paths of the repo. The scripts are the same in every repo and come from the `sync-configs` skill:
 
-Otherwise propose one target per test project: a short lowercase name the agent will type, mapped to the project's path relative to the repo root. Use `unit`, `integration` and `e2e` where a project's name or folder says so; derive the others from the project name.
+| Tests | Script | Needs |
+|---|---|---|
+| .NET | `scripts/dotnet-test.sh` | the Microsoft.Testing.Platform runner in `global.json` |
+| Vitest | `scripts/spa-test.sh` | pnpm, a Vitest that has the `agent` reporter, `oxlint` and `typescript`. A full run also runs `oxlint` and `tsc -b` |
+| Playwright | `scripts/playwright-test.sh` | pnpm, and a `playwright.config.ts` that takes its `baseURL` from the `BASE_URL` environment variable |
+
+If a need is missing, say so and leave out the targets of that script. Don't change the runner, the package manager or the config here. For a frontend without `oxlint` or `typescript`, also say that the repo can sync `spa-test.sh` with `/sync-configs`, delete the line of the missing tool as a local edit, and run this skill again. Then the tool is no longer a need. If no target is left, don't write `test.sh`, and move on: the rest of this section and the later parts about `test.sh` don't apply.
+
+Otherwise propose the targets:
+
+- **.NET**: one per test project. Use a short lowercase name that the agent will type. Use `unit`, `integration` and `e2e` where a project's name or folder says so. Derive the others from the project name.
+- **Vitest**: `spa`, with the frontend folder.
+- **Playwright**: `e2e`, with the frontend folder, the default `BASE_URL` and the URL that shows whether the app runs. Pick a URL that goes through the frontend to the API, such as `$BASE_URL/api/`, so that one request checks both. Without an API, use `$BASE_URL`.
+
+Two targets can't have the same name. If a repo has two frontends, or .NET E2E tests next to Playwright, ask for the names.
 
 If a root `test.sh` already exists:
 
-- It has a `TEST_PROJECTS` block: it is this skill's earlier output. Keep its entries as the proposal and say the rest of the script will be refreshed from the template.
-- It has none: it is someone else's script. Ask before replacing it.
-
-**Section D: Format script.** Skip this section without mentioning it when the repo has no `.csproj` files.
-
-> Explainer: `format.sh` runs `dotnet format`, then builds with every analyzer and IDE style rule on and prints only what is left to fix by hand. The `apply-coding-taste` style pass runs it before and after applying the style preferences, so the agents writing the code never see the style rules.
-
-The script needs exactly one `*.sln` or `*.slnx` at the repo root. If there is none, or more than one, say so, don't write the script, and move on.
-
-The script only enforces what `.editorconfig` sets. If the repo has no root `.editorconfig`, say the pass will enforce only the SDK defaults, and ask whether to write the script anyway. Either way, mention that an editorconfig option with no severity, such as `csharp_style_var_when_type_is_apparent = true`, is enforced only once it gets one: `= true:warning`, or a `dotnet_diagnostic.<rule>.severity` line.
-
-If a root `format.sh` already exists, look at its header. When it says this skill wrote it, say it will be refreshed from the template. Otherwise it is someone else's script: ask before replacing it.
+- It has a `TEST_PROJECTS` block, or it calls `dotnet-test.sh`, `spa-test.sh` or `playwright-test.sh`: it is this skill's earlier output. Keep every target with its name, paths and URLs, and propose only the new ones. Say that the rest of the script will be refreshed from the template.
+- It has neither: it is someone else's script. Ask before replacing it.
 
 ### 3. Confirm and edit
 
@@ -84,8 +89,7 @@ Show the user a draft of:
 
 - The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
 - The contents of `docs/agents/issue-tracker.md` and `docs/agents/domain.md`
-- The targets and project paths for `test.sh`, when Section C applies
-- Whether `format.sh` will be written, when Section D applies
+- The targets of `test.sh` with their paths, when Section C applies
 
 Let them edit before writing.
 
@@ -116,10 +120,14 @@ The block:
 
 ### Running tests
 
-Run .NET tests with `./test.sh <unit|integration> [filter]` from the repo root, never with `dotnet test`. `filter` is a fully qualified `Namespace.Class` or `Namespace.Class.Method`; omit it to run the whole project. No output and exit code 0 mean every selected test passed.
+Run tests with `./test.sh <target>` from the repo root. Without a filter, it runs the whole target. No output and exit code 0 mean every selected test passed.
+
+- `./test.sh unit|integration [filter]`: .NET. `filter` is a fully qualified `Namespace.Class` or `Namespace.Class.Method`.
+- `./test.sh spa [file filter] [test name]`: Vitest. The filters are plain text and match a part of the file path and of the test name. To filter only by name, pass `''` as the file filter.
+- `./test.sh e2e [file filter] [test name]`: Playwright, with the same filters. Start the app first: [commands that start it].
 ```
 
-Include `### Running tests` only when the repo has this skill's `test.sh` (Section C), with `unit|integration` replaced by that script's targets.
+Include `### Running tests` only when the repo has this skill's `test.sh` (Section C), with one line per script and the targets of that repo. If the file already tells agents to run `dotnet test`, `pnpm test` or `playwright test` for tests that now have a target, remove that text: an agent that calls the tool directly gets its long output. Keep the command of tests that have no target.
 
 Then write the docs files using the seed templates in this skill folder as a starting point:
 
@@ -129,22 +137,16 @@ Then write the docs files using the seed templates in this skill folder as a sta
 
 For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
 
-**Test runner** (only when Section C applies):
+**Test command** (only when Section C applies):
 
-1. Copy [test.sh](./test.sh) from this skill folder to the repo root.
-2. Replace the entries of its `TEST_PROJECTS` block with the confirmed targets. Change nothing else in the script.
-3. Make it executable: `chmod +x test.sh`, or `git add --chmod=+x test.sh` where the filesystem doesn't keep the bit.
-4. Make sure `.gitattributes` gives shell scripts LF line endings (`*.sh text eol=lf`); add the line if it's missing.
-5. Run `./test.sh` with no arguments and check that the usage line lists the targets. Then run the fastest target once, usually `unit`, and report the result. Don't start infrastructure to run the others.
-
-**Format script** (only when Section D applies):
-
-1. Copy [format.sh](./format.sh) from this skill folder to the repo root. Change nothing in it.
-2. Make it executable and give shell scripts LF line endings, as in steps 3 and 4 for `test.sh`.
-3. Run `./format.sh` once to check the baseline. The script formats the whole solution, so the repo must already pass it: otherwise the first `apply-coding-taste` run would pull a repo-wide cleanup into its branch. When it changes files or exits non-zero, revert its changes, report the counts, and recommend a cleanup in a commit of its own, listed in `.git-blame-ignore-revs`, before the first run. Don't do the cleanup unasked.
-
-Don't mention `format.sh` in the `## Agent skills` block. Only the `apply-coding-taste` style pass runs it, and keeping it out of always-loaded instructions is the point.
+1. Add only the scripts that the confirmed targets need, with the script of the `sync-configs` skill, for example `bash <folder of the sync-configs skill>/sync-configs.sh scripts/dotnet-test.sh`. Skip a script that `.sync-configs` already lists: `/sync-configs` updates it. If the command stops because the repo already has the file, follow "Sync" in the `SKILL.md` of the `sync-configs` skill.
+2. Copy [test.sh](./test.sh) from this skill folder to the repo root. Replace its targets and its usage lines with the confirmed targets. Change nothing else.
+3. If you added `spa-test.sh` and `.sync-configs` lists no `oxlint.config.ts`, tell the user that a full run checks only the lint rules of the repo's own config, and that `/sync-configs <frontend folder>/oxlint.config.ts` adds the shared rules.
+4. Follow the two steps of "Synced scripts" in the same `SKILL.md`, for `test.sh` and the added scripts: the executable bit and the LF line endings.
+5. Run `./test.sh` with no arguments and check that the usage lists the targets. Then run the fastest target of each script once, usually `unit` and `spa`, and report the results. Don't start infrastructure or the app to run the others.
 
 ### 5. Done
 
-Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers, restart from scratch, or refresh `test.sh` or `format.sh` after this skill was updated.
+Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers, restart from scratch, or add a target to `test.sh`. `/sync-configs` updates the scripts in `scripts/`.
+
+If the repo has `.csproj` files or a frontend, and `.sync-configs` doesn't list `format.sh`, tell the user to run `/sync-configs format.sh`. The style pass of `apply-coding-taste` runs this script to format the code and to report the deferred rules that the code breaks.

@@ -1,4 +1,4 @@
-# EF Core style preferences
+# EF Core style
 
 ## Entities
 
@@ -52,6 +52,10 @@ public string Email { get; private set; } = null!;   // silences the warning ins
 ```
 
 ## Configuration
+
+### Entity type configurations: a class for each entity
+
+Configure entities via `IEntityTypeConfiguration<T>` classes.
 
 ### Entity type configurations: name the builder after the entity
 

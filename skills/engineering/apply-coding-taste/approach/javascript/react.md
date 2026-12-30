@@ -1,4 +1,4 @@
-# React practices
+# React approach rules
 
 ## State management
 

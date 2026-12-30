@@ -1,0 +1,14 @@
+// Deferred bans. The builds of coding agents skip them (Linting.props). BannedSymbols.txt has the upfront bans and says how to write an entry.
+
+// Local: the bans of this repo only
+
+// Logging
+T:System.Console;Use Serilog
+T:Microsoft.Extensions.Logging.LoggerExtensions;Log through the static Serilog Log
+
+// Tests
+T:Xunit.Assert;Use AwesomeAssertions .Should()
+T:Xunit.Record;Use AwesomeAssertions .Should().Throw()
+
+// Strings
+M:System.String.IsNullOrWhiteSpace(System.String);Use str.HasValue or str.IsNullOrWhiteSpace() from akilin.Utils, the one that avoids `!`. In an EF query, keep string.IsNullOrWhiteSpace and disable RS0030 around the call

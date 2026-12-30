@@ -62,17 +62,17 @@ Entities with invariants or private setters can't use `with` — use a builder:
    - "nothing else is sent" → `VerifyNoOtherCalls()`.
 
 ## Use a TestBase when multiple method test files share mocked dependencies
-When testing **multiple methods** of the same class (i.e. you will have multiple test files for the same SUT) → create a shared `{SUT}TestBase.cs` that holds the mocks and real collaborators as protected fields and exposes the SUT as a property. Each method-specific test class should derive from the TestBase and set up that method’s happy path in its constructor. Individual tests should override only the dependency behavior relevant to the scenario under test.
+When testing **multiple methods** of the same class (i.e. you will have multiple test files for the same SUT) → create a shared `{SUT}TestBase.cs` that holds the mocks and real collaborators as protected properties and exposes the SUT as a property. Each method-specific test class should derive from the TestBase and set up that method’s happy path in its constructor. Individual tests should override only the dependency behavior relevant to the scenario under test.
 
 ## Example
 ```csharp
 // Services/UserServiceTests/UserServiceTestBase.cs — shared by CreateUserTests and ChangeEmailTests
 public abstract class UserServiceTestBase
 {
-    protected readonly Mock<IUserRepository> UserRepoMock = new(); // boundary: stub reads, never verify
-    protected readonly Mock<IUnitOfWork> UowMock = new();          // boundary: never verify
-    protected readonly Mock<IEmailSender> EmailSenderMock = new(); // unmanaged boundary: verify when it's the requirement
-    protected readonly PasswordHasher Hasher = new();              // in-process: real instance
+    protected Mock<IUserRepository> UserRepoMock { get; } = new(); // boundary: stub reads, never verify
+    protected Mock<IUnitOfWork> UowMock { get; } = new();          // boundary: never verify
+    protected Mock<IEmailSender> EmailSenderMock { get; } = new(); // unmanaged boundary: verify when it's the requirement
+    protected PasswordHasher Hasher { get; } = new();              // in-process: real instance
 
     protected UserService Sut => new(UserRepoMock.Object, UowMock.Object, EmailSenderMock.Object, Hasher);
 }
@@ -80,7 +80,7 @@ public abstract class UserServiceTestBase
 // Services/UserServiceTests/CreateUserTests.cs
 public class CreateUserTests : UserServiceTestBase
 {
-    CreateUserDto HappyPathDto => new(Email: "alice@example.com", Password: "Correct-Horse-42");
+    private static CreateUserDto HappyPathDto => new(Email: "alice@example.com", Password: "Correct-Horse-42");
 
     public CreateUserTests()
     {

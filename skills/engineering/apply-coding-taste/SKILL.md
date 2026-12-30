@@ -1,16 +1,16 @@
 ---
 name: apply-coding-taste
-description: "Apply my coding preferences (design practices, then style) to a git range or files, and commit. Only run it when implement or implement-spec calls it, or when the user asks for it by name."
+description: "Apply my coding preferences (approach rules, then style rules) to a git range or files, and commit. Only run it when implement or implement-spec calls it, or when the user asks for it by name."
 ---
 
-Apply the built-in preferences to code that already works, in two passes:
+Apply the built-in preferences to code that already works, in the two **deferred passes**:
 
-1. **Practices**: design preferences. Following one can change behaviour, so this pass needs judgement and passing tests.
-2. **Styles**: style preferences and, in repos with a root `format.sh`, the repo's `.editorconfig`. These never change behaviour.
+1. **Approach pass**: is this the right approach? Following an approach rule can change behaviour, so this pass needs judgement and passing tests.
+2. **Style pass**: is this written our way? It makes only mechanical fixes, which never change what the app does. It also applies the deferred rules of the repo, which `CODING_STANDARDS.md` points to. In repos with a root `format.sh`, it also fixes what that script reports.
 
-Practices run first, because the code they change needs styling too. Each pass runs in its own fresh sub-agent and makes its own commit, so either one can be reverted alone.
+The approach pass runs first, because the style rules also apply to the code it changes. Each pass runs in its own fresh sub-agent and makes its own commits, so either one can be reverted alone.
 
-Don't read `practice-pass.md`, `style-pass.md`, `practices/` or `styles/` yourself; the sub-agents own them. This keeps the preferences out of the agent that writes the code.
+Don't read these files yourself: `approach-pass.md`, `style-pass.md`, `approach/`, `style/` and the files that `CODING_STANDARDS.md` points to. The sub-agents own them. This keeps the preferences out of the agent that writes the code.
 
 ## Process
 
@@ -25,15 +25,27 @@ If the user or calling skill gave no scope, ask for it. Confirm the scope resolv
 
 The working tree must be clean. If it isn't, stop and tell the user.
 
-### 2. Run the passes
+### 2. Check for code
 
-Run each pass in its own fresh general-purpose sub-agent, in the foreground, with this prompt: "Read `<absolute path to this skill>/<pass file>` and follow it. Scope: `<scope>`."
+List the files in the scope. For a git range, use `git diff --name-only <range>`. Skip both passes only if every file in the scope is Markdown, because the rules are about code. Any other file type starts both passes, also one that you don't know. Each pass selects its own rules, and reports `done` with no commits if none match.
 
-1. **Practice pass**: `practice-pass.md`, on the default model.
-2. **Style pass**: `style-pass.md`, with `model: sonnet`.
+### 3. Run the passes
 
-If the outcome of a pass is anything but `done`, stop, relay its report and wait for the user.
+Run each pass in its own fresh general-purpose sub-agent, in the foreground, one after the other:
 
-### 3. Report
+1. **Approach pass**, on the default model, with this prompt: "Read `<absolute path to this skill>/approach-pass.md` and follow it. Scope: `<scope>`." If the user or calling skill gave a spec or ticket, add: "Spec or ticket: `<path or reference>`."
+2. **Style pass**, with `model: sonnet` and this prompt: "Read `<absolute path to this skill>/style-pass.md` and follow it. Scope: `<scope>`." Don't give it the spec or ticket.
 
-Relay both reports, shortened: the commits made, the files touched, and every edit that was skipped or reverted, with its reason.
+If the outcome of a pass is anything but `done`, don't start the next pass. Report as in step 4, then wait for the user. Don't fix what the pass reports, and don't run it again unasked.
+
+### 4. Report
+
+Relay the report of each pass that ran, shortened. Keep:
+
+- the outcome of each pass
+- the commits made and the files touched
+- if you skipped the passes: that the scope has only Markdown
+- every edit that was skipped or reverted, with its reason
+- every conflict between an approach rule and the spec or ticket
+- the applied approach rules, and the line for each rule that the style pass fixed by hand
+- every finding that is left after `format failed`, with its file, line, rule and message

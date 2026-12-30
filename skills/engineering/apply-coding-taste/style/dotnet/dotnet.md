@@ -1,4 +1,4 @@
-# .NET style preferences
+# .NET style
 
 ## Expressions and layout
 
@@ -71,14 +71,14 @@ public Task<List<string>> GetActiveEmails(int orgId)
 // write: each case is one statement
 private Session GetRequiredSession(string key)
 {
-    if (!sessions.TryGetValue(key, out Session? session)) throw new NotFoundException();
+    if (!sessions.TryGetValue(key, out var session)) throw new NotFoundException();
     if (session is null) throw new UnreachableException($"Session for key '{key}' is null");
     return session;
 }
 
 // not: the reader must keep the ternary in mind to read the `?? throw` inside its branch
 private Session GetRequiredSession(string key)
-    => sessions.TryGetValue(key, out Session? session)
+    => sessions.TryGetValue(key, out var session)
         ? session ?? throw new UnreachableException($"Session for key '{key}' is null")
         : throw new NotFoundException();
 ```
@@ -428,7 +428,7 @@ Less common but still clear: `pwdHasher`, `tran` (`IDbContextTransaction`).
 
 ### Lambda parameter names
 
-The method that takes the lambda already says what its parameter is. `AddOpenTelemetry(x => …)` tells the reader that `x` is the OpenTelemetry builder. So keep lambda parameter names short, and never spell out a name that the call already makes clear.
+The method that takes the lambda already says what its parameter is. `WithTracing(x => …)` tells the reader that `x` is the tracing builder. So keep lambda parameter names short, and never spell out a name that the call already makes clear.
 
 Apply these rules in order:
 
@@ -440,11 +440,9 @@ Apply these rules in order:
 
 ```csharp
 // write
-builder.Services.AddOpenTelemetry(x =>
-{
-    x.ConfigureResource(b => b.AddService(serviceName));
-    x.WithTracing(b => b.AddAspNetCoreInstrumentation());
-});
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(x => x.AddService(serviceName))
+    .WithTracing(x => x.AddAspNetCoreInstrumentation());
 svc.AddAuthorization(x =>
 {
     x.FallbackPolicy = x.DefaultPolicy;
@@ -454,11 +452,9 @@ svc.AddDbContext<AppDbContext>((sp, o) => o.UseNpgsql(sp.GetRequiredService<Npgs
 policy.Handle<HttpRequestException>(ex => ex.StatusCode is HttpStatusCode.ServiceUnavailable);
 
 // not
-builder.Services.AddOpenTelemetry(openTelemetryOptions =>
-{
-    openTelemetryOptions.ConfigureResource(resourceBuilder => resourceBuilder.AddService(serviceName));
-    openTelemetryOptions.WithTracing(tracerProviderBuilder => tracerProviderBuilder.AddAspNetCoreInstrumentation());
-});
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resourceBuilder => resourceBuilder.AddService(serviceName))
+    .WithTracing(tracerProviderBuilder => tracerProviderBuilder.AddAspNetCoreInstrumentation());
 svc.AddAuthorization(options =>
 {
     options.FallbackPolicy = options.DefaultPolicy;
@@ -472,9 +468,9 @@ Why: a lambda parameter lives only a few lines, so a repeated long name only add
 
 ## Constructors
 
-### Primary constructors; tuple assignment when you can't use one
+### Constructor parameters: no copies into fields, tuple assignment into members
 
-Use a primary constructor for a type whose constructor only takes its dependencies. Use the parameters directly; don't copy them into fields.
+Use the parameters of a primary constructor directly; don't copy them into fields.
 
 When a primary constructor doesn't fit (it's `private`, there are several constructors, or EF needs a parameterless one), copy parameters into members in one tuple assignment, expression-bodied if nothing else happens. Tuple-assign only plain copies; a computed or validated value gets its own statement.
 
@@ -491,10 +487,9 @@ public Email(string to, string subject, IClock clock)
 }
 
 // not
-public class UserService
+public class UserService(IUserRepo repo)
 {
-    private readonly IUserRepo _repo;
-    public UserService(IUserRepo repo) { _repo = repo; }
+    private readonly IUserRepo _repo = repo;
 }
 
 private Point(int x, int y) { X = x; Y = y; }
@@ -506,6 +501,10 @@ Why: a tuple assignment marks a plain copy at a glance, so any other statement s
 
 ## Misc
 
+### DTOs: `record` types
+
+Prefer `record` types for DTOs.
+
 ### Named arguments for unclear arguments
 
 Name an argument only when the call does not show what the argument means. This is usually a `bool`, `null` or a bare literal, or one argument in a long list of same-typed parameters.
@@ -516,13 +515,13 @@ Do not name an argument when the method name makes its meaning obvious, or when 
 // write
 cfg.AddJsonFile(path, optional: true, reloadOnChange: false);
 await emailSvc.Send(to: user.Email, subject: welcomeSubject, body: welcomeBody);
-Random.Shared.Next(1, 50);
+Math.Clamp(pageSize, 1, 50);
 str.IndexOf("asd");
 new string(' ', 5);
 
 // not
 cfg.AddJsonFile(path, true, false);
-Random.Shared.Next(minValue: 1, maxValue: 50);
+Math.Clamp(value: pageSize, min: 1, max: 50);
 str.IndexOf(value: "asd");
 new string(c: ' ', count: 5);
 ```
@@ -598,14 +597,13 @@ var invoice = await invoiceSvc.CreateInvoice(
     order.Lines,
     billing.Currency,
     clock.UtcNow.AddDays(PaymentTermDays),
-    discounts.For(customer.Id, order.Total),
-    ct);
+    discounts.For(customer.Id, order.Total));
 
 // write: a lambda with braces starts on the line of the call, and a later argument follows the `}`
-app.MapPost("/orders", async (CreateOrderDto dto, OrderService orderSvc, CancellationToken ct) =>
+app.MapPost("/orders", async (CreateOrderDto dto, OrderService orderSvc) =>
 {
-    var order = await orderSvc.Create(dto, ct);
-    return TypedResults.Created($"/orders/{order.Id}", order);
+    var orderDto = await orderSvc.Create(dto);
+    return TypedResults.Created($"/orders/{orderDto.Id}", orderDto);
 });
 await pipeline.ExecuteAsync(async pipelineCt =>
 {
@@ -631,17 +629,17 @@ await retryPolicy.Execute(maxAttempts, x =>
 
 // write: a nested call made the line too long, so it got a local. In a lambda, the local goes inside the lambda
 var cacheKey = CacheKeys.ForTenant(tenant.Id, CacheRegions.RecentOrders);
-var recentOrders = await cache.GetOrCreate(cacheKey, x => orderRepo.LoadRecent(tenant.Id, x.PageSize, x.CancellationToken));
+var recentOrders = await cache.GetOrCreate(cacheKey, x => orderRepo.LoadRecent(tenant.Id, x.PageSize));
 svc.AddScoped(sp =>
 {
-    var paymentClient = sp.GetRequiredService<PaymentClient>();
-    return CircuitBreaker.Create(paymentClient, failureThreshold, breakDuration, x => metrics.RecordBreakerState(x));
+    var paymentClient = sp.GetRequiredService<PaymentGatewayClient>();
+    return CircuitBreaker.Create(paymentClient, failureThreshold, breakDuration, metrics.RecordBreakerState);
 });
 
 // write: the long arguments of the first call got locals, so now everything goes on one line
 var range = DateRange.Between(period.Start.StartOfMonth(), period.End.EndOfMonth());
 var format = ExportFormat.For(tenant.Locale, tenant.Plan);
-await Task.WhenAll(exportSvc.Export(tenant.Id, range, format, ct), notifier.NotifyExportStarted(tenant.Id, ct));
+await Task.WhenAll(exportSvc.Export(tenant.Id, range, format, ct), notifier.NotifyExportStarted(tenant.Id));
 
 // write: the call fits, so the directives go around the statement
 #pragma warning disable CS0618
@@ -691,7 +689,7 @@ var distance = Geo.Distance(
     to.Latitude,
     to.Longitude);   // fits on one line
 var invoice = await invoiceSvc.CreateInvoice(customer.Id, order.Lines, billing.Currency,
-    clock.UtcNow.AddDays(PaymentTermDays), discounts.For(customer.Id, order.Total), ct);   // a break in the middle of the list
+    clock.UtcNow.AddDays(PaymentTermDays), discounts.For(customer.Id, order.Total));   // a break in the middle of the list
 Log.Warning(
     ex,
     "Payment {paymentId} for order {orderId} failed with provider code {providerCode} on attempt {attempt}",
@@ -717,10 +715,10 @@ await emailSvc.Send(
     body: body,
     replyTo: supportEmail);
 app.MapPost("/orders",
-    async (CreateOrderDto dto, OrderService orderSvc, CancellationToken ct) =>
+    async (CreateOrderDto dto, OrderService orderSvc) =>
     {
-        var order = await orderSvc.Create(dto, ct);
-        return TypedResults.Created($"/orders/{order.Id}", order);
+        var orderDto = await orderSvc.Create(dto);
+        return TypedResults.Created($"/orders/{orderDto.Id}", orderDto);
     });
 await storage.Upload(avatarPath, file.Stream, new UploadOptions
 {
@@ -731,15 +729,14 @@ var estimatedShippingCost = Math.Round(
     ShippingRates.Calculate(parcel.WeightKg, parcel.VolumeLiters, origin.CountryCode, destination.CountryCode));   // the inner call needs a local
 var signature = Convert.ToBase64String(
     HMACSHA256.HashData(signingKey, Encoding.UTF8.GetBytes($"{timestamp}.{requestBody}.{webhook.EndpointId}")));   // three calls deep
-svc.AddScoped(sp => CircuitBreaker.Create(sp.GetRequiredService<PaymentClient>(), failureThreshold, breakDuration,
-    x => metrics.RecordBreakerState(x)));   // `GetRequiredService` runs first, but it sits in the middle of the line
+svc.AddScoped(sp => CircuitBreaker.Create(sp.GetRequiredService<PaymentGatewayClient>(), failureThreshold, breakDuration, metrics.RecordBreakerState));   // `GetRequiredService` runs first, but it sits in the middle of the line
 await retryPolicy.Execute(maxAttempts,
     x => paymentClient.PostAsJsonAsync($"/payments/{payment.Id}/capture?attempt={x}", new CaptureDto(payment.Amount, idempotencyKey), ct));
 var dto = new CaptureDto(payment.Amount, idempotencyKey);   // outside the lambda: all the attempts now share one `dto`
 await retryPolicy.Execute(maxAttempts, x => paymentClient.PostAsJsonAsync(captureUrl, dto, ct));
 await Task.WhenAll(
     exportSvc.Export(tenant.Id, DateRange.Between(period.Start.StartOfMonth(), period.End.EndOfMonth()), ExportFormat.For(tenant.Locale, tenant.Plan), ct),
-    notifier.NotifyExportStarted(tenant.Id, ct));
+    notifier.NotifyExportStarted(tenant.Id));
 await legacyStore.Archive(
     file.Id,
 #pragma warning disable CS0618

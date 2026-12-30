@@ -1,4 +1,4 @@
-# ASP.NET practices
+# ASP.NET approach rules
 
 ## Configuration
 
@@ -86,7 +86,7 @@ Bad config must stop the app at startup with a non-zero exit, never show up firs
 - Object store: throw if the bucket doesn't exist. Don't create it.
 - SMTP: connect and authenticate.
 
-Retry connectivity failures a bounded number of times. Fail at once on what retrying can't fix (bad credentials, missing bucket). Log each check so the log shows which one failed. The last step builds each service whose constructor or factory can fail (see the next practice). `Main` logs the exception as fatal and returns `1`.
+Retry connectivity failures a bounded number of times. Fail at once on what retrying can't fix (bad credentials, missing bucket). Log each check so the log shows which one failed. The last step builds each service whose constructor or factory can fail (see the next rule). `Main` logs the exception as fatal and returns `1`.
 
 ```csharp
 // write

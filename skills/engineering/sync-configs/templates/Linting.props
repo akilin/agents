@@ -1,0 +1,34 @@
+<Project>
+	<PropertyGroup>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+		<!-- Needed next to dotnet_analyzer_diagnostic.severity in .editorconfig, which skips rules that are disabled by default (CA1515, CA2227, ...).
+		     No AnalysisLevel=latest: an SDK update could then break the build with new CA rules. -->
+		<AnalysisMode>All</AnalysisMode>
+		<!-- Hides the notice that the build skips IDE0005 without doc files. dotnet format still reports IDE0005, and doc files would add CS1591 and other XML-doc warnings.
+		     Not in .editorconfig: the notice has no source file. Remove once https://github.com/dotnet/roslyn/issues/41640 is fixed. -->
+		<NoWarn>$(NoWarn);EnableGenerateDocumentationFile</NoWarn>
+	</PropertyGroup>
+
+	<PropertyGroup Label="Agents">
+		<!-- No standard marker exists, so this list can go out of date. Some harnesses set nothing, such as Copilot in VS Code: set AI_AGENT=1 in their config.
+		     oxlint.config.ts reads the same variables. -->
+		<IsCodingAgent Condition="'$(AI_AGENT)$(AGENT)$(CLAUDECODE)$(CODEX_THREAD_ID)$(GEMINI_CLI)$(COPILOT_CLI)' != ''">true</IsCodingAgent>
+		<!-- Keeps findings that can wait out of the agent's implementation loop. format.sh turns the rules back on with RunAnalyzersDuringBuild=true.
+		     Not RunAnalyzersDuringBuild=false: it also turns off package analyzers, such as APIKIT, which mostly report mistakes. -->
+		<SkipDeferredRules Condition="'$(IsCodingAgent)' == 'true' And '$(RunAnalyzersDuringBuild)' != 'true'">true</SkipDeferredRules>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(SkipDeferredRules)' == 'true'">
+		<EnableNETAnalyzers>false</EnableNETAnalyzers>
+		<EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+		<!-- These package rules can wait too: each fix is a small edit. -->
+		<NoWarn>$(NoWarn);xUnit1051;SYSLIB1045</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+		<AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+		<AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Deferred.txt" Condition="'$(SkipDeferredRules)' != 'true'" />
+	</ItemGroup>
+</Project>

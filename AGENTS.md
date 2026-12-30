@@ -2,6 +2,18 @@
 
 After adding, renaming or moving anything under `skills/`, `instructions/` or `packs/`, run `bash scripts/check-names.sh`. It must exit 0.
 
+After a change to `skills/engineering/sync-configs/sync-configs.sh`, run `bash scripts/test-sync-configs.sh`. It must exit 0. It needs network access.
+
+After a change to any file in `skills/engineering/sync-configs/templates/` except the `*-test.sh` files, run `bash scripts/test-format.sh`. It must exit 0. It needs the .NET SDK, pnpm and network access.
+
+After a change to `skills/engineering/setup-akilin-skills/test.sh`, or to `oxlint.config.ts` or a `*-test.sh` file in `skills/engineering/sync-configs/templates/`, run `bash scripts/test-test-scripts.sh`. It must exit 0. It needs the .NET SDK, pnpm and network access.
+
+# Placing rules
+
+Before you add or move a coding rule, read [docs/rule-placement.md](docs/rule-placement.md).
+
+Use the terms of `GLOSSARY.md` when you write about rules and passes.
+
 # Keeping the README current
 
 `README.md` is the consumer-facing catalog. Update it in the same change whenever you add, remove, rename or move a skill, instruction or pack. Also update it when you change something it describes: a skill's purpose, an instruction's `applyTo` glob, a pack's contents or assumptions, or the install commands.

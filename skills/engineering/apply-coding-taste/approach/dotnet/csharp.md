@@ -1,4 +1,4 @@
-# C# practices
+# C# approach rules
 
 ## Exceptions
 
@@ -88,6 +88,10 @@ public class Product
     {
         Name = dto.Name.ThrowIfNullOrWhiteSpace(nameof(dto.Name));
     }
+
+#pragma warning disable CS8618 // EF Core materialization only: every other constructor initializes all members
+    private Product() { }
+#pragma warning restore CS8618
 }
 
 public static async Task<User> Create(CreateUserDto dto, IUserRepo repo) { ... }   // on User: needs I/O
@@ -116,7 +120,6 @@ Permission = dto.Permission.ThrowIfNull(nameof(dto.Permission)).ThrowIfInvalidEn
 Ids = dto.Ids.EmptyIfNull().RemoveNulls();
 
 // not
-public record CreateRoleDto([Required, MaxLength(64)] string Name, ...);
 public class CreateRoleValidator : AbstractValidator<CreateRoleDto> { ... }
 ```
 
@@ -153,9 +156,9 @@ public static class AvatarExtensions { ... }  // an entity can't override it
 
 ## Observability
 
-### Logging: the static Serilog `Log`
+### Logging: static `Log` and message templates
 
-Log through the static `Log`, not an injected `ILogger<T>`. Exception: when the logging itself must be tested because it's core to that code, e.g. error-handling middleware.
+Log through the static `Log`, not an injected `ILogger<T>`. Exception: when the logging itself must be tested because it's core to that code, e.g. error-handling middleware. There, disable RS0030 around the call, with a comment that says why the logging is tested.
 
 Use message templates with camelCase property names, never string interpolation.
 

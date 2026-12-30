@@ -81,8 +81,9 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, expect, test } from 'vitest';
+import { errorCodes } from '../api/errorCodes'; // generated from the backend; use a literal code only if the app has no such constants
 import { expectErrorToast, expectFieldError, expectSuccessToast } from '../test/expectations';
-import { server } from '../test/server';
+import { problem, server } from '../test/server'; // `problem` builds an error response as the backend sends it
 import { CreateUserForm } from './CreateUserForm';
 import type { CreateUserRequest, User } from './types';
 
@@ -117,9 +118,7 @@ test.each(['   ', 'alice.example.com'])(
 );
 
 test('when the organization is archived, shows the archived error', async () => {
-  server.use(
-    http.post('/api/users', () => HttpResponse.json({ code: 'organizations.archived' }, { status: 409 })),
-  );
+  server.use(http.post('/api/users', () => problem(409, errorCodes.organizations.archived)));
 
   await submitForm(happyPathInput);
 

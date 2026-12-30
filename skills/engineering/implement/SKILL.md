@@ -15,7 +15,10 @@ Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 When the work is done (`<start>` is the last commit before your work):
 
 1. Run the full test suite. Once it passes, commit.
-2. Call the Skill tool with `apply-coding-taste`, scope `<start>...HEAD`.
-3. Call the Skill tool with `code-review`, fixed point `<start>`, passing the ticket or spec you implemented, if any.
+2. Call the Skill tool with `apply-coding-taste`, scope `<start>...HEAD`. Pass the ticket and/or spec references (file path, GitHub issue #, URL), if any.
+3. Call the Skill tool with `code-review`, fixed point `<start>`, passing the same references.
 4. Fix all issues it raises, and commit.
-5. Call the Skill tool with `apply-coding-taste` again, scope `<last commit before the fixes>...HEAD`.
+5. If step 4 made commits, call the Skill tool with `apply-coding-taste` again, scope `<last commit before the fixes>...HEAD`. Pass the same references.
+6. Run the full test suite one more time. If a test fails, fix the cause and commit. If a part of the suite can't run, say so in your report.
+
+If a pass of `apply-coding-taste` ends with an outcome other than `done`, such as `format failed`, stop too. Don't fix what it reports, and don't run it again. The user decides.
