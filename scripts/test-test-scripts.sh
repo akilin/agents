@@ -89,6 +89,13 @@ test_passing_unit_tests_print_nothing() {
   run_passes_silently unit
 }
 
+test_unit_tests_of_a_new_clone_run_without_a_restore_before() {
+  write_unit_tests "$passing_fact"
+  rm -rf tests/unit-tests/{bin,obj}
+
+  run_passes_silently unit
+}
+
 test_failing_unit_test_prints_only_the_failure() {
   write_unit_tests "$passing_fact" "$failing_fact"
 
@@ -520,6 +527,7 @@ create_repo() {
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>

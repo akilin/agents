@@ -25,7 +25,6 @@ fi
 run_tests() {
 	dotnet test \
 		--project "$project" \
-		--no-restore \
 		"$@" \
 		--no-ansi \
 		--no-progress \
