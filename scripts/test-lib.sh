@@ -1,6 +1,6 @@
 # Shared by the test scripts in this folder. Each one defines run_test and functions named test_*, then calls run_tests.
 
-# not a plain name: until 0.9.0 is released, the latest version has no lint rules
+# the lint rules are only in the prerelease. Remove the range once 0.9.0 is released
 api_kit='@akilin/api-kit@>=0.9.0-rc.1'
 
 deferred_lint_violation="export const role = (level: number) => (level > 1 ? 'admin' : level > 0 ? 'owner' : 'guest');"

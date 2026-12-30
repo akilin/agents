@@ -1,4 +1,4 @@
-import { restrictedImports, restrictedSyntax } from '@akilin/api-kit/oxlint';
+import { restrictedImports, restrictedSyntax, type Phase } from '@akilin/api-kit/oxlint';
 import { defineConfig, type OxlintConfig } from 'oxlint';
 
 const visibleTextProps = [
@@ -128,8 +128,7 @@ const isCodingAgent = Boolean(
 );
 const skipDeferredRules = isCodingAgent && process.env.RunAnalyzersDuringBuild !== 'true';
 
-const isActive = ({ phase }: { phase: 'upfront' | 'deferred' }) =>
-  phase === 'upfront' || !skipDeferredRules;
+const isActive = ({ phase }: { phase: Phase }) => phase === 'upfront' || !skipDeferredRules;
 const apiKitImports = restrictedImports.filter(isActive).map((x) => x.rule);
 const apiKitSyntax = restrictedSyntax.filter(isActive).map((x) => x.rule);
 

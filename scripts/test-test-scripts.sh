@@ -274,6 +274,12 @@ test_lint_rules_of_api_kit_apply_in_their_phase() {
   CLAUDECODE=1 run_passes_silently spa
   run_fails spa
   expect_output 'Build an error response with problem'
+  CLAUDECODE=1 RunAnalyzersDuringBuild=true run_fails spa
+  expect_output 'Build an error response with problem'
+
+  write_page "import { createApi } from '@akilin/api-kit';" 'export const api = createApi;'
+  CLAUDECODE=1 run_fails spa
+  expect_output 'Do not make a second client'
 }
 
 test_html_dump_has_only_what_a_test_can_use_and_only_once() {

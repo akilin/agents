@@ -51,7 +51,8 @@ Run the script with `bash <folder of this skill>/sync-configs.sh`. Its header li
 `oxlint.config.ts` imports the lint rules of `@akilin/api-kit`. Without the package, the import fails and oxlint checks nothing. Delete these lines. They are local edits, so a later update keeps them deleted.
 
 - the import from `@akilin/api-kit/oxlint`
-- `isActive`, `apiKitImports` and `apiKitSyntax`, and the two places that use the last two
+- the constants `isActive`, `apiKitImports` and `apiKitSyntax`
+- `...apiKitImports` and `...apiKitSyntax` in the rules, but not the other entries on the same line
 - the override for `src/api/api.ts`
 
 If the import fails in a repo that uses the package, update the package.
