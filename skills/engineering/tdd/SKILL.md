@@ -5,7 +5,7 @@ description: Test-driven development. Use when the user wants to use TDD, or wan
 
 # Test-Driven Development
 
-TDD is the red → green loop: write a failing test, watch it fail for the expected behavioral reason, then write the minimal code that makes it pass. Refactoring is not part of the loop. Do it after the loop.
+TDD is the red → green loop: write a failing test, watch it fail for the expected behavioral reason, then write the minimal code that makes it pass. Refactoring is out of scope for this skill, both during the loop and after it.
 
 Core principle: if you didn't watch the test fail before writing the implementation, you don't know if it tests the right thing.
 
