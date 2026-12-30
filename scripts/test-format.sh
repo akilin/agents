@@ -37,7 +37,7 @@ XML
 write_spa() {
   cp "$templates"/ox{lint,fmt}.config.ts src/spa/
   (cd src/spa && echo '{ "private": true, "type": "module" }' > package.json &&
-    pnpm add --silent oxlint oxlint-plugin-eslint oxfmt oxc-config-mantine "$api_kit") || exit 1
+    add_packages oxlint oxlint-plugin-eslint oxfmt oxc-config-mantine @akilin/api-kit) || exit 1
   echo node_modules > src/spa/.gitignore
   mkdir src/spa/src
   echo "$1" > src/spa/src/page.ts

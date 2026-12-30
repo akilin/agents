@@ -1,7 +1,10 @@
 # Shared by the test scripts in this folder. Each one defines run_test and functions named test_*, then calls run_tests.
 
-# the lint rules are only in the prerelease. Remove the range once 0.9.0 is released
-api_kit='@akilin/api-kit@>=0.9.0-rc.1'
+# pnpm refuses a version that is less than one day old, and then installs an older api-kit without an error
+add_packages() {
+  printf "minimumReleaseAgeExclude:\n  - '@akilin/api-kit'\n" > pnpm-workspace.yaml
+  pnpm add --silent "$@"
+}
 
 deferred_lint_violation="export const role = (level: number) => (level > 1 ? 'admin' : level > 0 ? 'owner' : 'guest');"
 
