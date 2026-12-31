@@ -39,6 +39,7 @@ When the shape of the interface itself is in question (how deep the module is, w
 
 - **Implementation-coupled**: mocks internal collaborators, tests private methods, or verifies through a side channel (querying the database instead of using the interface). The tell: the test breaks on a refactor that didn't change behavior.
 - **Tautological**: the assertion recomputes the expected value the way the code does (`expect(add(a, b)).toBe(a + b)`), so it can never disagree with the code. Take expected values from an independent source: a known-good literal, a worked example, the spec.
+- **Mock drift**: a boundary mock returns, raises or writes something the real dependency never would, so the test passes against behaviour that doesn't exist. Take the mock's behaviour from an independent source of truth too: a recorded response, the dependency's docs or types, a contract test.
 - **Unproven change**: the name claims that an action changes something, but the test checks only the state after the action. If that state was already there, the test passes without the change. Make Arrange guarantee a different starting state, or assert the starting state before the action. Red does not always expose this: the test can fail only because the button or method does not exist yet.
 - **Horizontal slicing**: writing all tests first, then all implementation. Bulk tests verify _imagined_ behavior and lock in test structure before you understand the implementation. Work in vertical slices instead: one test, one implementation, repeat, each cycle informed by the last.
 
