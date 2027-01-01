@@ -21,8 +21,9 @@ Work on one section per session, unless the user asks for more. The next section
 
 ### Answers
 
-- `ok` for a question: keep the rule as it is.
-- `ok` as the whole reply: keep all rules of the round.
+- `ok` for a question: accept your recommendation, which can be keep, change or remove.
+- `ok` as the whole reply: accept all recommendations of the round.
+- `keep` for a question: keep the rule as it is, even if you recommended something else.
 - No answer for a question: the rule stays open. Ask again in the next round.
 - A question or a doubt from the user is not an answer. Reply to it, and ask again.
 
