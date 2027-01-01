@@ -10,6 +10,7 @@ const visibleTextProps = [
   'aria-label',
   'alt',
   'error',
+  'nothingFoundMessage',
 ];
 
 // Selectors check what a file imports, not its name. An override for test files would replace the whole
@@ -90,7 +91,7 @@ const deferredRules: OxlintConfig['rules'] = {
     {
       noStrings: true,
       ignoreProps: true,
-      allowedStrings: [' ', '·', '•', '/', '|', '—', '–', '-', ':', ',', '(', ')'],
+      allowedStrings: [...' ·•/|—–-:,().…→+*'],
       restrictedAttributes: visibleTextProps,
     },
   ],
