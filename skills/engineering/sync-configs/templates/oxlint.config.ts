@@ -15,6 +15,8 @@ const visibleTextProps = [
 
 // Selectors check what a file imports, not its name. An override for test files would replace the whole
 // no-restricted-syntax list, and a file name pattern would miss the test helpers.
+// A spec can import test and expect from its own fixtures file, and not match. So a selector has no import
+// condition if the names in it occur only in tests.
 const testImport = String.raw`ImportDeclaration[source.value=/^(vitest|@playwright\/test)$/]`;
 const inTests = `Program:has(${testImport})`;
 const inVitestTests = `Program:has(ImportDeclaration[source.value='vitest'])`;
@@ -37,6 +39,11 @@ const upfrontImports = [
     importNames: ['useForm'],
     message:
       'Use useAppForm: it requires a validation rule for each field (noRule if it needs none).',
+  },
+  {
+    name: '@testing-library/react',
+    importNames: ['fireEvent'],
+    message: 'Use userEvent.setup(): fireEvent skips the events a real user causes.',
   },
 ];
 
@@ -64,7 +71,7 @@ const upfrontSyntax = [
     message: 'Do not commit a focused test: the other tests do not run.',
   },
   {
-    selector: `${inTests} :matches(CallExpression[callee.name='test'], CallExpression[callee.callee.object.name='test']) > :function :matches(IfStatement, SwitchStatement, CatchClause) CallExpression[callee.name='expect']`,
+    selector: `:matches(CallExpression[callee.name='test'], CallExpression[callee.callee.object.name='test']) > :function :matches(IfStatement, SwitchStatement, CatchClause) CallExpression[callee.name='expect']`,
     message:
       'Do not put expect in an if, switch or catch: the test passes when that branch does not run. Write one test for each case, or use test.each.',
   },
@@ -73,12 +80,12 @@ const upfrontSyntax = [
     message: 'Do not use snapshots. Assert what the user sees.',
   },
   {
-    selector: `${inTests} :matches(MemberExpression[property.name='waitForTimeout'], NewExpression[callee.name='Promise'] CallExpression[callee.name='setTimeout'])`,
+    selector: `:matches(MemberExpression[property.name='waitForTimeout'], ${inTests} NewExpression[callee.name='Promise'] CallExpression[callee.name='setTimeout'])`,
     message:
       'Do not sleep in a test. Wait for what the user sees with findBy… or a web-first assertion.',
   },
   {
-    selector: `${inE2eTests} CallExpression[callee.property.name=/^route(FromHAR|WebSocket)?$/]`,
+    selector: `:matches(${inE2eTests} CallExpression, CallExpression[callee.object.name=/^(page|context)$/])[callee.property.name=/^route(FromHAR|WebSocket)?$/]`,
     message: 'Do not fake the network in E2E tests. Run against the real backend.',
   },
 ];
@@ -97,14 +104,6 @@ const deferredRules: OxlintConfig['rules'] = {
   ],
 };
 
-const deferredImports = [
-  {
-    name: '@testing-library/react',
-    importNames: ['fireEvent'],
-    message: 'Use userEvent.setup(): fireEvent skips the events a real user causes.',
-  },
-];
-
 const deferredSyntax = [
   {
     selector: [
@@ -119,6 +118,10 @@ const deferredSyntax = [
     selector: String.raw`${inTests} ImportDeclaration[importKind!='type'][source.value=/\/translations\/(translations|en|uk|untranslated)(\.ts)?$/]`,
     message:
       'Write the expected text as a literal. A text from production code compares the app with itself.',
+  },
+  {
+    selector: `ImportDeclaration[source.value='vitest'] > ImportSpecifier[imported.name='it']`,
+    message: 'Use test, not it.',
   },
 ];
 
@@ -142,7 +145,7 @@ export default defineConfig({
     'no-restricted-imports': [
       'error',
       {
-        paths: [...upfrontImports, ...(skipDeferredRules ? [] : deferredImports), ...apiKitImports],
+        paths: [...upfrontImports, ...apiKitImports],
       },
     ],
     'eslint-js/no-restricted-syntax': [

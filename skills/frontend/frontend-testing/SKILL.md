@@ -75,7 +75,7 @@ A feature's tests cover the logic that lives in the feature. Behavior that app-w
 
 ### Test naming
 
-**`'<scenario>, <expected result>'`**, with `test`, not `it`.
+**`'<scenario>, <expected result>'`**
 
 - **Scenario**: starts with `when…` (state/condition) or `with…` (input). E.g. `when the server returns 409`, `with valid input`.
 - **Expected result**: observable behavior, using verbs like `shows…`, `hides…`, `disables…`, `navigates to…`, `returns…`, `throws…`.

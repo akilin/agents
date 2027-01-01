@@ -135,15 +135,16 @@ The entries of `no-restricted-syntax` and `no-restricted-imports` have no name o
 - [x] "text from translations.ts" (deferred): reports literal text that the rule above misses: in an expression, a ternary, a `||` or `??` fallback, and in the `title` and `message` of `notifications`.
 - [x] Override: `react/jsx-no-literals` is off in `**/*.test.tsx`.
 
-## Section 2: own rules for tests (7)
+## Section 2: own rules for tests (8)
 
-- [ ] "no focused test" (upfront): reports `test.only`, `it.only`, `describe.only` and `test.describe.only`.
-- [ ] "no conditional expect" (upfront): reports an `expect` inside an `if`, `switch` or `catch` of a test.
-- [ ] "no snapshots" (upfront): reports `toMatchSnapshot` and the similar matchers in Vitest tests.
-- [ ] "no sleep" (upfront): reports `waitForTimeout`, and `setTimeout` in a `new Promise`, in tests.
-- [ ] "no fake network in E2E tests" (upfront): reports `route`, `routeFromHAR` and `routeWebSocket` in Playwright tests.
-- [ ] "userEvent, not fireEvent" (deferred): reports the import of `fireEvent` from `@testing-library/react`.
-- [ ] "expected text as a literal" (deferred): reports the import of the translation files in a test.
+- [x] "no focused test" (upfront): reports `test.only`, `it.only`, `describe.only` and `test.describe.only`.
+- [x] "no conditional expect" (upfront): reports an `expect` inside an `if`, `switch` or `catch` of a test. **Change.** Remove the import condition, so that it also checks a spec that imports `test` from its own fixtures file.
+- [x] "no snapshots" (upfront): reports `toMatchSnapshot` and the similar matchers in Vitest tests.
+- [x] "no sleep" (upfront): reports `waitForTimeout`, and `setTimeout` in a `new Promise`, in tests. **Change.** Report `waitForTimeout` in every file. Keep the import condition for `setTimeout`.
+- [x] "no fake network in E2E tests" (upfront): reports `route`, `routeFromHAR` and `routeWebSocket` in Playwright tests. **Change.** Also report these methods on `page` and `context` in every file.
+- [x] "userEvent, not fireEvent" (upfront): reports the import of `fireEvent` from `@testing-library/react`. **Change.** Move it from deferred to upfront.
+- [x] "expected text as a literal" (deferred): reports the import of the translation files in a test.
+- [x] "test, not it" (deferred): reports the import of `it` from `vitest`. **New rule**, added in this section.
 
 ## Section 3: rules from `@akilin/api-kit` (7)
 
