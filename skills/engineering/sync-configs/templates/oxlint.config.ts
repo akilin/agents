@@ -30,6 +30,11 @@ const withoutLanguage = `:matches([arguments.length=0], [arguments.0.type='Ident
 // Upfront rules. The default rules of oxlint are upfront too, except those in deferredDefaultsOff.
 const upfrontRules: OxlintConfig['rules'] = {
   'no-alert': 'error',
+  // isOpen && onClose() works, so it is deferred. A statement without a call, such as reset;, is a bug.
+  'no-unused-expressions': ['error', { allowShortCircuit: true, allowTernary: true }],
+  // <>…</> in a list cannot have a key. Without the second option, the first one turns on a check that reports
+  // the valid <Table.Tr {...props} key={id}>.
+  'react/jsx-key': ['error', { checkFragmentShorthand: true, checkKeyMustBeforeSpread: false }],
   'react/rules-of-hooks': 'error',
   'typescript/no-floating-promises': [
     'error',
@@ -52,6 +57,10 @@ const upfrontRules: OxlintConfig['rules'] = {
   // [...text] is the usual way to split a text into characters. The option covers only the type string:
   // the rule still reports the spread of a literal, such as [...'abc'].
   'typescript/no-misused-spread': ['error', { allow: ['string'] }],
+  // The check of void returns reports onClick={async () => …}.
+  'typescript/no-misused-promises': ['error', { checksVoidReturn: false }],
+  // Reports only a return in a try, where the catch does not run without await.
+  'typescript/return-await': ['error', 'error-handling-correctness-only'],
 };
 
 const upfrontImports = [
@@ -114,6 +123,7 @@ const upfrontSyntax = [
 // Deferred rules: a coding agent gets them only from format.sh.
 const deferredRules: OxlintConfig['rules'] = {
   'no-nested-ternary': 'error',
+  'no-unused-expressions': 'error',
   'no-unused-vars': [
     'error',
     {

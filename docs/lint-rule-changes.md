@@ -44,14 +44,14 @@ How we work:
 
 ## Change options, stay upfront
 
-- [ ] **10. `no-unused-expressions`.** Upfront: `['error', { allowShortCircuit: true, allowTernary: true }]`. Deferred: `'error'`, which also reports `isOpen && onClose()`. A forgotten call, such as `reset;`, stays upfront.
+- [x] **10. `no-unused-expressions`.** Upfront: `['error', { allowShortCircuit: true, allowTernary: true }]`. Deferred: `'error'`, which also reports `isOpen && onClose()`. A forgotten call, such as `reset;`, stays upfront.
 - [ ] **11. `no-empty-pattern`.** `['error', { allowObjectPatternsAsParameters: true }]`. Playwright requires `async ({}, use) => …` for a fixture that uses no other fixture.
-- [ ] **12. `react/jsx-key`.** `['error', { checkFragmentShorthand: true, checkKeyMustBeforeSpread: false }]`. It then also reports `<>…</>` in a `map`, which cannot have a key. The second option is necessary, because the first one alone also reports the valid `<Table.Tr {...x} key={x.id} />`.
+- [x] **12. `react/jsx-key`.** `['error', { checkFragmentShorthand: true, checkKeyMustBeforeSpread: false }]`. It then also reports `<>…</>` in a `map`, which cannot have a key. The second option is necessary, because the first one alone also reports the valid `<Table.Tr {...x} key={x.id} />`.
 
 ## Add upfront
 
-- [ ] **13. `typescript/return-await`.** `['error', 'error-handling-correctness-only']`. In `try { return save(); } catch {…}`, the `catch` does not run if the promise rejects.
-- [ ] **14. `typescript/no-misused-promises`.** `['error', { checksVoidReturn: false }]`. `filter(async …)` keeps every item. Without the option, the rule also reports `onClick={async () => …}`.
+- [x] **13. `typescript/return-await`.** `['error', 'error-handling-correctness-only']`. In `try { return save(); } catch {…}`, the `catch` does not run if the promise rejects.
+- [x] **14. `typescript/no-misused-promises`.** `['error', { checksVoidReturn: false }]`. `filter(async …)` keeps every item. Without the option, the rule also reports `onClick={async () => …}`.
 - [ ] **15. `typescript/switch-exhaustiveness-check`.** `['error', { considerDefaultExhaustiveForUnions: true }]`. It reports a `switch` that misses a union member. A deliberately partial `switch` then needs a `default`. The two agents that looked at it disagreed on its value.
 - [ ] **16. `react/no-unstable-nested-components`.** `['error', { allowAsProps: true }]`. A component that is defined inside another component loses its state on each render. `react/static-components` misses this inside a `map`.
 - [ ] **17. `vitest` plugin, in an override for `**/*.test.{ts,tsx}`.** It reports a test without an `expect`.

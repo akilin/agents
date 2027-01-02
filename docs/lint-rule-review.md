@@ -193,7 +193,7 @@ The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akili
 
 ## Section 5: other React rules (18, oxlint defaults)
 
-- [ ] `react/jsx-key`: a list element without a `key`. **Open:** item 12 of lint-rule-changes.md.
+- [x] `react/jsx-key`: a list element without a `key`. **Decided:** item 12 of lint-rule-changes.md.
 - [x] `react/no-children-prop`: children passed as the `children` prop. **Decided:** item 7 of lint-rule-changes.md.
 - [x] `react/no-danger-with-children`: `dangerouslySetInnerHTML` together with children.
 - [x] `react/void-dom-elements-no-children`: children in an element such as `<br>` or `<img>`.
@@ -215,7 +215,7 @@ The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akili
 ## Section 6: dead or useless code (15, oxlint defaults)
 
 - [x] `no-unused-vars`: an unused variable, import or parameter. Show how the default options treat parameters, `catch` variables and names that start with `_`. Mantine uses its own options. **Decided:** item 9 of lint-rule-changes.md.
-- [ ] `no-unused-expressions`: an expression without an effect, such as `a && b();`. Mantine turns it off. **Open:** item 10 of lint-rule-changes.md.
+- [x] `no-unused-expressions`: an expression without an effect, such as `a && b();`. Mantine turns it off. **Decided:** item 10 of lint-rule-changes.md.
 - [x] `no-unused-private-class-members`: an unused `#member`. **Decided:** item 7 of lint-rule-changes.md.
 - [x] `no-unused-labels`: an unused label. **Decided:** item 7 of lint-rule-changes.md.
 - [x] `no-unassigned-vars`: a `let` that is read but never assigned.
