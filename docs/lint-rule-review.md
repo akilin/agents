@@ -227,7 +227,7 @@ The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akili
 - [x] `no-useless-rename`: `import { a as a }` or `const { a: a } = b`. **Decided:** item 7 of lint-rule-changes.md.
 - [x] `no-useless-backreference`: a regex backreference that always matches the empty string.
 - [x] `no-extra-boolean-cast`: `if (!!value)`. **Decided:** item 7 of lint-rule-changes.md.
-- [ ] `no-empty-pattern`: `const {} = value`. **Open:** item 11 of lint-rule-changes.md.
+- [x] `no-empty-pattern`: `const {} = value`. **Decided:** item 11 of lint-rule-changes.md.
 - [x] `no-empty-static-block`: `static {}` in a class. **Decided:** item 7 of lint-rule-changes.md.
 
 ## Section 7: probable bugs (14, oxlint defaults)
@@ -317,7 +317,7 @@ The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akili
 The 15 rules need the package `oxlint-tsgolint` and `options: { typeAware: true }` in `oxlint.config.ts`. `tsc` reports none of them.
 
 - [x] Choice: turn the type-aware rules on? **Yes.** If no, check all 15 boxes below with "**Not active.**". If yes, install the package in the sandbox and continue with the rules. Also add the package to the install step in `skills/engineering/sync-configs/SKILL.md`, and to `add_packages` in `scripts/test-format.sh` and `scripts/test-test-scripts.sh`.
-- [ ] Choice: `plugins: ['react', 'typescript', 'oxc']`. This list replaces the default list, so the `unicorn` plugin is off. The `jsx-a11y` and `vitest` plugins are off too. Show what each one would add in the category `correctness`. **Open:** items 17 and 18 of lint-rule-changes.md.
+- [ ] Choice: `plugins: ['react', 'typescript', 'oxc']`. This list replaces the default list, so the `unicorn` plugin is off. The `jsx-a11y` and `vitest` plugins are off too. Show what each one would add in the category `correctness`. **Decided:** items 17 and 18 of lint-rule-changes.md. **Open:** item 27 of lint-rule-changes.md.
 - [x] Choice: only the category `correctness` is on. The other categories, such as `suspicious`, are off.
 - [x] `typescript/no-floating-promises`: a promise without `await`, `.catch` or `void`. **Change.** Allow `navigate(…)` of React Router and TanStack Router, and `submit(…)` of React Router, without `await`.
 - [x] `typescript/await-thenable`: `await` of a value that is not a promise.

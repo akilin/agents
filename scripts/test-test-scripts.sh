@@ -47,7 +47,7 @@ start_app() {
   export BASE_URL
 }
 
-passing_component_test="import { test } from 'vitest'; test('logs in (twice) + stays', () => console.log('a log of a passing test'));"
+passing_component_test="import { expect, test } from 'vitest'; test('logs in (twice) + stays', () => { console.log('a log of a passing test'); expect('signed in').toBe('signed in'); });"
 failing_component_test="import { expect, test } from 'vitest'; test('logs out', () => expect('signed in').toBe('signed out'));"
 
 lint_violation="window.alert('saved');"

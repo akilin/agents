@@ -45,23 +45,26 @@ How we work:
 ## Change options, stay upfront
 
 - [x] **10. `no-unused-expressions`.** Upfront: `['error', { allowShortCircuit: true, allowTernary: true }]`. Deferred: `'error'`, which also reports `isOpen && onClose()`. A forgotten call, such as `reset;`, stays upfront.
-- [ ] **11. `no-empty-pattern`.** `['error', { allowObjectPatternsAsParameters: true }]`. Playwright requires `async ({}, use) => …` for a fixture that uses no other fixture. **Approved, not applied yet. Changed.** Only in `e2e/**`: add the option to the existing override that turns off `react/rules-of-hooks`. In app code, the rule keeps its default.
+- [x] **11. `no-empty-pattern`.** `['error', { allowObjectPatternsAsParameters: true }]`. Playwright requires `async ({}, use) => …` for a fixture that uses no other fixture. **Changed.** Only in `e2e/**`: add the option to the existing override that turns off `react/rules-of-hooks`. In app code, the rule keeps its default.
 - [x] **12. `react/jsx-key`.** `['error', { checkFragmentShorthand: true, checkKeyMustBeforeSpread: false }]`. It then also reports `<>…</>` in a `map`, which cannot have a key. The second option is necessary, because the first one alone also reports the valid `<Table.Tr {...x} key={x.id} />`.
 
 ## Add upfront
 
 - [x] **13. `typescript/return-await`.** `['error', 'error-handling-correctness-only']`. In `try { return save(); } catch {…}`, the `catch` does not run if the promise rejects.
 - [x] **14. `typescript/no-misused-promises`.** `['error', { checksVoidReturn: false }]`. `filter(async …)` keeps every item. Without the option, the rule also reports `onClick={async () => …}`.
-- [ ] **15. `typescript/switch-exhaustiveness-check`.** `['error', { considerDefaultExhaustiveForUnions: true }]`. It reports a `switch` that misses a union member. A deliberately partial `switch` then needs a `default`. The two agents that looked at it disagreed on its value. **Approved, not applied yet.**
-- [ ] **16. `react/no-unstable-nested-components`.** `['error', { allowAsProps: true }]`. A component that is defined inside another component loses its state on each render. `react/static-components` misses this inside a `map`. **Approved, not applied yet.**
-- [ ] **17. `vitest` plugin, in an override for `**/*.test.{ts,tsx}`.** It reports a test without an `expect`. **Approved, not applied yet.**
+- [x] **15. `typescript/switch-exhaustiveness-check`.** `['error', { considerDefaultExhaustiveForUnions: true }]`. It reports a `switch` that misses a union member. A deliberately partial `switch` then needs a `default`. The two agents that looked at it disagreed on its value.
+- [x] **16. `react/no-unstable-nested-components`.** `['error', { allowAsProps: true }]`. A component that is defined inside another component loses its state on each render. `react/static-components` misses this inside a `map`.
+- [x] **17. `vitest` plugin, in an override for `**/*.test.{ts,tsx}`.** It reports a test without an `expect`.
   - `'vitest/expect-expect': ['error', { assertFunctionNames: ['expect*'] }]`, which accepts helpers such as `expectErrorToast`
   - Off, because they repeat our own rules: `vitest/no-conditional-expect`, `vitest/no-focused-tests`
   - Off, because they conflict with our conventions or are noise: `vitest/no-standalone-expect`, `vitest/no-disabled-tests`, `vitest/require-mock-type-parameters`, `vitest/warn-todo`
-  - Three tests in `scripts/test-test-scripts.sh` fail until their sample tests have an `expect`.
+  - The other default rules of the plugin are on, such as `vitest/valid-expect`. Item 27 is about two of them.
 - [x] **18. `unicorn` plugin, in `plugins`.** It finds bugs such as a `removeEventListener` with a new function, which removes nothing. **Rejected.** Only one of its rules is useful here, and that one is rare in React code. Our own rules already cover part of the rest.
   - Off: `unicorn/no-new-array` (reports `new Array(3).fill(0)`), `unicorn/no-useless-spread` (reports `for (const x of [...set])`, where the copy can be deliberate)
   - Deferred: `unicorn/no-useless-fallback-in-spread`, `unicorn/no-useless-length-check`, `unicorn/prefer-set-size`, `unicorn/prefer-string-starts-ends-with`
+- [ ] **27. Two more default rules of the `vitest` plugin.** Found when item 17 was applied. They are on now.
+  - `vitest/valid-title` reports correct tests: `describe(Page, …)`, `describe(Page.name, …)` and `test(name, …)` in a loop. Proposal: off.
+  - `vitest/require-to-throw-message` reports `toThrow()` without a message. Such a test also passes for a wrong error. Proposal: keep.
 
 ## Add deferred
 

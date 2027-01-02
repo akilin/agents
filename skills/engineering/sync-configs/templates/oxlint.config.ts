@@ -35,6 +35,8 @@ const upfrontRules: OxlintConfig['rules'] = {
   // <>…</> in a list cannot have a key. Without the second option, the first one turns on a check that reports
   // the valid <Table.Tr {...props} key={id}>.
   'react/jsx-key': ['error', { checkFragmentShorthand: true, checkKeyMustBeforeSpread: false }],
+  // A component that is defined inside another one loses its state on each render. A render prop does not.
+  'react/no-unstable-nested-components': ['error', { allowAsProps: true }],
   'react/rules-of-hooks': 'error',
   'typescript/no-floating-promises': [
     'error',
@@ -61,6 +63,8 @@ const upfrontRules: OxlintConfig['rules'] = {
   'typescript/no-misused-promises': ['error', { checksVoidReturn: false }],
   // Reports only a return in a try, where the catch does not run without await.
   'typescript/return-await': ['error', 'error-handling-correctness-only'],
+  // A switch that leaves out a case on purpose needs a default.
+  'typescript/switch-exhaustiveness-check': ['error', { considerDefaultExhaustiveForUnions: true }],
 };
 
 const upfrontImports = [
@@ -158,6 +162,20 @@ const defaultsOff: OxlintConfig['rules'] = {
   'react/no-did-update-set-state': 'off',
 };
 
+// The vitest plugin turns on its default rules, such as valid-expect. These are the changes to them.
+const vitestRules: OxlintConfig['rules'] = {
+  // Also accepts a helper of the app, such as expectErrorToast.
+  'vitest/expect-expect': ['error', { assertFunctionNames: ['expect*'] }],
+  // Selectors above already report these two.
+  'vitest/no-conditional-expect': 'off',
+  'vitest/no-focused-tests': 'off',
+  // These four report valid tests, or are noise.
+  'vitest/no-disabled-tests': 'off',
+  'vitest/no-standalone-expect': 'off',
+  'vitest/require-mock-type-parameters': 'off',
+  'vitest/warn-todo': 'off',
+};
+
 // Default rules of oxlint that are deferred. oxlint turns them on, so a coding agent needs an entry that turns them off.
 const deferredDefaultsOff: OxlintConfig['rules'] = {
   'no-empty-static-block': 'off',
@@ -244,8 +262,16 @@ export default defineConfig({
     { files: ['**/*.test.tsx'], rules: { 'react/jsx-no-literals': 'off' } },
     // expect(object.method) passes a method without its this, but does not call it.
     { files: ['**/*.test.{ts,tsx}'], rules: { 'typescript/unbound-method': 'off' } },
-    // The rule takes the use function of a Playwright fixture for a React hook.
-    { files: ['e2e/**'], rules: { 'react/rules-of-hooks': 'off' } },
+    { files: ['**/*.test.{ts,tsx}'], plugins: ['vitest'], rules: vitestRules },
+    {
+      files: ['e2e/**'],
+      rules: {
+        // Playwright requires async ({}, use) => … for a fixture that uses no other fixture.
+        'no-empty-pattern': ['error', { allowObjectPatternsAsParameters: true }],
+        // The rule takes the use function of a Playwright fixture for a React hook.
+        'react/rules-of-hooks': 'off',
+      },
+    },
     { files: ['src/api/api.ts'], rules: { 'no-restricted-imports': 'off' } },
   ],
 });
