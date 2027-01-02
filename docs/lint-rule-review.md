@@ -317,7 +317,7 @@ The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akili
 The 15 rules need the package `oxlint-tsgolint` and `options: { typeAware: true }` in `oxlint.config.ts`. `tsc` reports none of them.
 
 - [x] Choice: turn the type-aware rules on? **Yes.** If no, check all 15 boxes below with "**Not active.**". If yes, install the package in the sandbox and continue with the rules. Also add the package to the install step in `skills/engineering/sync-configs/SKILL.md`, and to `add_packages` in `scripts/test-format.sh` and `scripts/test-test-scripts.sh`.
-- [ ] Choice: `plugins: ['react', 'typescript', 'oxc']`. This list replaces the default list, so the `unicorn` plugin is off. The `jsx-a11y` and `vitest` plugins are off too. Show what each one would add in the category `correctness`. **Decided:** items 17 and 18 of lint-rule-changes.md. **Open:** item 27 of lint-rule-changes.md.
+- [x] Choice: `plugins: ['react', 'typescript', 'oxc']`. This list replaces the default list, so the `unicorn` plugin is off. The `jsx-a11y` and `vitest` plugins are off too. Show what each one would add in the category `correctness`. **Decided:** items 17, 18 and 27 of lint-rule-changes.md.
 - [x] Choice: only the category `correctness` is on. The other categories, such as `suspicious`, are off.
 - [x] `typescript/no-floating-promises`: a promise without `await`, `.catch` or `void`. **Change.** Allow `navigate(…)` of React Router and TanStack Router, and `submit(…)` of React Router, without `await`.
 - [x] `typescript/await-thenable`: `await` of a value that is not a promise.

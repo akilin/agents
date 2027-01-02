@@ -126,6 +126,9 @@ const upfrontSyntax = [
 
 // Deferred rules: a coding agent gets them only from format.sh.
 const deferredRules: OxlintConfig['rules'] = {
+  // Requires braces when the body is on its own line, and in every branch if one branch has them.
+  curly: ['error', 'multi-line', 'consistent'],
+  'no-console': ['error', { allow: ['warn', 'error'] }],
   'no-nested-ternary': 'error',
   'no-unused-expressions': 'error',
   'no-unused-vars': [
@@ -147,6 +150,7 @@ const deferredRules: OxlintConfig['rules'] = {
       restrictedAttributes: visibleTextProps,
     },
   ],
+  'typescript/no-deprecated': 'error',
 };
 
 // Default rules of oxlint that are off for everyone.
@@ -169,10 +173,11 @@ const vitestRules: OxlintConfig['rules'] = {
   // Selectors above already report these two.
   'vitest/no-conditional-expect': 'off',
   'vitest/no-focused-tests': 'off',
-  // These four report valid tests, or are noise.
+  // These five report valid tests, or are noise.
   'vitest/no-disabled-tests': 'off',
   'vitest/no-standalone-expect': 'off',
   'vitest/require-mock-type-parameters': 'off',
+  'vitest/valid-title': 'off',
   'vitest/warn-todo': 'off',
 };
 
@@ -205,6 +210,10 @@ const deferredDefaultsOff: OxlintConfig['rules'] = {
 };
 
 const deferredSyntax = [
+  {
+    selector: `JSXElement:not(:has(JSXOpeningElement[name.name='VisuallyHidden'])) > JSXOpeningElement[name.name=/^(ActionIcon|CloseButton|Burger)$/]:not(:has(> JSXAttribute[name.name=/^(aria-label|aria-labelledby|title)$/])):not(:has(> JSXSpreadAttribute))`,
+    message: 'Add an aria-label: a screen reader cannot tell the user what an icon button does.',
+  },
   {
     selector: [
       `${visibleText} > ${literalWithLetters}:not(.key)`,

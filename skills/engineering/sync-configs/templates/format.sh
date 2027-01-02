@@ -33,6 +33,10 @@ if [[ $has_dotnet == true ]]; then
 fi
 
 if [[ -n $spa_folder ]]; then
+	# oxfmt runs before and after the lint. An if that oxfmt wraps needs braces, and only the lint adds them.
+	# The fixes of the lint are not formatted. The second run reports every failure of the first one, so the first one prints nothing.
+	pnpm --dir "$spa_folder" exec oxfmt > /dev/null 2>&1 || true
+
 	# oxlint.config.ts reads the same switch as the .NET build: without it, oxlint skips the deferred rules for agents
 	RunAnalyzersDuringBuild=true pnpm --dir "$spa_folder" exec oxlint --fix --deny-warnings --format=agent || failed=1
 	pnpm --dir "$spa_folder" exec oxfmt || failed=1

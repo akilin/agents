@@ -62,22 +62,22 @@ How we work:
 - [x] **18. `unicorn` plugin, in `plugins`.** It finds bugs such as a `removeEventListener` with a new function, which removes nothing. **Rejected.** Only one of its rules is useful here, and that one is rare in React code. Our own rules already cover part of the rest.
   - Off: `unicorn/no-new-array` (reports `new Array(3).fill(0)`), `unicorn/no-useless-spread` (reports `for (const x of [...set])`, where the copy can be deliberate)
   - Deferred: `unicorn/no-useless-fallback-in-spread`, `unicorn/no-useless-length-check`, `unicorn/prefer-set-size`, `unicorn/prefer-string-starts-ends-with`
-- [ ] **27. Two more default rules of the `vitest` plugin.** Found when item 17 was applied. They are on now.
-  - `vitest/valid-title` reports correct tests: `describe(Page, …)`, `describe(Page.name, …)` and `test(name, …)` in a loop. Proposal: off.
-  - `vitest/require-to-throw-message` reports `toThrow()` without a message. Such a test also passes for a wrong error. Proposal: keep.
+- [x] **27. Two more default rules of the `vitest` plugin.** Found when item 17 was applied. They are on now.
+  - `vitest/valid-title` reports correct tests: `describe(Page, …)`, `describe(Page.name, …)` and `test(name, …)` in a loop. **Decided:** off.
+  - `vitest/require-to-throw-message` reports `toThrow()` without a message. Such a test also passes for a wrong error. **Decided:** keep.
 
 ## Add deferred
 
-- [ ] **19. `typescript/no-deprecated`.** `'error'`. It reports old APIs, such as `z.string().email()`.
-- [ ] **20. `no-console`.** `['error', { allow: ['warn', 'error'] }]`. It matches the deferred ban of `System.Console` in .NET. One sample test in `scripts/test-test-scripts.sh` uses `console.log`.
+- [x] **19. `typescript/no-deprecated`.** `'error'`. It reports old APIs, such as `z.string().email()`.
+- [x] **20. `no-console`.** `['error', { allow: ['warn', 'error'] }]`. It matches the deferred ban of `System.Console` in .NET. One sample test in `scripts/test-test-scripts.sh` uses `console.log`.
 - [x] **21. `unicorn/no-array-sort` and `unicorn/no-array-reverse`.** `'error'`. `.sort()` on query data changes the cache. They also report the safe `[...a].sort()`, where the fix is `toSorted()`. They need item 18. **Rejected.** The user sees no need. A narrow selector of our own was also rejected.
-- [ ] **22. Icon buttons without a name.** A new entry in `deferredSyntax`. It accepts `aria-label`, `aria-labelledby`, `title`, a spread and a `VisuallyHidden` child.
+- [x] **22. Icon buttons without a name.** A new entry in `deferredSyntax`. It accepts `aria-label`, `aria-labelledby`, `title`, a spread and a `VisuallyHidden` child. It also reports `<ActionIcon>{count}</ActionIcon>`, which has a name. The user accepted this false positive.
 
   ```text
   JSXElement:not(:has(JSXOpeningElement[name.name='VisuallyHidden'])) > JSXOpeningElement[name.name=/^(ActionIcon|CloseButton|Burger)$/]:not(:has(> JSXAttribute[name.name=/^(aria-label|aria-labelledby|title)$/])):not(:has(> JSXSpreadAttribute))
   ```
 
-- [ ] **23. `curly`.** `['error', 'multi-line', 'consistent']`. It requires braces when an `if` wraps, as in `control-flow.md`. The prose stays, because the rule does not cover an `if`/`else` chain without braces. `format.sh` must then run oxfmt, `oxlint --fix`, and oxfmt again. With the current order, oxfmt can wrap an `if` after the lint, so `format.sh` passes and CI fails.
+- [x] **23. `curly`.** `['error', 'multi-line', 'consistent']`. It requires braces when an `if` wraps, as in `control-flow.md`. The prose stays, because the rule does not cover an `if`/`else` chain without braces. `format.sh` must then run oxfmt, `oxlint --fix`, and oxfmt again. With the current order, oxfmt can wrap an `if` after the lint, so `format.sh` passes and CI fails.
 
 ## Formatter
 

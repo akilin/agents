@@ -151,6 +151,16 @@ test_lint_fixes_are_formatted() {
   [[ $(cat src/spa/src/page.ts) == "export const role = 'the owner of the workspace and of all its projects' as const;" ]] || fail "page.ts is: $(cat src/spa/src/page.ts)"
 }
 
+test_if_that_the_formatter_wraps_gets_braces() {
+  use_real_pnpm
+  # one line, but too long for the formatter
+  write_spa 'export function status(archivedAt?: Date, deletedAt?: Date) { if (archivedAt !== undefined && deletedAt === undefined && archivedAt < new Date()) return "archived"; return "active"; }'
+
+  format_ok
+
+  grep -q 'archivedAt < new Date()) {$' src/spa/src/page.ts || fail "page.ts is: $(cat src/spa/src/page.ts)"
+}
+
 run_test() (
   work=$(mktemp -d)
   trap 'rm -rf "$work"' EXIT
