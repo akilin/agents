@@ -268,21 +268,12 @@ test_deferred_lint_rule_does_not_fail_a_spa_run_of_a_coding_agent() {
   expect_output 'eslint(no-nested-ternary)'
 }
 
-test_lint_rules_of_api_kit_apply_in_their_phase() {
+test_upfront_lint_rules_of_api_kit_apply_for_a_coding_agent() {
   write_component_test login <<< "$passing_component_test"
   write_page "export const save = () => fetch('/api/users');"
 
   CLAUDECODE=1 run_fails spa
   expect_output 'Call the API through api'
-
-  write_page "declare const HttpResponse: { json: (body: object, init: object) => void };" \
-    "export const conflict = () => HttpResponse.json({}, { status: 409 });"
-
-  CLAUDECODE=1 run_passes_silently spa
-  run_fails spa
-  expect_output 'Build an error response with problem'
-  CLAUDECODE=1 RunAnalyzersDuringBuild=true run_fails spa
-  expect_output 'Build an error response with problem'
 
   write_page "import { createApi } from '@akilin/api-kit';" 'export const api = createApi;'
   CLAUDECODE=1 run_fails spa

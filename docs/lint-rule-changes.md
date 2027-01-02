@@ -89,14 +89,11 @@ How we work:
 
 ## `@akilin/api-kit`
 
-- [ ] **26. Changes in the repo `akilin/api-kit`**, file `src/ts/api-kit/src/oxlint.ts`. The user chose a branch in that repo. This repo gets the changes after a new version of the package is published. Then `test_lint_rules_of_api_kit_apply_in_their_phase` must change, because "problem(…) in tests" is upfront, and no rule of the kit is deferred.
+- [x] **26. Changes in the repo `akilin/api-kit`**, file `src/ts/api-kit/src/oxlint.ts`. The changes are on `main` of that repo (merge `920e231`). This repo gets the changes after a new version of the package is published. No rule of the kit is deferred after that, so the test in `scripts/test-test-scripts.sh` checks only the upfront rules.
   - [x] "problem(…) in tests": moved to upfront. Also reports `new HttpResponse(JSON.stringify(…))`. **Changed.** It reports `Response.json(…)` and `new Response(JSON.stringify(…))` only in a file that imports `msw`, because a server route also uses them.
   - [x] "await .result()": follows only the callee chain.
   - [x] "form.showFieldError": also reports `form.setErrors`, but not a plain `setErrors(…)`.
-  - [ ] "call the API through api". **Open:** the check before the work changed the proposal.
-    - Do not add `self.fetch`. Only a service worker uses it, and correctly.
-    - Add `global.fetch`. For an assignment, such as `global.fetch = vi.fn()`, give the MSW message. Today `globalThis.fetch = vi.fn()` gets the message about `api`, which is wrong advice.
-    - In a file that imports `@playwright/test`, the message names the `request` fixture, and `page.request` for the session of the page.
+  - [x] "call the API through api": also reports `global.fetch`. **Changed.** It does not report `self.fetch`, which a service worker uses correctly. An assignment, such as `global.fetch = vi.fn()`, gets the MSW message. In a file that imports `@playwright/test`, the message names the `request` fixture and `page.request`.
 
 ## What was tested
 

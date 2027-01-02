@@ -4,8 +4,8 @@ Read [lint-rule-changes.md](lint-rule-changes.md) first. It is the checklist of 
 
 ## Next steps
 
-1. Get the answer about "call the API through api" of item 26, and add it to the branch `lint-rule-review` of `akilin/api-kit`. The branch is local, in `/tmp/api-kit.AKO1`, and has the other three changes of item 26. It is not pushed.
-2. Follow Section 14 of `lint-rule-review.md`. Then delete that file, `lint-rule-changes.md` and this file.
+1. All items are decided and applied. Finish the last two boxes of Section 14 of `lint-rule-review.md`.
+2. Do the follow-ups at the end of `lint-rule-review.md`, or give them a place outside that file. Then delete that file, `lint-rule-changes.md` and this file.
 
 ## How we work
 

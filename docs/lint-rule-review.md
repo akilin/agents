@@ -165,12 +165,12 @@ The entries of `no-restricted-syntax` and `no-restricted-imports` have no name o
 
 The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akilin/api-kit/dist/oxlint.js`. Apart from the override, this repo cannot change them. Read the README of the package before you write the examples.
 
-- [ ] "call the API through api" (upfront): reports `fetch(…)`, `window.fetch` and `globalThis.fetch`. **Open:** item 26 of lint-rule-changes.md.
-- [ ] "await .result()" (upfront): reports a plain `await` on a request that has a handler, such as `.on(…)` or `.onFieldError(…)`. **Open:** item 26 of lint-rule-changes.md.
-- [ ] "form.showFieldError" (upfront): reports `setFieldError` inside `.onFieldError(…)`. **Open:** item 26 of lint-rule-changes.md.
+- [x] "call the API through api" (upfront): reports `fetch(…)`, `window.fetch` and `globalThis.fetch`. **Decided:** item 26 of lint-rule-changes.md.
+- [x] "await .result()" (upfront): reports a plain `await` on a request that has a handler, such as `.on(…)` or `.onFieldError(…)`. **Decided:** item 26 of lint-rule-changes.md.
+- [x] "form.showFieldError" (upfront): reports `setFieldError` inside `.onFieldError(…)`. **Decided:** item 26 of lint-rule-changes.md.
 - [x] "fake the API with MSW" (upfront): reports `vi.mock` of the api module, and `vi.spyOn` or `vi.stubGlobal` of `fetch` or `api`.
 - [x] "no second client" (upfront): reports the import of `createApi` from `@akilin/api-kit`.
-- [ ] "problem(…) in tests" (deferred): reports `HttpResponse.json` with a status of 400 or higher. **Open:** item 26 of lint-rule-changes.md.
+- [x] "problem(…) in tests" (deferred): reports `HttpResponse.json` with a status of 400 or higher. **Decided:** item 26 of lint-rule-changes.md.
 - [x] Override in `oxlint.config.ts`: `no-restricted-imports` is off in `src/api/api.ts`. This also turns off the "useAppForm" and "fireEvent" rules in that file.
 
 ## Section 4: React hooks and React Compiler rules (13, oxlint defaults)
@@ -369,8 +369,8 @@ Read `node_modules/oxc-config-mantine/index.js` in the sandbox. "Default" is the
 
 ## Section 14: finish
 
-- [ ] Compare this file with the rules that are active now. Run `RunAnalyzersDuringBuild=true pnpm exec oxlint --print-config` in a new sandbox. Ask about each rule that this file does not have.
-- [ ] Run `bash scripts/test-format.sh` and `bash scripts/test-test-scripts.sh`.
+- [x] Compare this file with the rules that are active now. Run `RunAnalyzersDuringBuild=true pnpm exec oxlint --print-config` in a new sandbox. Ask about each rule that this file does not have.
+- [x] Run `bash scripts/test-format.sh` and `bash scripts/test-test-scripts.sh`.
 - [ ] Show the user the list of all removed and changed rules, and the open follow-ups. The repos that use these configs get the changes with `apm update` and then `/sync-configs`.
 - [ ] After the user confirms that the follow-ups have a place outside this file, delete this file and `lint-rule-changes.md`.
 
@@ -378,4 +378,4 @@ Read `node_modules/oxc-config-mantine/index.js` in the sandbox. "Default" is the
 
 Decisions that need work in another repo, such as `akilin/api-kit`. Write the rule, the decision and the reason of the user.
 
-- Item 26 of [lint-rule-changes.md](lint-rule-changes.md): four changes in `akilin/api-kit`. The user has not decided on it yet.
+- Release `akilin/api-kit`, so that item 26 of [lint-rule-changes.md](lint-rule-changes.md) reaches the apps.
