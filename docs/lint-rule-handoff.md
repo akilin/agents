@@ -4,10 +4,8 @@ Read [lint-rule-changes.md](lint-rule-changes.md) first. It is the checklist of 
 
 ## Next steps
 
-1. Ask about items 24 and 25 (formatter).
-2. Apply the answers, run the test scripts that `AGENTS.md` names, and commit to `main`.
-3. Ask about item 26 (`akilin/api-kit`), which is delayed until the user decides on it.
-4. When all items are done, follow Section 14 of `lint-rule-review.md`. Then delete that file, `lint-rule-changes.md` and this file.
+1. Ask about item 26 (`akilin/api-kit`), which is delayed until the user decides on it.
+2. Follow Section 14 of `lint-rule-review.md`. Then delete that file, `lint-rule-changes.md` and this file.
 
 ## How we work
 
@@ -19,6 +17,6 @@ Read [lint-rule-changes.md](lint-rule-changes.md) first. It is the checklist of 
 
 ## Already done
 
-All lint rule items of this repo are applied: items 1 to 23 and 27, of which 18 and 21 are rejected. With them, `demo-app` gives 2 reports on 2027-01-02, both from `typescript/no-deprecated` in `src/test-setup.ts`. `main` is not pushed.
+All items of this repo are decided: items 1 to 25 and 27. Items 18 and 21 are rejected, and the others are applied. With them, `demo-app` gives 2 reports on 2027-01-02, both from `typescript/no-deprecated` in `src/test-setup.ts`. `main` is not pushed.
 
 React Compiler is decided, and it is on in `demo-app` (pushed to `main`). `demo-app` gets the new lint config later, through `/sync-configs`.

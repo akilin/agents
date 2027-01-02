@@ -343,14 +343,14 @@ Read `node_modules/oxc-config-mantine/index.js` in the sandbox. "Default" is the
 - [x] `singleQuote: true`. The default is `false`. JSX attributes keep double quotes.
 - [x] `trailingComma: 'es5'`. The default is `'all'`. The difference: no comma after the last parameter or argument of a function.
 - [x] `sortImports`: sorts imports into groups. The default is off. Show the order on a realistic file with `react`, `@mantine/core`, `@/…`, `../…`, `./…` and a CSS module. The names inside the braces stay in their order.
-- [ ] `sortImports.sortSideEffects: true`: also moves imports such as `import './styles.css'`. The default is `false`, because the order of these imports can change what the app does. **Open:** item 24 of lint-rule-changes.md.
+- [x] `sortImports.sortSideEffects: true`: also moves imports such as `import './styles.css'`. The default is `false`, because the order of these imports can change what the app does. **Decided:** item 24 of lint-rule-changes.md.
 - [x] `sortImports.newlinesBetween: false`: no blank line between groups, with one exception after the package styles.
 - [x] `sortPackageJson: false`. The default is `true`. It has no effect now, because the config ignores `*.json`.
 
 ## Section 13: oxfmt defaults and ignored files (17)
 
 - [x] `semi: true`: a semicolon at the end of each statement.
-- [ ] Indentation (`tabWidth`, `useTabs`): oxfmt takes it from `.editorconfig`. With the `.editorconfig` template, `.ts`, `.tsx` and `.js` files get 2 spaces, but `.jsx`, `.mjs`, `.cjs` and `.mts` files get 4. The cause is the glob `[*.{js,json,html,hbs,less,css,ts,tsx}]` in the template. This was tested. Ask the user if all of them must get 2. **Open:** item 25 of lint-rule-changes.md.
+- [x] Indentation (`tabWidth`, `useTabs`): oxfmt takes it from `.editorconfig`. With the `.editorconfig` template, `.ts`, `.tsx` and `.js` files get 2 spaces, but `.jsx`, `.mjs`, `.cjs` and `.mts` files get 4. The cause is the glob `[*.{js,json,html,hbs,less,css,ts,tsx}]` in the template. This was tested. Ask the user if all of them must get 2. **Decided:** item 25 of lint-rule-changes.md.
 - [x] `arrowParens: 'always'`: `(x) => x`, not `x => x`.
 - [x] `quoteProps: 'as-needed'`: `{ a: 1 }`, not `{ 'a': 1 }`.
 - [x] `bracketSpacing: true`: `{ a }`, not `{a}`.
@@ -363,9 +363,9 @@ Read `node_modules/oxc-config-mantine/index.js` in the sandbox. "Default" is the
 - [x] `embeddedLanguageFormatting: 'auto'`: also formats code inside template strings, such as CSS and GraphQL.
 - [x] `jsdoc`: off, so JSDoc comments keep their form.
 - [x] `sortTailwindcss`: off.
-- [ ] Ignored by this config: `dist`, `*.html`, `*.yml`, `*.yaml`, `*.json`, `*.css` and `*.g.ts`. **Open:** item 25 of lint-rule-changes.md.
+- [x] Ignored by this config: `dist`, `*.html`, `*.yml`, `*.yaml`, `*.json`, `*.css` and `*.g.ts`. **Decided:** item 25 of lint-rule-changes.md.
 - [x] Ignored by the preset: `*.d.ts`, `*.md`, `*.mdx`, and some paths of the Mantine repo (`packages/*/*/styles.css` and similar, `docs/.next`, `docs/out`).
-- [ ] Not ignored: `*.jsonc`, `*.json5`, `*.toml`, `*.scss` and `*.graphql`. This was tested. Ask the user if the config must ignore them like `*.json` and `*.css`. **Open:** item 25 of lint-rule-changes.md.
+- [x] Not ignored: `*.jsonc`, `*.json5`, `*.toml`, `*.scss` and `*.graphql`. This was tested. Ask the user if the config must ignore them like `*.json` and `*.css`. **Decided:** item 25 of lint-rule-changes.md.
 
 ## Section 14: finish
 

@@ -81,8 +81,8 @@ How we work:
 
 ## Formatter
 
-- [ ] **24. `sortImports.sortSideEffects: false`.** In `oxfmt.config.ts`, after `...oxfmt`: `sortImports: { ...oxfmt.sortImports, sortSideEffects: false }`. Today oxfmt moves `import './polyfills'` below `App`, and the global CSS below the CSS modules. This changes what the app does.
-- [ ] **25. Files.**
+- [x] **24. `sortImports.sortSideEffects: false`.** In `oxfmt.config.ts`, after `...oxfmt`: `sortImports: { ...oxfmt.sortImports, sortSideEffects: false }`. Today oxfmt moves `import './polyfills'` below `App`, and the global CSS below the CSS modules. This changes what the app does.
+- [x] **25. Files.**
   - `oxfmt.config.ts`: ignore `*.gen.ts`, `mockServiceWorker.js` and `*.jsonc`.
   - `oxfmt.config.ts`: stop ignoring `*.css`, unless there was a reason to ignore it. This gives one cleanup diff in each repo.
   - `.editorconfig`: replace the glob `[*.{js,json,html,hbs,less,css,ts,tsx}]` with `[*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,json5,html,hbs,css,less,scss,graphql}]`. Today `.jsx`, `.mjs`, `.cjs`, `.mts` and `.cts` get 4 spaces, not 2.

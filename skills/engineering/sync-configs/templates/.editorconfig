@@ -265,7 +265,7 @@ dotnet_diagnostic.CA1052.severity = none
 [**/Migrations/*.cs]
 generated_code = true
 
-[*.{js,json,html,hbs,less,css,ts,tsx}]
+[*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,json5,html,hbs,css,less,scss,graphql}]
 charset = utf-8
 trim_trailing_whitespace = true
 insert_final_newline = true

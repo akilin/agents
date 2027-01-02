@@ -3,6 +3,8 @@ import { defineConfig } from 'oxfmt';
 
 export default defineConfig({
   ...oxfmt,
+  // The order of imports such as './polyfills' can change what the app does, so it stays as written.
+  sortImports: { ...oxfmt.sortImports, sortSideEffects: false },
   ignorePatterns: [
     ...oxfmt.ignorePatterns,
     'dist',
@@ -10,7 +12,9 @@ export default defineConfig({
     '*.yml',
     '*.yaml',
     '*.json',
-    '*.css',
+    '*.jsonc',
     '*.g.ts',
+    '*.gen.ts',
+    'mockServiceWorker.js',
   ],
 });
