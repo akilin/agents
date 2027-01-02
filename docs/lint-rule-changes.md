@@ -45,21 +45,21 @@ How we work:
 ## Change options, stay upfront
 
 - [x] **10. `no-unused-expressions`.** Upfront: `['error', { allowShortCircuit: true, allowTernary: true }]`. Deferred: `'error'`, which also reports `isOpen && onClose()`. A forgotten call, such as `reset;`, stays upfront.
-- [ ] **11. `no-empty-pattern`.** `['error', { allowObjectPatternsAsParameters: true }]`. Playwright requires `async ({}, use) => …` for a fixture that uses no other fixture.
+- [ ] **11. `no-empty-pattern`.** `['error', { allowObjectPatternsAsParameters: true }]`. Playwright requires `async ({}, use) => …` for a fixture that uses no other fixture. **Approved, not applied yet. Changed.** Only in `e2e/**`: add the option to the existing override that turns off `react/rules-of-hooks`. In app code, the rule keeps its default.
 - [x] **12. `react/jsx-key`.** `['error', { checkFragmentShorthand: true, checkKeyMustBeforeSpread: false }]`. It then also reports `<>…</>` in a `map`, which cannot have a key. The second option is necessary, because the first one alone also reports the valid `<Table.Tr {...x} key={x.id} />`.
 
 ## Add upfront
 
 - [x] **13. `typescript/return-await`.** `['error', 'error-handling-correctness-only']`. In `try { return save(); } catch {…}`, the `catch` does not run if the promise rejects.
 - [x] **14. `typescript/no-misused-promises`.** `['error', { checksVoidReturn: false }]`. `filter(async …)` keeps every item. Without the option, the rule also reports `onClick={async () => …}`.
-- [ ] **15. `typescript/switch-exhaustiveness-check`.** `['error', { considerDefaultExhaustiveForUnions: true }]`. It reports a `switch` that misses a union member. A deliberately partial `switch` then needs a `default`. The two agents that looked at it disagreed on its value.
-- [ ] **16. `react/no-unstable-nested-components`.** `['error', { allowAsProps: true }]`. A component that is defined inside another component loses its state on each render. `react/static-components` misses this inside a `map`.
-- [ ] **17. `vitest` plugin, in an override for `**/*.test.{ts,tsx}`.** It reports a test without an `expect`.
+- [ ] **15. `typescript/switch-exhaustiveness-check`.** `['error', { considerDefaultExhaustiveForUnions: true }]`. It reports a `switch` that misses a union member. A deliberately partial `switch` then needs a `default`. The two agents that looked at it disagreed on its value. **Approved, not applied yet.**
+- [ ] **16. `react/no-unstable-nested-components`.** `['error', { allowAsProps: true }]`. A component that is defined inside another component loses its state on each render. `react/static-components` misses this inside a `map`. **Approved, not applied yet.**
+- [ ] **17. `vitest` plugin, in an override for `**/*.test.{ts,tsx}`.** It reports a test without an `expect`. **Approved, not applied yet.**
   - `'vitest/expect-expect': ['error', { assertFunctionNames: ['expect*'] }]`, which accepts helpers such as `expectErrorToast`
   - Off, because they repeat our own rules: `vitest/no-conditional-expect`, `vitest/no-focused-tests`
   - Off, because they conflict with our conventions or are noise: `vitest/no-standalone-expect`, `vitest/no-disabled-tests`, `vitest/require-mock-type-parameters`, `vitest/warn-todo`
   - Three tests in `scripts/test-test-scripts.sh` fail until their sample tests have an `expect`.
-- [ ] **18. `unicorn` plugin, in `plugins`.** It finds bugs such as a `removeEventListener` with a new function, which removes nothing.
+- [x] **18. `unicorn` plugin, in `plugins`.** It finds bugs such as a `removeEventListener` with a new function, which removes nothing. **Rejected.** Only one of its rules is useful here, and that one is rare in React code. Our own rules already cover part of the rest.
   - Off: `unicorn/no-new-array` (reports `new Array(3).fill(0)`), `unicorn/no-useless-spread` (reports `for (const x of [...set])`, where the copy can be deliberate)
   - Deferred: `unicorn/no-useless-fallback-in-spread`, `unicorn/no-useless-length-check`, `unicorn/prefer-set-size`, `unicorn/prefer-string-starts-ends-with`
 
@@ -67,7 +67,7 @@ How we work:
 
 - [ ] **19. `typescript/no-deprecated`.** `'error'`. It reports old APIs, such as `z.string().email()`.
 - [ ] **20. `no-console`.** `['error', { allow: ['warn', 'error'] }]`. It matches the deferred ban of `System.Console` in .NET. One sample test in `scripts/test-test-scripts.sh` uses `console.log`.
-- [ ] **21. `unicorn/no-array-sort` and `unicorn/no-array-reverse`.** `'error'`. `.sort()` on query data changes the cache. They also report the safe `[...a].sort()`, where the fix is `toSorted()`. They need item 18.
+- [x] **21. `unicorn/no-array-sort` and `unicorn/no-array-reverse`.** `'error'`. `.sort()` on query data changes the cache. They also report the safe `[...a].sort()`, where the fix is `toSorted()`. They need item 18. **Rejected.** The user sees no need. A narrow selector of our own was also rejected.
 - [ ] **22. Icon buttons without a name.** A new entry in `deferredSyntax`. It accepts `aria-label`, `aria-labelledby`, `title`, a spread and a `VisuallyHidden` child.
 
   ```text
