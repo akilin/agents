@@ -540,7 +540,7 @@ XML
   dotnet restore tests/unit-tests -v q && dotnet restore tests/integration -v q || exit 1
   cd src/spa || exit 1
   echo '{ "private": true, "type": "module" }' > package.json
-  add_packages vitest jsdom @testing-library/dom @playwright/test oxlint oxlint-plugin-eslint typescript @akilin/api-kit || exit 1
+  add_packages vitest jsdom @testing-library/dom @playwright/test oxlint oxlint-plugin-eslint oxlint-tsgolint typescript @akilin/api-kit || exit 1
   cp "$templates/oxlint.config.ts" .
   echo node_modules > .gitignore
   echo '{ "compilerOptions": { "noEmit": true, "skipLibCheck": true, "module": "esnext", "moduleResolution": "bundler", "lib": ["ES2023", "DOM"], "types": [] }, "include": ["src"] }' > tsconfig.app.json

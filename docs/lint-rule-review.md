@@ -67,6 +67,16 @@ Each question says:
 
 For a rule of this repo or of api-kit, also say if the phase is correct according to `rule-placement.md`.
 
+### List of always-a-bug rules
+
+Ask about these rules with one list per section, not with one question per rule.
+
+- The list has only rules that report code that is always a bug or invalid. Leave a rule open for the normal rounds if it is about style, has a realistic false positive, or if you recommend a change or removal.
+- Use a table: rule, short "before" code that you ran, reported by `tsc`, fixed by `--fix`.
+- Below the table, name the rules of the section that you left out, and why. Stop and wait.
+- `ok` keeps all rules in the list. If the user names a rule, discuss it and keep the rest.
+- Record the answers before the next list.
+
 ### Sandbox
 
 Use the latest versions, with the configs of this repo:
@@ -77,11 +87,13 @@ sandbox=$(mktemp -d) && cd "$sandbox"
 echo '{ "private": true, "type": "module" }' > package.json
 echo node_modules > .gitignore   # oxlint checks node_modules without it
 printf "minimumReleaseAgeExclude:\n  - '@akilin/api-kit'\n" > pnpm-workspace.yaml
-pnpm add --silent oxlint oxlint-plugin-eslint oxfmt oxc-config-mantine @akilin/api-kit typescript react @types/react
+pnpm add --silent oxlint oxlint-plugin-eslint oxlint-tsgolint oxfmt oxc-config-mantine @akilin/api-kit typescript react @types/react
 cp "$repo"/skills/engineering/sync-configs/templates/{oxlint.config.ts,oxfmt.config.ts,.editorconfig} .
 echo '{ "compilerOptions": { "strict": true, "noEmit": true, "skipLibCheck": true, "jsx": "react-jsx", "module": "esnext", "moduleResolution": "bundler", "types": [] }, "include": ["src"] }' > tsconfig.json
 mkdir src
 ```
+
+Examples with tests also need `vitest @playwright/test @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom msw jsdom react-dom @types/react-dom`, and `"lib": ["esnext", "dom"]` in `tsconfig.json`.
 
 Put the examples in `src/`, and run:
 
@@ -101,7 +113,7 @@ pnpm exec oxfmt                                                # writes the file
 | Source | Remove | Change |
 |---|---|---|
 | Own rule | Delete its entry from `oxlint.config.ts`, and each constant that nothing uses after that. | Edit the entry. To change the phase, move the entry between the upfront and the deferred constant. |
-| oxlint default | Add `'<rule>': 'off'` to `rules` in `oxlint.config.ts`. | Add the rule with its options to `upfrontRules`. To make it deferred, turn it off when `skipDeferredRules` is true. |
+| oxlint default | Add `'<rule>': 'off'` to `rules` in `oxlint.config.ts`. | Add the rule with its options to `upfrontRules`. To make it deferred, add it to `deferredDefaultsOff` as `'off'`. |
 | `@akilin/api-kit` | The rule is in another repo: `akilin/api-kit`, folder `src/ts/api-kit`. Add the decision to [Follow-ups](#follow-ups). | Same as remove. |
 | oxfmt option | Set the option after `...oxfmt` in `oxfmt.config.ts`. | Same as remove. A spread does not merge `sortImports`, so write `sortImports: { ...oxfmt.sortImports, <option> }`. |
 
@@ -115,12 +127,12 @@ Then:
 These facts were checked on 2027-01-01 with oxlint 1.100.0, oxfmt 0.85.0, `oxc-config-mantine` 1.0.3 and `@akilin/api-kit` 0.9.0.
 
 - `oxlint.config.ts` sets no category, so oxlint turns on its default category `correctness`. These rules are the "oxlint defaults" below. Their level is `warn`, but `format.sh` and `spa-test.sh` use `--deny-warnings`, so a warning fails the run.
-- All oxlint defaults are upfront.
+- All oxlint defaults are upfront, except those in `deferredDefaultsOff`.
 - The config uses only the `oxfmt` part of `oxc-config-mantine`. It does not use the `oxlint` part. That part turns several React rules off, and sections 4 and 5 name them.
-- The type-aware rules are in the output of `--print-config`, but they do not run. Section 11 explains it.
+- The type-aware rules run, because the config has `options: { typeAware: true }` and the sandbox has `oxlint-tsgolint`. Without the package, oxlint stops with exit code 1. They add 0.34 s on 251 files and 0.46 s on 599 files.
 - The one-line descriptions below are reminders. Not every one was tested. Trust the output of the sandbox and the docs of the rule.
 
-## Section 1: own rules for app code (10)
+## Section 1: own rules for app code (11)
 
 The entries of `no-restricted-syntax` and `no-restricted-imports` have no name of their own. The names in quotes identify them in this file.
 
@@ -134,6 +146,7 @@ The entries of `no-restricted-syntax` and `no-restricted-imports` have no name o
 - [x] `react/jsx-no-literals` (deferred): reports literal text in JSX and in the props of `visibleTextProps`. Also show the `allowedStrings` and `visibleTextProps` lists. **Change.** Add `nothingFoundMessage` to `visibleTextProps`, and `.`, `…`, `→`, `+` and `*` to `allowedStrings`.
 - [x] "text from translations.ts" (deferred): reports literal text that the rule above misses: in an expression, a ternary, a `||` or `??` fallback, and in the `title` and `message` of `notifications`.
 - [x] Override: `react/jsx-no-literals` is off in `**/*.test.tsx`.
+- [x] Override: `react/rules-of-hooks` is off in `e2e/**`. The rule takes the `use` function of a Playwright fixture for a React hook. **New override**, added after this section.
 
 ## Section 2: own rules for tests (8)
 
@@ -299,26 +312,26 @@ The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akili
 
 ## Section 11: config choices and type-aware rules (18)
 
-The first round has the 3 choices. The config names the 15 rules as active, but oxlint skips them without an error. They need the package `oxlint-tsgolint` and `options: { typeAware: true }` in `oxlint.config.ts`. This was tested: a call without `await` is reported only with both. The cost in time was not measured.
+The 15 rules need the package `oxlint-tsgolint` and `options: { typeAware: true }` in `oxlint.config.ts`. `tsc` reports none of them.
 
-- [ ] Choice: turn the type-aware rules on? If no, check all 15 boxes below with "**Not active.**". If yes, install the package in the sandbox and continue with the rules. Also add the package to the install step in `skills/engineering/sync-configs/SKILL.md`, and to `add_packages` in `scripts/test-format.sh` and `scripts/test-test-scripts.sh`.
+- [x] Choice: turn the type-aware rules on? **Yes.** If no, check all 15 boxes below with "**Not active.**". If yes, install the package in the sandbox and continue with the rules. Also add the package to the install step in `skills/engineering/sync-configs/SKILL.md`, and to `add_packages` in `scripts/test-format.sh` and `scripts/test-test-scripts.sh`.
 - [ ] Choice: `plugins: ['react', 'typescript', 'oxc']`. This list replaces the default list, so the `unicorn` plugin is off. The `jsx-a11y` and `vitest` plugins are off too. Show what each one would add in the category `correctness`.
 - [ ] Choice: only the category `correctness` is on. The other categories, such as `suspicious`, are off.
-- [ ] `typescript/no-floating-promises`: a promise without `await`, `.catch` or `void`.
-- [ ] `typescript/await-thenable`: `await` of a value that is not a promise.
-- [ ] `typescript/require-array-sort-compare`: `sort()` without a compare function.
-- [ ] `typescript/no-base-to-string`: an object in a string, which gives `[object Object]`.
-- [ ] `typescript/restrict-template-expressions`: a value in a template string that is not a string or a similar type.
-- [ ] `typescript/unbound-method`: a class method passed without its `this`.
-- [ ] `typescript/no-misused-spread`: a spread of a value that does not spread as expected, such as a promise or a `Map` in an object.
-- [ ] `typescript/no-array-delete`: `delete array[0]`.
-- [ ] `typescript/no-for-in-array`: `for (… in array)`.
-- [ ] `typescript/no-implied-eval`: `setTimeout('code')`.
-- [ ] `typescript/no-unsafe-unary-minus`: `-` before a value that is not a number.
-- [ ] `typescript/no-duplicate-type-constituents`: `string | string`.
-- [ ] `typescript/no-redundant-type-constituents`: a union in which one type covers another, such as `unknown | string`.
-- [ ] `typescript/no-meaningless-void-operator`: `void` before a value that is already `void`.
-- [ ] `typescript/no-useless-default-assignment`: a default value that is never used.
+- [x] `typescript/no-floating-promises`: a promise without `await`, `.catch` or `void`. **Change.** Allow `navigate(…)` of React Router and TanStack Router, and `submit(…)` of React Router, without `await`.
+- [x] `typescript/await-thenable`: `await` of a value that is not a promise.
+- [x] `typescript/require-array-sort-compare`: `sort()` without a compare function.
+- [x] `typescript/no-base-to-string`: an object in a string, which gives `[object Object]`.
+- [x] `typescript/restrict-template-expressions`: a value in a template string that is not a string or a similar type.
+- [x] `typescript/unbound-method`: a class method passed without its `this`. **Change.** Turn it off in `**/*.test.{ts,tsx}`, because it reports `expect(object.method)`.
+- [x] `typescript/no-misused-spread`: a spread of a value that does not spread as expected, such as a promise or a `Map` in an object. **Change.** Allow the spread of a value of the type `string`. The option does not cover a literal type, such as `[...'abc']`.
+- [x] `typescript/no-array-delete`: `delete array[0]`.
+- [x] `typescript/no-for-in-array`: `for (… in array)`.
+- [x] `typescript/no-implied-eval`: `setTimeout('code')`.
+- [x] `typescript/no-unsafe-unary-minus`: `-` before a value that is not a number.
+- [x] `typescript/no-duplicate-type-constituents`: `string | string`. **Change.** Move it from upfront to deferred.
+- [x] `typescript/no-redundant-type-constituents`: a union in which one type covers another, such as `unknown | string`. **Change.** Move it from upfront to deferred.
+- [x] `typescript/no-meaningless-void-operator`: `void` before a value that is already `void`. **Change.** Move it from upfront to deferred.
+- [x] `typescript/no-useless-default-assignment`: a default value that is never used. **Change.** Move it from upfront to deferred.
 
 ## Section 12: oxfmt options from `oxc-config-mantine` (7)
 

@@ -19,7 +19,7 @@ Run the script with `bash <folder of this skill>/sync-configs.sh`. Its header li
    - **The script stops because the repo already has the config**: run the `--adopt` command that it prints. It keeps the file of the repo and prints the differences: `-` lines are only in the template, `+` lines only in the repo. Ask the user which `-` lines to take over, and edit the file. Every difference that stays is a local edit from then on. If the first command also named other configs, run it again: it changed nothing.
 3. If the script added `Linting.props`, follow [First copy of `Linting.props`](#first-copy-of-lintingprops).
 4. If the script added, updated or adopted `oxlint.config.ts`, and the repo does not use `@akilin/api-kit`, follow [Repo without api-kit](#repo-without-api-kit).
-5. If the script added `oxlint.config.ts` or `oxfmt.config.ts`, follow [First copy of the frontend configs](#first-copy-of-the-frontend-configs).
+5. If the script added `oxlint.config.ts` or `oxfmt.config.ts`, follow [First copy of the frontend configs](#first-copy-of-the-frontend-configs). If it updated or adopted one of them, do only step 1 of that section: a new version can need another package.
 6. If the script added, updated or adopted a `*.sh` file, follow [Synced scripts](#synced-scripts).
 7. Review `git diff`, and commit the synced files with `.sync-configs` and the changes of `apm install` or `apm update`.
 8. If the repo has a `format.sh`, run it. It checks the whole repo, so a new rule can also report old code. If it changes files or reports findings, report both counts and ask the user whether to do the cleanup now.
@@ -41,7 +41,7 @@ Run the script with `bash <folder of this skill>/sync-configs.sh`. Its header li
 
 `oxlint.config.ts` and `oxfmt.config.ts` go in the frontend folder, next to its `package.json`.
 
-1. Install the packages that they need as dev dependencies: `oxlint` and `oxlint-plugin-eslint` for the first one, `oxfmt` and `oxc-config-mantine` for the second one.
+1. Install the missing packages that they need as dev dependencies: `oxlint`, `oxlint-plugin-eslint` and `oxlint-tsgolint` for the first one, `oxfmt` and `oxc-config-mantine` for the second one. Without `oxlint-tsgolint`, oxlint stops with an error and checks nothing.
 2. If the repo has an `.oxlintrc.json` or `.oxfmtrc.json`, ask the user which of its settings to take over, add them to the new file, and delete the old one.
 3. Add both files to the `include` of the `tsconfig*.json` that covers `vite.config.ts`, and run `tsc -b`. `oxlint.config.ts` reads `process.env`. If `tsc -b` reports TS2591 for it, install `@types/node`.
 4. Some rules name code that the repo can lack, such as `useAppForm` or `translations.ts`. Ask the user whether to remove these rules or to add that code.
@@ -64,7 +64,7 @@ For each synced `*.sh` file:
 1. Make it executable: `chmod +x <path>`, or `git add --chmod=+x <path>` where the filesystem doesn't keep the bit.
 2. Make sure that `.gitattributes` gives shell scripts LF line endings. Add `*.sh text eol=lf` if it is missing.
 
-The test scripts go in `scripts/`: `dotnet-test.sh`, `spa-test.sh` and `playwright-test.sh`. The `test.sh` in the repo root calls them there, with the paths of the repo. `setup-akilin-skills` writes `test.sh` and adds the scripts that the repo needs. If the repo has no such `test.sh`, tell the user to run `/setup-akilin-skills`. A full run of `spa-test.sh` needs `oxlint` and `typescript` in the frontend. If one is missing, offer to install it.
+The test scripts go in `scripts/`: `dotnet-test.sh`, `spa-test.sh` and `playwright-test.sh`. The `test.sh` in the repo root calls them there, with the paths of the repo. `setup-akilin-skills` writes `test.sh` and adds the scripts that the repo needs. If the repo has no such `test.sh`, tell the user to run `/setup-akilin-skills`. A full run of `spa-test.sh` needs `oxlint`, `oxlint-tsgolint` and `typescript` in the frontend. If one is missing, offer to install it.
 
 For `format.sh`, also look at the repo and set the settings at the top of the script. They are local edits, so a later update keeps them.
 

@@ -27,10 +27,31 @@ const visibleText = `${outsideTests} :matches(JSXAttribute[name.name=/^(${visibl
 const literalWithLetters = String.raw`:matches(Literal[value=/\p{L}/u], TemplateLiteral:has(> TemplateElement[value.raw=/\p{L}/u]))`;
 const withoutLanguage = `:matches([arguments.length=0], [arguments.0.type='Identifier'][arguments.0.name='undefined'])`;
 
-// Upfront rules. The default rules of oxlint are upfront too.
+// Upfront rules. The default rules of oxlint are upfront too, except those in deferredDefaultsOff.
 const upfrontRules: OxlintConfig['rules'] = {
   'no-alert': 'error',
   'react/rules-of-hooks': 'error',
+  'typescript/no-floating-promises': [
+    'error',
+    {
+      // navigate(…) and submit(…) return a promise, but the app has nothing to wait for.
+      allowForKnownSafeCalls: [
+        {
+          from: 'package',
+          package: 'react-router',
+          name: ['NavigateFunction', 'navigate', 'SubmitFunction'],
+        },
+        {
+          from: 'package',
+          package: '@tanstack/router-core',
+          name: ['UseNavigateResult', 'NavigateFn', 'navigate'],
+        },
+      ],
+    },
+  ],
+  // [...text] is the usual way to split a text into characters. The option covers only the type string:
+  // the rule still reports the spread of a literal, such as [...'abc'].
+  'typescript/no-misused-spread': ['error', { allow: ['string'] }],
 };
 
 const upfrontImports = [
@@ -98,10 +119,18 @@ const deferredRules: OxlintConfig['rules'] = {
     {
       noStrings: true,
       ignoreProps: true,
-      allowedStrings: [...' ·•/|—–-:,().…→+*'],
+      allowedStrings: ' ·•/|—–-:,().…→+*'.split(''),
       restrictedAttributes: visibleTextProps,
     },
   ],
+};
+
+// Default rules of oxlint that are deferred. oxlint turns them on, so a coding agent needs an entry that turns them off.
+const deferredDefaultsOff: OxlintConfig['rules'] = {
+  'typescript/no-duplicate-type-constituents': 'off',
+  'typescript/no-meaningless-void-operator': 'off',
+  'typescript/no-redundant-type-constituents': 'off',
+  'typescript/no-useless-default-assignment': 'off',
 };
 
 const deferredSyntax = [
@@ -137,11 +166,13 @@ const apiKitImports = restrictedImports.filter(isActive).map((x) => x.rule);
 const apiKitSyntax = restrictedSyntax.filter(isActive).map((x) => x.rule);
 
 export default defineConfig({
+  // Needs the package oxlint-tsgolint.
+  options: { typeAware: true },
   plugins: ['react', 'typescript', 'oxc'],
   jsPlugins: [{ name: 'eslint-js', specifier: 'oxlint-plugin-eslint' }],
   rules: {
     ...upfrontRules,
-    ...(skipDeferredRules ? {} : deferredRules),
+    ...(skipDeferredRules ? deferredDefaultsOff : deferredRules),
     'no-restricted-imports': [
       'error',
       {
@@ -157,6 +188,10 @@ export default defineConfig({
   },
   overrides: [
     { files: ['**/*.test.tsx'], rules: { 'react/jsx-no-literals': 'off' } },
+    // expect(object.method) passes a method without its this, but does not call it.
+    { files: ['**/*.test.{ts,tsx}'], rules: { 'typescript/unbound-method': 'off' } },
+    // The rule takes the use function of a Playwright fixture for a React hook.
+    { files: ['e2e/**'], rules: { 'react/rules-of-hooks': 'off' } },
     { files: ['src/api/api.ts'], rules: { 'no-restricted-imports': 'off' } },
   ],
 });
