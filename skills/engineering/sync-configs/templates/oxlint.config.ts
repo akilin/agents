@@ -114,6 +114,16 @@ const upfrontSyntax = [
 // Deferred rules: a coding agent gets them only from format.sh.
 const deferredRules: OxlintConfig['rules'] = {
   'no-nested-ternary': 'error',
+  'no-unused-vars': [
+    'error',
+    {
+      // Options replace the built-in exception for names that start with _, so the two patterns restore it.
+      argsIgnorePattern: '^_',
+      varsIgnorePattern: '^_',
+      ignoreRestSiblings: true,
+      fix: { imports: 'safe-fix' },
+    },
+  ],
   'react/jsx-no-literals': [
     'error',
     {
@@ -140,11 +150,30 @@ const defaultsOff: OxlintConfig['rules'] = {
 
 // Default rules of oxlint that are deferred. oxlint turns them on, so a coding agent needs an entry that turns them off.
 const deferredDefaultsOff: OxlintConfig['rules'] = {
+  'no-empty-static-block': 'off',
+  'no-ex-assign': 'off',
+  'no-extra-boolean-cast': 'off',
+  'no-unused-labels': 'off',
+  'no-unused-private-class-members': 'off',
+  'no-unused-vars': 'off',
+  'no-useless-catch': 'off',
+  'no-useless-rename': 'off',
+  'oxc/double-comparisons': 'off',
+  'react/jsx-props-no-spread-multi': 'off',
+  'react/no-children-prop': 'off',
   'react/preserve-manual-memoization': 'off',
+  'react/set-state-in-effect': 'off',
   'typescript/no-duplicate-type-constituents': 'off',
+  'typescript/no-extra-non-null-assertion': 'off',
   'typescript/no-meaningless-void-operator': 'off',
   'typescript/no-redundant-type-constituents': 'off',
+  'typescript/no-this-alias': 'off',
+  'typescript/no-unnecessary-parameter-property-assignment': 'off',
   'typescript/no-useless-default-assignment': 'off',
+  'typescript/no-useless-empty-export': 'off',
+  'typescript/no-wrapper-object-types': 'off',
+  'typescript/prefer-as-const': 'off',
+  'typescript/triple-slash-reference': 'off',
 };
 
 const deferredSyntax = [

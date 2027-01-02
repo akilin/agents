@@ -30,13 +30,13 @@ How we work:
 
 ## Move from upfront to deferred
 
-- [ ] **7. 17 cleanup rules.** The code usually works, and the fix is a small edit in one place.
+- [x] **7. 17 cleanup rules.** The code usually works, and the fix is a small edit in one place.
   - Core: `no-useless-catch`, `no-useless-rename`, `no-extra-boolean-cast`, `no-unused-labels`, `no-empty-static-block`, `no-unused-private-class-members`, `no-ex-assign`
   - React: `react/no-children-prop`, `react/jsx-props-no-spread-multi`
   - TypeScript: `typescript/no-extra-non-null-assertion`, `typescript/no-this-alias`, `typescript/no-unnecessary-parameter-property-assignment`, `typescript/no-useless-empty-export`, `typescript/no-wrapper-object-types`, `typescript/prefer-as-const`, `typescript/triple-slash-reference`
   - oxc: `oxc/double-comparisons`
-- [ ] **8. `react/set-state-in-effect`.** The code works, with one extra render. The rule also reports correct code: `useEffect(() => setMounted(true), [])` and `setLoading(true)` before a request.
-- [ ] **9. `no-unused-vars`, with new options.** If the `tsconfig` of an app has `noUnusedLocals`, `tsc` still reports unused code upfront.
+- [x] **8. `react/set-state-in-effect`.** The code works, with one extra render. The rule also reports correct code: `useEffect(() => setMounted(true), [])` and `setLoading(true)` before a request.
+- [x] **9. `no-unused-vars`, with new options.** The `sync-configs` skill now removes `noUnusedLocals` and `noUnusedParameters` from the `tsconfig` files of an app, so that `tsc` does not report unused code upfront.
   - Options: `{ argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true, fix: { imports: 'safe-fix' } }`
   - `ignoreRestSiblings` allows `const { password, ...rest } = user`.
   - `fix.imports` lets `--fix` delete unused imports.

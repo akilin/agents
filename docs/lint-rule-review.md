@@ -178,7 +178,7 @@ The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akili
 "Off in Mantine" means that the `oxlint` part of `oxc-config-mantine` turns the rule off. Its comment gives this reason: the rules report where the compiler cannot optimize, not real defects, and they misreport context objects that hold DOM nodes. Tell the user about it in each question. Ask in the first round if the user's apps use React Compiler, because the answer changes the value of these rules.
 
 - [x] `react/exhaustive-deps`: a dependency is missing from `useEffect`, `useMemo` or `useCallback`. Mantine has an `off` entry for `react-hooks/exhaustive-deps`.
-- [ ] `react/set-state-in-effect`: a synchronous `setState` in an effect. Off in Mantine. **Open:** item 8 of lint-rule-changes.md.
+- [x] `react/set-state-in-effect`: a synchronous `setState` in an effect. Off in Mantine. **Decided:** item 8 of lint-rule-changes.md.
 - [x] `react/set-state-in-render`: a `setState` during render.
 - [x] `react/refs`: a read or write of `ref.current` during render. Off in Mantine.
 - [x] `react/purity`: an impure call during render, such as `Math.random()`. Off in Mantine. **Decided:** item 3 of lint-rule-changes.md.
@@ -194,11 +194,11 @@ The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akili
 ## Section 5: other React rules (18, oxlint defaults)
 
 - [ ] `react/jsx-key`: a list element without a `key`. **Open:** item 12 of lint-rule-changes.md.
-- [ ] `react/no-children-prop`: children passed as the `children` prop. **Open:** item 7 of lint-rule-changes.md.
+- [x] `react/no-children-prop`: children passed as the `children` prop. **Decided:** item 7 of lint-rule-changes.md.
 - [x] `react/no-danger-with-children`: `dangerouslySetInnerHTML` together with children.
 - [x] `react/void-dom-elements-no-children`: children in an element such as `<br>` or `<img>`.
 - [x] `react/jsx-no-duplicate-props`: the same prop two times.
-- [ ] `react/jsx-props-no-spread-multi`: the same object spread two times in one element. **Open:** item 7 of lint-rule-changes.md.
+- [x] `react/jsx-props-no-spread-multi`: the same object spread two times in one element. **Decided:** item 7 of lint-rule-changes.md.
 - [x] `react/jsx-no-undef`: a component that is not defined or imported.
 - [x] `react/forward-ref-uses-ref`: `forwardRef` around a component without a `ref` parameter.
 - [x] `react/no-this-in-sfc`: `this` in a function component.
@@ -214,21 +214,21 @@ The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akili
 
 ## Section 6: dead or useless code (15, oxlint defaults)
 
-- [ ] `no-unused-vars`: an unused variable, import or parameter. Show how the default options treat parameters, `catch` variables and names that start with `_`. Mantine uses its own options. **Open:** item 9 of lint-rule-changes.md.
+- [x] `no-unused-vars`: an unused variable, import or parameter. Show how the default options treat parameters, `catch` variables and names that start with `_`. Mantine uses its own options. **Decided:** item 9 of lint-rule-changes.md.
 - [ ] `no-unused-expressions`: an expression without an effect, such as `a && b();`. Mantine turns it off. **Open:** item 10 of lint-rule-changes.md.
-- [ ] `no-unused-private-class-members`: an unused `#member`. **Open:** item 7 of lint-rule-changes.md.
-- [ ] `no-unused-labels`: an unused label. **Open:** item 7 of lint-rule-changes.md.
+- [x] `no-unused-private-class-members`: an unused `#member`. **Decided:** item 7 of lint-rule-changes.md.
+- [x] `no-unused-labels`: an unused label. **Decided:** item 7 of lint-rule-changes.md.
 - [x] `no-unassigned-vars`: a `let` that is read but never assigned.
 - [x] `no-unreachable`: code after `return`, `throw`, `break` or `continue`.
 - [x] `no-debugger`: `debugger`.
 - [x] `no-self-assign`: `a = a`.
-- [ ] `no-useless-catch`: a `catch` that only throws the same error again. **Open:** item 7 of lint-rule-changes.md.
+- [x] `no-useless-catch`: a `catch` that only throws the same error again. **Decided:** item 7 of lint-rule-changes.md.
 - [x] `no-useless-escape`: a backslash that does nothing in a string or regex.
-- [ ] `no-useless-rename`: `import { a as a }` or `const { a: a } = b`. **Open:** item 7 of lint-rule-changes.md.
+- [x] `no-useless-rename`: `import { a as a }` or `const { a: a } = b`. **Decided:** item 7 of lint-rule-changes.md.
 - [x] `no-useless-backreference`: a regex backreference that always matches the empty string.
-- [ ] `no-extra-boolean-cast`: `if (!!value)`. **Open:** item 7 of lint-rule-changes.md.
+- [x] `no-extra-boolean-cast`: `if (!!value)`. **Decided:** item 7 of lint-rule-changes.md.
 - [ ] `no-empty-pattern`: `const {} = value`. **Open:** item 11 of lint-rule-changes.md.
-- [ ] `no-empty-static-block`: `static {}` in a class. **Open:** item 7 of lint-rule-changes.md.
+- [x] `no-empty-static-block`: `static {}` in a class. **Decided:** item 7 of lint-rule-changes.md.
 
 ## Section 7: probable bugs (14, oxlint defaults)
 
@@ -261,7 +261,7 @@ The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akili
 - [x] `no-func-assign`: an assignment to a function name.
 - [x] `no-import-assign`: an assignment to an import.
 - [x] `no-global-assign`: an assignment to a global, such as `window = …`.
-- [ ] `no-ex-assign`: an assignment to the `catch` variable. **Open:** item 7 of lint-rule-changes.md.
+- [x] `no-ex-assign`: an assignment to the `catch` variable. **Decided:** item 7 of lint-rule-changes.md.
 - [x] `no-dupe-keys`: the same key two times in an object.
 - [x] `no-duplicate-case`: the same `case` two times.
 - [x] `no-dupe-else-if`: an `else if` with a condition that an earlier branch covers.
@@ -283,17 +283,17 @@ The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akili
 ## Section 9: TypeScript rules (12, oxlint defaults)
 
 - [x] `typescript/no-non-null-asserted-optional-chain`: `a?.b!`.
-- [ ] `typescript/no-extra-non-null-assertion`: `a!!`. **Open:** item 7 of lint-rule-changes.md.
-- [ ] `typescript/prefer-as-const`: `'a' as 'a'`, where `as const` is enough. **Open:** item 7 of lint-rule-changes.md.
-- [ ] `typescript/no-wrapper-object-types`: the types `String`, `Number` and `Boolean` instead of `string`, `number` and `boolean`. **Open:** item 7 of lint-rule-changes.md.
+- [x] `typescript/no-extra-non-null-assertion`: `a!!`. **Decided:** item 7 of lint-rule-changes.md.
+- [x] `typescript/prefer-as-const`: `'a' as 'a'`, where `as const` is enough. **Decided:** item 7 of lint-rule-changes.md.
+- [x] `typescript/no-wrapper-object-types`: the types `String`, `Number` and `Boolean` instead of `string`, `number` and `boolean`. **Decided:** item 7 of lint-rule-changes.md.
 - [x] `typescript/no-duplicate-enum-values`: two enum members with the same value.
-- [ ] `typescript/no-unnecessary-parameter-property-assignment`: `this.a = a` for a parameter property, which TypeScript already assigns. **Open:** item 7 of lint-rule-changes.md.
-- [ ] `typescript/no-this-alias`: `const self = this`. **Open:** item 7 of lint-rule-changes.md.
-- [ ] `typescript/no-useless-empty-export`: `export {}` in a file that has other exports or imports. **Open:** item 7 of lint-rule-changes.md.
+- [x] `typescript/no-unnecessary-parameter-property-assignment`: `this.a = a` for a parameter property, which TypeScript already assigns. **Decided:** item 7 of lint-rule-changes.md.
+- [x] `typescript/no-this-alias`: `const self = this`. **Decided:** item 7 of lint-rule-changes.md.
+- [x] `typescript/no-useless-empty-export`: `export {}` in a file that has other exports or imports. **Decided:** item 7 of lint-rule-changes.md.
 - [x] `typescript/no-unsafe-declaration-merging`: a class and an interface with the same name.
 - [x] `typescript/no-misused-new`: `new()` in an interface, or `constructor` as a method of an interface.
 - [x] `typescript/prefer-namespace-keyword`: `module A {}` instead of `namespace A {}`.
-- [ ] `typescript/triple-slash-reference`: `/// <reference … />`. Look at `vite-env.d.ts`, which Vite templates create with such a line. **Open:** item 7 of lint-rule-changes.md.
+- [x] `typescript/triple-slash-reference`: `/// <reference … />`. Look at `vite-env.d.ts`, which Vite templates create with such a line. **Decided:** item 7 of lint-rule-changes.md.
 
 ## Section 10: oxc rules (14, oxlint defaults)
 
@@ -302,7 +302,7 @@ The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akili
 - [x] `oxc/uninvoked-array-callback`: an array callback that returns a function and does not call it.
 - [x] `oxc/bad-min-max-func`: `Math.min(Math.max(100, x), 0)`, which is always 0.
 - [x] `oxc/const-comparisons`: comparisons that are always false or redundant, such as `x > 5 && x < 3`.
-- [ ] `oxc/double-comparisons`: `x === y || x < y` instead of `x <= y`. **Open:** item 7 of lint-rule-changes.md.
+- [x] `oxc/double-comparisons`: `x === y || x < y` instead of `x <= y`. **Decided:** item 7 of lint-rule-changes.md.
 - [x] `oxc/bad-comparison-sequence`: `a == b == c`.
 - [x] `oxc/bad-object-literal-comparison`: `x === {}`. `no-constant-binary-expression` reports the same code.
 - [x] `oxc/bad-char-at-comparison`: `s.charAt(0) === 'ab'`.
