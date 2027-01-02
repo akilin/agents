@@ -2,6 +2,8 @@
 
 The user wants to approve each rule of the shared frontend configs. The rules came from the user's repos, but the user did not review them one by one. This file holds the work list and the decisions. It is temporary: the last section deletes it.
 
+The plan changed on 2027-01-02. Agents reviewed sections 3 to 13, and the user approved "keep" for every rule without a proposed change. The open decisions are in [lint-rule-changes.md](lint-rule-changes.md), which replaces the rounds of questions below.
+
 The configs under review:
 
 - `skills/engineering/sync-configs/templates/oxlint.config.ts`
@@ -163,160 +165,160 @@ The entries of `no-restricted-syntax` and `no-restricted-imports` have no name o
 
 The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akilin/api-kit/dist/oxlint.js`. Apart from the override, this repo cannot change them. Read the README of the package before you write the examples.
 
-- [ ] "call the API through api" (upfront): reports `fetch(…)`, `window.fetch` and `globalThis.fetch`.
-- [ ] "await .result()" (upfront): reports a plain `await` on a request that has a handler, such as `.on(…)` or `.onFieldError(…)`.
-- [ ] "form.showFieldError" (upfront): reports `setFieldError` inside `.onFieldError(…)`.
-- [ ] "fake the API with MSW" (upfront): reports `vi.mock` of the api module, and `vi.spyOn` or `vi.stubGlobal` of `fetch` or `api`.
-- [ ] "no second client" (upfront): reports the import of `createApi` from `@akilin/api-kit`.
-- [ ] "problem(…) in tests" (deferred): reports `HttpResponse.json` with a status of 400 or higher.
-- [ ] Override in `oxlint.config.ts`: `no-restricted-imports` is off in `src/api/api.ts`. This also turns off the "useAppForm" and "fireEvent" rules in that file.
+- [ ] "call the API through api" (upfront): reports `fetch(…)`, `window.fetch` and `globalThis.fetch`. **Open:** item 26 of lint-rule-changes.md.
+- [ ] "await .result()" (upfront): reports a plain `await` on a request that has a handler, such as `.on(…)` or `.onFieldError(…)`. **Open:** item 26 of lint-rule-changes.md.
+- [ ] "form.showFieldError" (upfront): reports `setFieldError` inside `.onFieldError(…)`. **Open:** item 26 of lint-rule-changes.md.
+- [x] "fake the API with MSW" (upfront): reports `vi.mock` of the api module, and `vi.spyOn` or `vi.stubGlobal` of `fetch` or `api`.
+- [x] "no second client" (upfront): reports the import of `createApi` from `@akilin/api-kit`.
+- [ ] "problem(…) in tests" (deferred): reports `HttpResponse.json` with a status of 400 or higher. **Open:** item 26 of lint-rule-changes.md.
+- [x] Override in `oxlint.config.ts`: `no-restricted-imports` is off in `src/api/api.ts`. This also turns off the "useAppForm" and "fireEvent" rules in that file.
 
 ## Section 4: React hooks and React Compiler rules (13, oxlint defaults)
 
 "Off in Mantine" means that the `oxlint` part of `oxc-config-mantine` turns the rule off. Its comment gives this reason: the rules report where the compiler cannot optimize, not real defects, and they misreport context objects that hold DOM nodes. Tell the user about it in each question. Ask in the first round if the user's apps use React Compiler, because the answer changes the value of these rules.
 
-- [ ] `react/exhaustive-deps`: a dependency is missing from `useEffect`, `useMemo` or `useCallback`. Mantine has an `off` entry for `react-hooks/exhaustive-deps`.
-- [ ] `react/set-state-in-effect`: a synchronous `setState` in an effect. Off in Mantine.
-- [ ] `react/set-state-in-render`: a `setState` during render.
-- [ ] `react/refs`: a read or write of `ref.current` during render. Off in Mantine.
-- [ ] `react/purity`: an impure call during render, such as `Math.random()`. Off in Mantine.
-- [ ] `react/immutability`: a change to props, state or hook arguments. Off in Mantine.
-- [ ] `react/globals`: an assignment to a variable outside the component during render. Off in Mantine.
-- [ ] `react/static-components`: a component that is created inside another component.
-- [ ] `react/error-boundaries`: JSX inside `try`/`catch`.
-- [ ] `react/use-memo`: a wrong `useMemo` callback, such as an `async` one. Off in Mantine.
-- [ ] `react/void-use-memo`: a `useMemo` callback that returns nothing.
-- [ ] `react/preserve-manual-memoization`: a manual `useMemo` or `useCallback` that the compiler cannot keep. Off in Mantine.
-- [ ] `react/incompatible-library`: a library that does not work with the compiler. Off in Mantine.
+- [x] `react/exhaustive-deps`: a dependency is missing from `useEffect`, `useMemo` or `useCallback`. Mantine has an `off` entry for `react-hooks/exhaustive-deps`.
+- [ ] `react/set-state-in-effect`: a synchronous `setState` in an effect. Off in Mantine. **Open:** item 8 of lint-rule-changes.md.
+- [x] `react/set-state-in-render`: a `setState` during render.
+- [x] `react/refs`: a read or write of `ref.current` during render. Off in Mantine.
+- [ ] `react/purity`: an impure call during render, such as `Math.random()`. Off in Mantine. **Open:** item 3 of lint-rule-changes.md.
+- [x] `react/immutability`: a change to props, state or hook arguments. Off in Mantine.
+- [x] `react/globals`: an assignment to a variable outside the component during render. Off in Mantine.
+- [x] `react/static-components`: a component that is created inside another component.
+- [x] `react/error-boundaries`: JSX inside `try`/`catch`.
+- [x] `react/use-memo`: a wrong `useMemo` callback, such as an `async` one. Off in Mantine.
+- [x] `react/void-use-memo`: a `useMemo` callback that returns nothing.
+- [ ] `react/preserve-manual-memoization`: a manual `useMemo` or `useCallback` that the compiler cannot keep. Off in Mantine. **Open:** item 4 of lint-rule-changes.md.
+- [ ] `react/incompatible-library`: a library that does not work with the compiler. Off in Mantine. **Open:** item 5 of lint-rule-changes.md.
 
 ## Section 5: other React rules (18, oxlint defaults)
 
-- [ ] `react/jsx-key`: a list element without a `key`.
-- [ ] `react/no-children-prop`: children passed as the `children` prop.
-- [ ] `react/no-danger-with-children`: `dangerouslySetInnerHTML` together with children.
-- [ ] `react/void-dom-elements-no-children`: children in an element such as `<br>` or `<img>`.
-- [ ] `react/jsx-no-duplicate-props`: the same prop two times.
-- [ ] `react/jsx-props-no-spread-multi`: the same object spread two times in one element.
-- [ ] `react/jsx-no-undef`: a component that is not defined or imported.
-- [ ] `react/forward-ref-uses-ref`: `forwardRef` around a component without a `ref` parameter.
-- [ ] `react/no-this-in-sfc`: `this` in a function component.
-- [ ] `react/no-render-return-value`: use of the return value of `ReactDOM.render`.
-- [ ] `react/no-find-dom-node`: `findDOMNode`.
-- [ ] `react/no-string-refs`: `ref="name"`.
-- [ ] `react/no-direct-mutation-state`: an assignment to `this.state` in a class component.
-- [ ] `react/no-did-mount-set-state`: `setState` in `componentDidMount`.
-- [ ] `react/no-did-update-set-state`: `setState` in `componentDidUpdate`.
-- [ ] `react/no-will-update-set-state`: `setState` in `componentWillUpdate`.
-- [ ] `react/no-is-mounted`: `isMounted()` in a class component.
-- [ ] `react/no-unsafe`: the unsafe lifecycle methods, such as `UNSAFE_componentWillMount`.
+- [ ] `react/jsx-key`: a list element without a `key`. **Open:** item 12 of lint-rule-changes.md.
+- [ ] `react/no-children-prop`: children passed as the `children` prop. **Open:** item 7 of lint-rule-changes.md.
+- [x] `react/no-danger-with-children`: `dangerouslySetInnerHTML` together with children.
+- [x] `react/void-dom-elements-no-children`: children in an element such as `<br>` or `<img>`.
+- [x] `react/jsx-no-duplicate-props`: the same prop two times.
+- [ ] `react/jsx-props-no-spread-multi`: the same object spread two times in one element. **Open:** item 7 of lint-rule-changes.md.
+- [x] `react/jsx-no-undef`: a component that is not defined or imported.
+- [x] `react/forward-ref-uses-ref`: `forwardRef` around a component without a `ref` parameter.
+- [x] `react/no-this-in-sfc`: `this` in a function component.
+- [x] `react/no-render-return-value`: use of the return value of `ReactDOM.render`.
+- [x] `react/no-find-dom-node`: `findDOMNode`.
+- [x] `react/no-string-refs`: `ref="name"`.
+- [x] `react/no-direct-mutation-state`: an assignment to `this.state` in a class component.
+- [ ] `react/no-did-mount-set-state`: `setState` in `componentDidMount`. **Open:** item 6 of lint-rule-changes.md.
+- [ ] `react/no-did-update-set-state`: `setState` in `componentDidUpdate`. **Open:** item 6 of lint-rule-changes.md.
+- [x] `react/no-will-update-set-state`: `setState` in `componentWillUpdate`.
+- [x] `react/no-is-mounted`: `isMounted()` in a class component.
+- [x] `react/no-unsafe`: the unsafe lifecycle methods, such as `UNSAFE_componentWillMount`.
 
 ## Section 6: dead or useless code (15, oxlint defaults)
 
-- [ ] `no-unused-vars`: an unused variable, import or parameter. Show how the default options treat parameters, `catch` variables and names that start with `_`. Mantine uses its own options.
-- [ ] `no-unused-expressions`: an expression without an effect, such as `a && b();`. Mantine turns it off.
-- [ ] `no-unused-private-class-members`: an unused `#member`.
-- [ ] `no-unused-labels`: an unused label.
-- [ ] `no-unassigned-vars`: a `let` that is read but never assigned.
-- [ ] `no-unreachable`: code after `return`, `throw`, `break` or `continue`.
-- [ ] `no-debugger`: `debugger`.
-- [ ] `no-self-assign`: `a = a`.
-- [ ] `no-useless-catch`: a `catch` that only throws the same error again.
-- [ ] `no-useless-escape`: a backslash that does nothing in a string or regex.
-- [ ] `no-useless-rename`: `import { a as a }` or `const { a: a } = b`.
-- [ ] `no-useless-backreference`: a regex backreference that always matches the empty string.
-- [ ] `no-extra-boolean-cast`: `if (!!value)`.
-- [ ] `no-empty-pattern`: `const {} = value`.
-- [ ] `no-empty-static-block`: `static {}` in a class.
+- [ ] `no-unused-vars`: an unused variable, import or parameter. Show how the default options treat parameters, `catch` variables and names that start with `_`. Mantine uses its own options. **Open:** item 9 of lint-rule-changes.md.
+- [ ] `no-unused-expressions`: an expression without an effect, such as `a && b();`. Mantine turns it off. **Open:** item 10 of lint-rule-changes.md.
+- [ ] `no-unused-private-class-members`: an unused `#member`. **Open:** item 7 of lint-rule-changes.md.
+- [ ] `no-unused-labels`: an unused label. **Open:** item 7 of lint-rule-changes.md.
+- [x] `no-unassigned-vars`: a `let` that is read but never assigned.
+- [x] `no-unreachable`: code after `return`, `throw`, `break` or `continue`.
+- [x] `no-debugger`: `debugger`.
+- [x] `no-self-assign`: `a = a`.
+- [ ] `no-useless-catch`: a `catch` that only throws the same error again. **Open:** item 7 of lint-rule-changes.md.
+- [x] `no-useless-escape`: a backslash that does nothing in a string or regex.
+- [ ] `no-useless-rename`: `import { a as a }` or `const { a: a } = b`. **Open:** item 7 of lint-rule-changes.md.
+- [x] `no-useless-backreference`: a regex backreference that always matches the empty string.
+- [ ] `no-extra-boolean-cast`: `if (!!value)`. **Open:** item 7 of lint-rule-changes.md.
+- [ ] `no-empty-pattern`: `const {} = value`. **Open:** item 11 of lint-rule-changes.md.
+- [ ] `no-empty-static-block`: `static {}` in a class. **Open:** item 7 of lint-rule-changes.md.
 
 ## Section 7: probable bugs (14, oxlint defaults)
 
-- [ ] `no-constant-condition`: a condition that never changes, such as `if (true)`.
-- [ ] `no-constant-binary-expression`: an operand that makes the result constant, such as `(a ?? 1) ?? 2` or `x === {}`.
-- [ ] `no-cond-assign`: an assignment in a condition, such as `if (a = b)`.
-- [ ] `no-unsafe-optional-chaining`: `(a?.b).c`, which throws if `a` is undefined.
-- [ ] `no-unsafe-finally`: `return` or `throw` in `finally`, which hides the first error.
-- [ ] `no-async-promise-executor`: `new Promise(async …)`.
-- [ ] `no-eval`: `eval(…)`.
-- [ ] `no-sparse-arrays`: `[1, , 2]`.
-- [ ] `no-loss-of-precision`: a number literal that JavaScript cannot store exactly.
-- [ ] `no-shadow-restricted-names`: a variable with a name such as `undefined` or `NaN`.
-- [ ] `no-irregular-whitespace`: invisible whitespace characters in the code, such as a non-breaking space.
-- [ ] `no-control-regex`: a control character in a regex.
-- [ ] `no-empty-character-class`: `[]` in a regex.
-- [ ] `no-misleading-character-class`: a regex class with a character of more than one code point, such as some emoji.
+- [x] `no-constant-condition`: a condition that never changes, such as `if (true)`.
+- [x] `no-constant-binary-expression`: an operand that makes the result constant, such as `(a ?? 1) ?? 2` or `x === {}`.
+- [x] `no-cond-assign`: an assignment in a condition, such as `if (a = b)`.
+- [x] `no-unsafe-optional-chaining`: `(a?.b).c`, which throws if `a` is undefined.
+- [x] `no-unsafe-finally`: `return` or `throw` in `finally`, which hides the first error.
+- [x] `no-async-promise-executor`: `new Promise(async …)`.
+- [x] `no-eval`: `eval(…)`.
+- [x] `no-sparse-arrays`: `[1, , 2]`.
+- [x] `no-loss-of-precision`: a number literal that JavaScript cannot store exactly.
+- [x] `no-shadow-restricted-names`: a variable with a name such as `undefined` or `NaN`.
+- [ ] `no-irregular-whitespace`: invisible whitespace characters in the code, such as a non-breaking space. **Open:** item 1 of lint-rule-changes.md.
+- [ ] `no-control-regex`: a control character in a regex. **Open:** item 2 of lint-rule-changes.md.
+- [x] `no-empty-character-class`: `[]` in a regex.
+- [x] `no-misleading-character-class`: a regex class with a character of more than one code point, such as some emoji.
 
 ## Section 8: rare or invalid code (28, oxlint defaults)
 
 `tsc` reports many of these. Say in each question if it does.
 
-- [ ] `constructor-super`: a missing or wrong `super()`.
-- [ ] `no-this-before-super`: `this` before `super()`.
-- [ ] `no-class-assign`: an assignment to a class name.
-- [ ] `no-dupe-class-members`: two class members with the same name.
-- [ ] `getter-return`: a getter without `return`.
-- [ ] `no-setter-return`: a setter that returns a value.
-- [ ] `no-const-assign`: an assignment to a `const`.
-- [ ] `no-func-assign`: an assignment to a function name.
-- [ ] `no-import-assign`: an assignment to an import.
-- [ ] `no-global-assign`: an assignment to a global, such as `window = …`.
-- [ ] `no-ex-assign`: an assignment to the `catch` variable.
-- [ ] `no-dupe-keys`: the same key two times in an object.
-- [ ] `no-duplicate-case`: the same `case` two times.
-- [ ] `no-dupe-else-if`: an `else if` with a condition that an earlier branch covers.
-- [ ] `for-direction`: a `for` loop that counts in the wrong direction.
-- [ ] `no-compare-neg-zero`: `x === -0`.
-- [ ] `use-isnan`: `x === NaN`.
-- [ ] `valid-typeof`: `typeof x === 'strnig'`.
-- [ ] `no-unsafe-negation`: `!a in b`.
-- [ ] `no-invalid-regexp`: `new RegExp('[')`.
-- [ ] `no-obj-calls`: a call of `Math` or `JSON` as a function.
-- [ ] `no-new-native-nonconstructor`: `new Symbol()`.
-- [ ] `require-yield`: a generator without `yield`.
-- [ ] `no-nonoctal-decimal-escape`: `'\8'`.
-- [ ] `no-delete-var`: `delete` of a variable.
-- [ ] `no-caller`: `arguments.caller` and `arguments.callee`.
-- [ ] `no-iterator`: `__iterator__`.
-- [ ] `no-with`: `with (…)`.
+- [x] `constructor-super`: a missing or wrong `super()`.
+- [x] `no-this-before-super`: `this` before `super()`.
+- [x] `no-class-assign`: an assignment to a class name.
+- [x] `no-dupe-class-members`: two class members with the same name.
+- [x] `getter-return`: a getter without `return`.
+- [x] `no-setter-return`: a setter that returns a value.
+- [x] `no-const-assign`: an assignment to a `const`.
+- [x] `no-func-assign`: an assignment to a function name.
+- [x] `no-import-assign`: an assignment to an import.
+- [x] `no-global-assign`: an assignment to a global, such as `window = …`.
+- [ ] `no-ex-assign`: an assignment to the `catch` variable. **Open:** item 7 of lint-rule-changes.md.
+- [x] `no-dupe-keys`: the same key two times in an object.
+- [x] `no-duplicate-case`: the same `case` two times.
+- [x] `no-dupe-else-if`: an `else if` with a condition that an earlier branch covers.
+- [x] `for-direction`: a `for` loop that counts in the wrong direction.
+- [x] `no-compare-neg-zero`: `x === -0`.
+- [x] `use-isnan`: `x === NaN`.
+- [x] `valid-typeof`: `typeof x === 'strnig'`.
+- [x] `no-unsafe-negation`: `!a in b`.
+- [x] `no-invalid-regexp`: `new RegExp('[')`.
+- [x] `no-obj-calls`: a call of `Math` or `JSON` as a function.
+- [x] `no-new-native-nonconstructor`: `new Symbol()`.
+- [x] `require-yield`: a generator without `yield`.
+- [x] `no-nonoctal-decimal-escape`: `'\8'`.
+- [x] `no-delete-var`: `delete` of a variable.
+- [x] `no-caller`: `arguments.caller` and `arguments.callee`.
+- [x] `no-iterator`: `__iterator__`.
+- [x] `no-with`: `with (…)`.
 
 ## Section 9: TypeScript rules (12, oxlint defaults)
 
-- [ ] `typescript/no-non-null-asserted-optional-chain`: `a?.b!`.
-- [ ] `typescript/no-extra-non-null-assertion`: `a!!`.
-- [ ] `typescript/prefer-as-const`: `'a' as 'a'`, where `as const` is enough.
-- [ ] `typescript/no-wrapper-object-types`: the types `String`, `Number` and `Boolean` instead of `string`, `number` and `boolean`.
-- [ ] `typescript/no-duplicate-enum-values`: two enum members with the same value.
-- [ ] `typescript/no-unnecessary-parameter-property-assignment`: `this.a = a` for a parameter property, which TypeScript already assigns.
-- [ ] `typescript/no-this-alias`: `const self = this`.
-- [ ] `typescript/no-useless-empty-export`: `export {}` in a file that has other exports or imports.
-- [ ] `typescript/no-unsafe-declaration-merging`: a class and an interface with the same name.
-- [ ] `typescript/no-misused-new`: `new()` in an interface, or `constructor` as a method of an interface.
-- [ ] `typescript/prefer-namespace-keyword`: `module A {}` instead of `namespace A {}`.
-- [ ] `typescript/triple-slash-reference`: `/// <reference … />`. Look at `vite-env.d.ts`, which Vite templates create with such a line.
+- [x] `typescript/no-non-null-asserted-optional-chain`: `a?.b!`.
+- [ ] `typescript/no-extra-non-null-assertion`: `a!!`. **Open:** item 7 of lint-rule-changes.md.
+- [ ] `typescript/prefer-as-const`: `'a' as 'a'`, where `as const` is enough. **Open:** item 7 of lint-rule-changes.md.
+- [ ] `typescript/no-wrapper-object-types`: the types `String`, `Number` and `Boolean` instead of `string`, `number` and `boolean`. **Open:** item 7 of lint-rule-changes.md.
+- [x] `typescript/no-duplicate-enum-values`: two enum members with the same value.
+- [ ] `typescript/no-unnecessary-parameter-property-assignment`: `this.a = a` for a parameter property, which TypeScript already assigns. **Open:** item 7 of lint-rule-changes.md.
+- [ ] `typescript/no-this-alias`: `const self = this`. **Open:** item 7 of lint-rule-changes.md.
+- [ ] `typescript/no-useless-empty-export`: `export {}` in a file that has other exports or imports. **Open:** item 7 of lint-rule-changes.md.
+- [x] `typescript/no-unsafe-declaration-merging`: a class and an interface with the same name.
+- [x] `typescript/no-misused-new`: `new()` in an interface, or `constructor` as a method of an interface.
+- [x] `typescript/prefer-namespace-keyword`: `module A {}` instead of `namespace A {}`.
+- [ ] `typescript/triple-slash-reference`: `/// <reference … />`. Look at `vite-env.d.ts`, which Vite templates create with such a line. **Open:** item 7 of lint-rule-changes.md.
 
 ## Section 10: oxc rules (14, oxlint defaults)
 
-- [ ] `oxc/missing-throw`: `new Error('…');` without `throw`.
-- [ ] `oxc/only-used-in-recursion`: a parameter that only the recursive call uses.
-- [ ] `oxc/uninvoked-array-callback`: an array callback that returns a function and does not call it.
-- [ ] `oxc/bad-min-max-func`: `Math.min(Math.max(100, x), 0)`, which is always 0.
-- [ ] `oxc/const-comparisons`: comparisons that are always false or redundant, such as `x > 5 && x < 3`.
-- [ ] `oxc/double-comparisons`: `x === y || x < y` instead of `x <= y`.
-- [ ] `oxc/bad-comparison-sequence`: `a == b == c`.
-- [ ] `oxc/bad-object-literal-comparison`: `x === {}`. `no-constant-binary-expression` reports the same code.
-- [ ] `oxc/bad-char-at-comparison`: `s.charAt(0) === 'ab'`.
-- [ ] `oxc/bad-replace-all-arg`: `replaceAll` with a regex without the `g` flag.
-- [ ] `oxc/bad-match-all-arg`: `matchAll` with a regex without the `g` flag.
-- [ ] `oxc/bad-array-method-on-arguments`: `arguments.map(…)`.
-- [ ] `oxc/erasing-op`: `x * 0`.
-- [ ] `oxc/number-arg-out-of-range`: `toFixed(200)`.
+- [x] `oxc/missing-throw`: `new Error('…');` without `throw`.
+- [x] `oxc/only-used-in-recursion`: a parameter that only the recursive call uses.
+- [x] `oxc/uninvoked-array-callback`: an array callback that returns a function and does not call it.
+- [x] `oxc/bad-min-max-func`: `Math.min(Math.max(100, x), 0)`, which is always 0.
+- [x] `oxc/const-comparisons`: comparisons that are always false or redundant, such as `x > 5 && x < 3`.
+- [ ] `oxc/double-comparisons`: `x === y || x < y` instead of `x <= y`. **Open:** item 7 of lint-rule-changes.md.
+- [x] `oxc/bad-comparison-sequence`: `a == b == c`.
+- [x] `oxc/bad-object-literal-comparison`: `x === {}`. `no-constant-binary-expression` reports the same code.
+- [x] `oxc/bad-char-at-comparison`: `s.charAt(0) === 'ab'`.
+- [x] `oxc/bad-replace-all-arg`: `replaceAll` with a regex without the `g` flag.
+- [x] `oxc/bad-match-all-arg`: `matchAll` with a regex without the `g` flag.
+- [x] `oxc/bad-array-method-on-arguments`: `arguments.map(…)`.
+- [x] `oxc/erasing-op`: `x * 0`.
+- [x] `oxc/number-arg-out-of-range`: `toFixed(200)`.
 
 ## Section 11: config choices and type-aware rules (18)
 
 The 15 rules need the package `oxlint-tsgolint` and `options: { typeAware: true }` in `oxlint.config.ts`. `tsc` reports none of them.
 
 - [x] Choice: turn the type-aware rules on? **Yes.** If no, check all 15 boxes below with "**Not active.**". If yes, install the package in the sandbox and continue with the rules. Also add the package to the install step in `skills/engineering/sync-configs/SKILL.md`, and to `add_packages` in `scripts/test-format.sh` and `scripts/test-test-scripts.sh`.
-- [ ] Choice: `plugins: ['react', 'typescript', 'oxc']`. This list replaces the default list, so the `unicorn` plugin is off. The `jsx-a11y` and `vitest` plugins are off too. Show what each one would add in the category `correctness`.
-- [ ] Choice: only the category `correctness` is on. The other categories, such as `suspicious`, are off.
+- [ ] Choice: `plugins: ['react', 'typescript', 'oxc']`. This list replaces the default list, so the `unicorn` plugin is off. The `jsx-a11y` and `vitest` plugins are off too. Show what each one would add in the category `correctness`. **Open:** items 17 and 18 of lint-rule-changes.md.
+- [x] Choice: only the category `correctness` is on. The other categories, such as `suspicious`, are off.
 - [x] `typescript/no-floating-promises`: a promise without `await`, `.catch` or `void`. **Change.** Allow `navigate(…)` of React Router and TanStack Router, and `submit(…)` of React Router, without `await`.
 - [x] `typescript/await-thenable`: `await` of a value that is not a promise.
 - [x] `typescript/require-array-sort-compare`: `sort()` without a compare function.
@@ -337,43 +339,43 @@ The 15 rules need the package `oxlint-tsgolint` and `options: { typeAware: true 
 
 Read `node_modules/oxc-config-mantine/index.js` in the sandbox. "Default" is the value of oxfmt without this preset.
 
-- [ ] `printWidth: 100`. Same as the default.
-- [ ] `singleQuote: true`. The default is `false`. JSX attributes keep double quotes.
-- [ ] `trailingComma: 'es5'`. The default is `'all'`. The difference: no comma after the last parameter or argument of a function.
-- [ ] `sortImports`: sorts imports into groups. The default is off. Show the order on a realistic file with `react`, `@mantine/core`, `@/…`, `../…`, `./…` and a CSS module. The names inside the braces stay in their order.
-- [ ] `sortImports.sortSideEffects: true`: also moves imports such as `import './styles.css'`. The default is `false`, because the order of these imports can change what the app does.
-- [ ] `sortImports.newlinesBetween: false`: no blank line between groups, with one exception after the package styles.
-- [ ] `sortPackageJson: false`. The default is `true`. It has no effect now, because the config ignores `*.json`.
+- [x] `printWidth: 100`. Same as the default.
+- [x] `singleQuote: true`. The default is `false`. JSX attributes keep double quotes.
+- [x] `trailingComma: 'es5'`. The default is `'all'`. The difference: no comma after the last parameter or argument of a function.
+- [x] `sortImports`: sorts imports into groups. The default is off. Show the order on a realistic file with `react`, `@mantine/core`, `@/…`, `../…`, `./…` and a CSS module. The names inside the braces stay in their order.
+- [ ] `sortImports.sortSideEffects: true`: also moves imports such as `import './styles.css'`. The default is `false`, because the order of these imports can change what the app does. **Open:** item 24 of lint-rule-changes.md.
+- [x] `sortImports.newlinesBetween: false`: no blank line between groups, with one exception after the package styles.
+- [x] `sortPackageJson: false`. The default is `true`. It has no effect now, because the config ignores `*.json`.
 
 ## Section 13: oxfmt defaults and ignored files (17)
 
-- [ ] `semi: true`: a semicolon at the end of each statement.
-- [ ] Indentation (`tabWidth`, `useTabs`): oxfmt takes it from `.editorconfig`. With the `.editorconfig` template, `.ts`, `.tsx` and `.js` files get 2 spaces, but `.jsx`, `.mjs`, `.cjs` and `.mts` files get 4. The cause is the glob `[*.{js,json,html,hbs,less,css,ts,tsx}]` in the template. This was tested. Ask the user if all of them must get 2.
-- [ ] `arrowParens: 'always'`: `(x) => x`, not `x => x`.
-- [ ] `quoteProps: 'as-needed'`: `{ a: 1 }`, not `{ 'a': 1 }`.
-- [ ] `bracketSpacing: true`: `{ a }`, not `{a}`.
-- [ ] `objectWrap: 'preserve'`: an object stays on many lines if there is a line break before its first key.
-- [ ] `bracketSameLine: false`: the `>` of a JSX element with many lines gets its own line.
-- [ ] `singleAttributePerLine: false`: several JSX attributes can share a line if they fit.
-- [ ] `jsxSingleQuote: false`: double quotes in JSX attributes.
-- [ ] `experimentalOperatorPosition: 'end'`: in a long expression, `&&` and `+` stay at the end of the line.
-- [ ] `endOfLine: 'lf'` and `insertFinalNewline: true`. `.editorconfig` sets the same values.
-- [ ] `embeddedLanguageFormatting: 'auto'`: also formats code inside template strings, such as CSS and GraphQL.
-- [ ] `jsdoc`: off, so JSDoc comments keep their form.
-- [ ] `sortTailwindcss`: off.
-- [ ] Ignored by this config: `dist`, `*.html`, `*.yml`, `*.yaml`, `*.json`, `*.css` and `*.g.ts`.
-- [ ] Ignored by the preset: `*.d.ts`, `*.md`, `*.mdx`, and some paths of the Mantine repo (`packages/*/*/styles.css` and similar, `docs/.next`, `docs/out`).
-- [ ] Not ignored: `*.jsonc`, `*.json5`, `*.toml`, `*.scss` and `*.graphql`. This was tested. Ask the user if the config must ignore them like `*.json` and `*.css`.
+- [x] `semi: true`: a semicolon at the end of each statement.
+- [ ] Indentation (`tabWidth`, `useTabs`): oxfmt takes it from `.editorconfig`. With the `.editorconfig` template, `.ts`, `.tsx` and `.js` files get 2 spaces, but `.jsx`, `.mjs`, `.cjs` and `.mts` files get 4. The cause is the glob `[*.{js,json,html,hbs,less,css,ts,tsx}]` in the template. This was tested. Ask the user if all of them must get 2. **Open:** item 25 of lint-rule-changes.md.
+- [x] `arrowParens: 'always'`: `(x) => x`, not `x => x`.
+- [x] `quoteProps: 'as-needed'`: `{ a: 1 }`, not `{ 'a': 1 }`.
+- [x] `bracketSpacing: true`: `{ a }`, not `{a}`.
+- [x] `objectWrap: 'preserve'`: an object stays on many lines if there is a line break before its first key.
+- [x] `bracketSameLine: false`: the `>` of a JSX element with many lines gets its own line.
+- [x] `singleAttributePerLine: false`: several JSX attributes can share a line if they fit.
+- [x] `jsxSingleQuote: false`: double quotes in JSX attributes.
+- [x] `experimentalOperatorPosition: 'end'`: in a long expression, `&&` and `+` stay at the end of the line.
+- [x] `endOfLine: 'lf'` and `insertFinalNewline: true`. `.editorconfig` sets the same values.
+- [x] `embeddedLanguageFormatting: 'auto'`: also formats code inside template strings, such as CSS and GraphQL.
+- [x] `jsdoc`: off, so JSDoc comments keep their form.
+- [x] `sortTailwindcss`: off.
+- [ ] Ignored by this config: `dist`, `*.html`, `*.yml`, `*.yaml`, `*.json`, `*.css` and `*.g.ts`. **Open:** item 25 of lint-rule-changes.md.
+- [x] Ignored by the preset: `*.d.ts`, `*.md`, `*.mdx`, and some paths of the Mantine repo (`packages/*/*/styles.css` and similar, `docs/.next`, `docs/out`).
+- [ ] Not ignored: `*.jsonc`, `*.json5`, `*.toml`, `*.scss` and `*.graphql`. This was tested. Ask the user if the config must ignore them like `*.json` and `*.css`. **Open:** item 25 of lint-rule-changes.md.
 
 ## Section 14: finish
 
 - [ ] Compare this file with the rules that are active now. Run `RunAnalyzersDuringBuild=true pnpm exec oxlint --print-config` in a new sandbox. Ask about each rule that this file does not have.
 - [ ] Run `bash scripts/test-format.sh` and `bash scripts/test-test-scripts.sh`.
 - [ ] Show the user the list of all removed and changed rules, and the open follow-ups. The repos that use these configs get the changes with `apm update` and then `/sync-configs`.
-- [ ] After the user confirms that the follow-ups have a place outside this file, delete this file.
+- [ ] After the user confirms that the follow-ups have a place outside this file, delete this file and `lint-rule-changes.md`.
 
 ## Follow-ups
 
 Decisions that need work in another repo, such as `akilin/api-kit`. Write the rule, the decision and the reason of the user.
 
-None yet.
+- Item 26 of [lint-rule-changes.md](lint-rule-changes.md): four changes in `akilin/api-kit`. The user has not decided on it yet.
