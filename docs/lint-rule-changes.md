@@ -89,24 +89,14 @@ How we work:
 
 ## `@akilin/api-kit`
 
-- [ ] **26. Four changes in the repo `akilin/api-kit`**, file `src/ts/api-kit/src/oxlint.ts`. **Delayed:** first decide on this item. Only then choose how to do the work: a branch in that repo (recommended), or an issue. This repo gets the changes after a new version of the package is published.
-  - [ ] "problem(…) in tests": move it to upfront. Also report `Response.json(…)` and `new HttpResponse(JSON.stringify(…))` with a status of 400 or higher. A hand-written error never reaches the `.on(code)` handler, so the test proves the wrong path. The test `test_lint_rules_of_api_kit_apply_in_their_phase` in this repo and `oxlint.test.ts` in the kit assert the current phase.
-  - [ ] "await .result()": follow only the callee chain. Today the rule reports a correct outer request if a callback contains a second request with a handler.
-  - [ ] "form.showFieldError": also report `setErrors` in `.onFieldError(…)`.
-  - [ ] "call the API through api": also report `global.fetch` and `self.fetch`. In files that import `@playwright/test`, the message must name the `request` fixture, not `api`.
-  - Selectors that were tested on 2027-01-02 on small examples. Together they give 0 reports in `demo-app`.
-
-    ```ts
-    // problem(…) in tests
-    `:matches(CallExpression[callee.object.name=/^(HttpResponse|Response)$/][callee.property.name='json'], NewExpression[callee.name=/^(HttpResponse|Response)$/]:has(> CallExpression[callee.object.name='JSON'][callee.property.name='stringify'])) > ObjectExpression > Property[key.name='status'][value.value>=400]`;
-    // await .result(): a handler counts only in the callee chain, up to 7 calls before the last one
-    const chain = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => `[${'callee.object.'.repeat(n)}callee.property.name=/^(on|onFieldError|onStatus)$/]`).join(', ');
-    `AwaitExpression > CallExpression[callee.property.name=/^(on|onFieldError|onStatus|onAnyError|onSuccess|skipDefaultErrorCodeHandler|finally)$/]:matches(${chain})`;
-    // form.showFieldError: form.setErrors, but not a setErrors of useState
-    `CallExpression[callee.property.name='onFieldError'] :matches(Identifier[name='setFieldError'], MemberExpression[property.name='setErrors'])`;
-    // call the API through api: one entry with Program:not(:has(…)), one with Program:has(…) and the other message
-    `Program:not(:has(ImportDeclaration[source.value='@playwright/test'])) :matches(CallExpression[callee.name='fetch'], MemberExpression[object.name=/^(window|globalThis|global|self)$/][property.name='fetch'])`;
-    ```
+- [ ] **26. Changes in the repo `akilin/api-kit`**, file `src/ts/api-kit/src/oxlint.ts`. The user chose a branch in that repo. This repo gets the changes after a new version of the package is published. Then `test_lint_rules_of_api_kit_apply_in_their_phase` must change, because "problem(…) in tests" is upfront, and no rule of the kit is deferred.
+  - [x] "problem(…) in tests": moved to upfront. Also reports `new HttpResponse(JSON.stringify(…))`. **Changed.** It reports `Response.json(…)` and `new Response(JSON.stringify(…))` only in a file that imports `msw`, because a server route also uses them.
+  - [x] "await .result()": follows only the callee chain.
+  - [x] "form.showFieldError": also reports `form.setErrors`, but not a plain `setErrors(…)`.
+  - [ ] "call the API through api". **Open:** the check before the work changed the proposal.
+    - Do not add `self.fetch`. Only a service worker uses it, and correctly.
+    - Add `global.fetch`. For an assignment, such as `global.fetch = vi.fn()`, give the MSW message. Today `globalThis.fetch = vi.fn()` gets the message about `api`, which is wrong advice.
+    - In a file that imports `@playwright/test`, the message names the `request` fixture, and `page.request` for the session of the page.
 
 ## What was tested
 
