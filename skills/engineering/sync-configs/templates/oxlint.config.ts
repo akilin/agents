@@ -125,8 +125,22 @@ const deferredRules: OxlintConfig['rules'] = {
   ],
 };
 
+// Default rules of oxlint that are off for everyone.
+const defaultsOff: OxlintConfig['rules'] = {
+  // oxfmt replaces these characters in code. In a comment they have no effect.
+  'no-irregular-whitespace': 'off',
+  // A control character in a regex is almost always deliberate, as in a check of a file name.
+  'no-control-regex': 'off',
+  // Reports each use of a library that React Compiler skips, such as TanStack Table. That is not a mistake.
+  'react/incompatible-library': 'off',
+  // Both report valid code, such as an error boundary that resets itself.
+  'react/no-did-mount-set-state': 'off',
+  'react/no-did-update-set-state': 'off',
+};
+
 // Default rules of oxlint that are deferred. oxlint turns them on, so a coding agent needs an entry that turns them off.
 const deferredDefaultsOff: OxlintConfig['rules'] = {
+  'react/preserve-manual-memoization': 'off',
   'typescript/no-duplicate-type-constituents': 'off',
   'typescript/no-meaningless-void-operator': 'off',
   'typescript/no-redundant-type-constituents': 'off',
@@ -171,6 +185,7 @@ export default defineConfig({
   plugins: ['react', 'typescript', 'oxc'],
   jsPlugins: [{ name: 'eslint-js', specifier: 'oxlint-plugin-eslint' }],
   rules: {
+    ...defaultsOff,
     ...upfrontRules,
     ...(skipDeferredRules ? deferredDefaultsOff : deferredRules),
     'no-restricted-imports': [

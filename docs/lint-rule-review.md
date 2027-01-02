@@ -181,15 +181,15 @@ The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akili
 - [ ] `react/set-state-in-effect`: a synchronous `setState` in an effect. Off in Mantine. **Open:** item 8 of lint-rule-changes.md.
 - [x] `react/set-state-in-render`: a `setState` during render.
 - [x] `react/refs`: a read or write of `ref.current` during render. Off in Mantine.
-- [ ] `react/purity`: an impure call during render, such as `Math.random()`. Off in Mantine. **Open:** item 3 of lint-rule-changes.md.
+- [x] `react/purity`: an impure call during render, such as `Math.random()`. Off in Mantine. **Decided:** item 3 of lint-rule-changes.md.
 - [x] `react/immutability`: a change to props, state or hook arguments. Off in Mantine.
 - [x] `react/globals`: an assignment to a variable outside the component during render. Off in Mantine.
 - [x] `react/static-components`: a component that is created inside another component.
 - [x] `react/error-boundaries`: JSX inside `try`/`catch`.
 - [x] `react/use-memo`: a wrong `useMemo` callback, such as an `async` one. Off in Mantine.
 - [x] `react/void-use-memo`: a `useMemo` callback that returns nothing.
-- [ ] `react/preserve-manual-memoization`: a manual `useMemo` or `useCallback` that the compiler cannot keep. Off in Mantine. **Open:** item 4 of lint-rule-changes.md.
-- [ ] `react/incompatible-library`: a library that does not work with the compiler. Off in Mantine. **Open:** item 5 of lint-rule-changes.md.
+- [x] `react/preserve-manual-memoization`: a manual `useMemo` or `useCallback` that the compiler cannot keep. Off in Mantine. **Decided:** item 4 of lint-rule-changes.md.
+- [x] `react/incompatible-library`: a library that does not work with the compiler. Off in Mantine. **Decided:** item 5 of lint-rule-changes.md.
 
 ## Section 5: other React rules (18, oxlint defaults)
 
@@ -206,8 +206,8 @@ The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akili
 - [x] `react/no-find-dom-node`: `findDOMNode`.
 - [x] `react/no-string-refs`: `ref="name"`.
 - [x] `react/no-direct-mutation-state`: an assignment to `this.state` in a class component.
-- [ ] `react/no-did-mount-set-state`: `setState` in `componentDidMount`. **Open:** item 6 of lint-rule-changes.md.
-- [ ] `react/no-did-update-set-state`: `setState` in `componentDidUpdate`. **Open:** item 6 of lint-rule-changes.md.
+- [x] `react/no-did-mount-set-state`: `setState` in `componentDidMount`. **Decided:** item 6 of lint-rule-changes.md.
+- [x] `react/no-did-update-set-state`: `setState` in `componentDidUpdate`. **Decided:** item 6 of lint-rule-changes.md.
 - [x] `react/no-will-update-set-state`: `setState` in `componentWillUpdate`.
 - [x] `react/no-is-mounted`: `isMounted()` in a class component.
 - [x] `react/no-unsafe`: the unsafe lifecycle methods, such as `UNSAFE_componentWillMount`.
@@ -242,8 +242,8 @@ The source is `restrictedSyntax` and `restrictedImports` in `node_modules/@akili
 - [x] `no-sparse-arrays`: `[1, , 2]`.
 - [x] `no-loss-of-precision`: a number literal that JavaScript cannot store exactly.
 - [x] `no-shadow-restricted-names`: a variable with a name such as `undefined` or `NaN`.
-- [ ] `no-irregular-whitespace`: invisible whitespace characters in the code, such as a non-breaking space. **Open:** item 1 of lint-rule-changes.md.
-- [ ] `no-control-regex`: a control character in a regex. **Open:** item 2 of lint-rule-changes.md.
+- [x] `no-irregular-whitespace`: invisible whitespace characters in the code, such as a non-breaking space. **Decided:** item 1 of lint-rule-changes.md.
+- [x] `no-control-regex`: a control character in a regex. **Decided:** item 2 of lint-rule-changes.md.
 - [x] `no-empty-character-class`: `[]` in a regex.
 - [x] `no-misleading-character-class`: a regex class with a character of more than one code point, such as some emoji.
 

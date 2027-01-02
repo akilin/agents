@@ -2,11 +2,11 @@
 
 This is the checklist of the changes that the review of [lint-rule-review.md](lint-rule-review.md) proposes, for its sections 3 to 13. It is temporary.
 
-No item is approved yet. Check the box when the item is decided and done. If the decision differs from the proposal, add it to the end of the item: `**Rejected.** <reason>` or `**Changed.** <what>`.
+Check the box when the item is decided and done. If the decision differs from the proposal, add it to the end of the item: `**Rejected.** <reason>` or `**Changed.** <what>`.
 
 Where the changes go, unless an item says otherwise:
 
-- **Remove**: `'<rule>': 'off'` in `upfrontRules` of `oxlint.config.ts`, which applies in both phases.
+- **Remove**: `'<rule>': 'off'` in `defaultsOff` of `oxlint.config.ts`, which applies in both phases.
 - **Move to deferred**: `'<rule>': 'off'` in `deferredDefaultsOff`. If the rule has options, also add it with its options to `deferredRules`.
 - **Add upfront** or **change options**: an entry in `upfrontRules`.
 - **Add deferred**: an entry in `deferredRules`. It needs no entry in `deferredDefaultsOff`, because oxlint does not turn these rules on by default.
@@ -17,18 +17,16 @@ How we work:
 - After each group, apply its decisions, run the test scripts that `AGENTS.md` names, and commit to `main`.
 - When all items are done, delete this file and `lint-rule-review.md`.
 
-"With the compiler" means: if the apps use React Compiler. The repo has no sign of it.
-
-**Open question: use React Compiler?** Recommendation: yes, with the Babel setup. On `demo-app`, all 105 tests pass with it, the JavaScript grows from 199.2 to 203.0 kB (gzip), and the build takes 1.2 s, not 0.5 s. The effect on render speed was not measured. If yes, item 3 becomes "keep" and item 4 becomes "move to deferred".
+**Decided: the apps use React Compiler**, with the Babel setup (`reactCompilerPreset`). On `demo-app`, all 105 tests pass with it, the JavaScript grows from 199.2 to 203.0 kB (gzip), and the build takes 1.2 s, not 0.5 s. The effect on render speed was not measured. Each app must turn it on in its own `vite.config.ts`.
 
 ## Remove
 
-- [ ] **1. `no-irregular-whitespace`.** oxfmt already replaces these characters in code. After that, the rule reports only comments. It does not report a zero-width space in a string, which is the harmful case.
-- [ ] **2. `no-control-regex`.** It reports correct regexes, such as a file name check with `\x00-\x1f` and the removal of ANSI codes with `\x1b`.
-- [ ] **3. `react/purity`.** It reports `minDate={new Date()}`, which is correct without the compiler. Cost: the config no longer reports `key={Math.random()}`, which is a real bug. With the compiler: keep it upfront.
-- [ ] **4. `react/preserve-manual-memoization`.** It matters only with the compiler. It never fired in about 15 test cases, and also not on the example of its own docs. With the compiler: move it to deferred.
-- [ ] **5. `react/incompatible-library`.** It reports each correct call of `useReactTable`, `useVirtualizer` and `watch` of React Hook Form.
-- [ ] **6. `react/no-did-update-set-state` and `react/no-did-mount-set-state`.** They report valid class code, such as the reset of an error boundary in `componentDidUpdate`.
+- [x] **1. `no-irregular-whitespace`.** oxfmt already replaces these characters in code. After that, the rule reports only comments. It does not report a zero-width space in a string, which is the harmful case.
+- [x] **2. `no-control-regex`.** It reports correct regexes, such as a file name check with `\x00-\x1f` and the removal of ANSI codes with `\x1b`.
+- [x] **3. `react/purity`.** It reports `minDate={new Date()}`, which is correct without the compiler. Cost: the config no longer reports `key={Math.random()}`, which is a real bug. With the compiler: keep it upfront. **Changed.** Keep it upfront, because the apps use the compiler.
+- [x] **4. `react/preserve-manual-memoization`.** It matters only with the compiler. It never fired in about 15 test cases, and also not on the example of its own docs. With the compiler: move it to deferred. **Changed.** Moved to deferred, because the apps use the compiler.
+- [x] **5. `react/incompatible-library`.** It reports each correct call of `useReactTable`, `useVirtualizer` and `watch` of React Hook Form.
+- [x] **6. `react/no-did-update-set-state` and `react/no-did-mount-set-state`.** They report valid class code, such as the reset of an error boundary in `componentDidUpdate`.
 
 ## Move from upfront to deferred
 
