@@ -94,6 +94,19 @@ How we work:
   - [ ] "await .result()": follow only the callee chain. Today the rule reports a correct outer request if a callback contains a second request with a handler.
   - [ ] "form.showFieldError": also report `setErrors` in `.onFieldError(…)`.
   - [ ] "call the API through api": also report `global.fetch` and `self.fetch`. In files that import `@playwright/test`, the message must name the `request` fixture, not `api`.
+  - Selectors that were tested on 2027-01-02 on small examples. Together they give 0 reports in `demo-app`.
+
+    ```ts
+    // problem(…) in tests
+    `:matches(CallExpression[callee.object.name=/^(HttpResponse|Response)$/][callee.property.name='json'], NewExpression[callee.name=/^(HttpResponse|Response)$/]:has(> CallExpression[callee.object.name='JSON'][callee.property.name='stringify'])) > ObjectExpression > Property[key.name='status'][value.value>=400]`;
+    // await .result(): a handler counts only in the callee chain, up to 7 calls before the last one
+    const chain = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => `[${'callee.object.'.repeat(n)}callee.property.name=/^(on|onFieldError|onStatus)$/]`).join(', ');
+    `AwaitExpression > CallExpression[callee.property.name=/^(on|onFieldError|onStatus|onAnyError|onSuccess|skipDefaultErrorCodeHandler|finally)$/]:matches(${chain})`;
+    // form.showFieldError: form.setErrors, but not a setErrors of useState
+    `CallExpression[callee.property.name='onFieldError'] :matches(Identifier[name='setFieldError'], MemberExpression[property.name='setErrors'])`;
+    // call the API through api: one entry with Program:not(:has(…)), one with Program:has(…) and the other message
+    `Program:not(:has(ImportDeclaration[source.value='@playwright/test'])) :matches(CallExpression[callee.name='fetch'], MemberExpression[object.name=/^(window|globalThis|global|self)$/][property.name='fetch'])`;
+    ```
 
 ## What was tested
 
